@@ -14,17 +14,34 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Patient Schema with Smoking, Alcohol & Other Drug Use history
+// Patient Schema with Vitals, Height, Weight, BMI & Symptom Duration
 const patientSchema = new mongoose.Schema({
   name: String,
+  contact: String,
   age: Number,
   gender: String,
-  contact: String,
   department: String,
-  doctorAssigned: String,
   smoking: { type: String, default: 'No' },
   alcohol: { type: String, default: 'No' },
   otherDrugs: { type: String, default: 'No' },
+  cardiacHistory: { type: String, default: 'No' },
+  pulmonaryHistory: { type: String, default: 'No' },
+  cancerHistory: { type: String, default: 'No' },
+  surgeryHistory: { type: String, default: 'No' },
+  vitals: {
+    heightCm: Number,
+    weightKg: Number,
+    bmi: String,
+    temperature: String,
+    bp: String,
+    sugar: String,
+    heartRate: String,
+    o2Saturation: String,
+    respiratoryRate: String
+  },
+  chiefComplaint: String,
+  symptomDurationDays: Number,
+  doctorAssigned: String,
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   status: { type: String, default: 'Admitted' },

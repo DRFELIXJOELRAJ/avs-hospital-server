@@ -261,18 +261,25 @@
             </div>
           </div>
 
-          <div class="section-title">4. Patient Vital Signs</div>
+          <div class="section-title">4. Patient Vital Signs & BMI</div>
+          <div class="form-group"><label>Height (cm)</label><input type="number" id="vHeight" placeholder="170" oninput="calculateBMI()" required /></div>
+          <div class="form-group"><label>Weight (kg)</label><input type="number" id="vWeight" placeholder="70" oninput="calculateBMI()" required /></div>
+          <div class="form-group"><label>Calculated BMI</label><input type="text" id="vBmi" placeholder="Calculated automatically" readonly style="background-color:#f1f5f9; font-weight:bold; color:#0284c7;" /></div>
           <div class="form-group"><label>Body Temperature (°F / °C)</label><input type="text" id="vTemp" placeholder="98.6 °F" required /></div>
           <div class="form-group"><label>Blood Pressure (BP)</label><input type="text" id="vBp" placeholder="120/80 mmHg" required /></div>
           <div class="form-group"><label>Blood Sugar Level</label><input type="text" id="vSugar" placeholder="110 mg/dL" required /></div>
           <div class="form-group"><label>Heart Rate (BPM)</label><input type="text" id="vHr" placeholder="72 bpm" required /></div>
           <div class="form-group"><label>O2 Saturation (% SpO2)</label><input type="text" id="vO2" placeholder="98%" required /></div>
-          <div class="form-group"><label>Breathing / Respiratory Rate</label><input type="text" id="vBr" placeholder="16 breaths/min" required /></div>
+          <div class="form-group"><label>Respiratory Rate</label><input type="text" id="vBr" placeholder="16 breaths/min" required /></div>
 
           <div class="section-title">5. Chief Complaint & Assignment</div>
           <div class="form-group">
             <label>Chief Complaint</label>
             <textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms or reasons for visit..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Duration of Symptoms (in days)</label>
+            <input type="number" id="symptomDurationDays" placeholder="e.g. 3" required />
           </div>
 
           <!-- Assigned Doctor (Placed Last) -->
@@ -292,7 +299,7 @@
             <tr>
               <th>Name</th>
               <th>Age</th>
-              <th>Vitals (BP/HR/O2)</th>
+              <th>BMI & Vitals</th>
               <th>Cardiac / Pulmonary / Cancer</th>
               <th>Surgeries</th>
               <th>Doctor</th>
@@ -331,7 +338,7 @@
         <h2>Active Patient Medical Records</h2>
         <table id="doctorTable">
           <thead>
-            <tr><th>Patient & Chief Complaint</th><th>Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
+            <tr><th>Patient & Symptoms</th><th>BMI & Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -372,6 +379,27 @@
     loadPatients();
   }
 
+  function calculateBMI() {
+    const hCm = parseFloat(document.getElementById('vHeight').value);
+    const wKg = parseFloat(document.getElementById('vWeight').value);
+    const bmiInput = document.getElementById('vBmi');
+
+    if (hCm > 0 && wKg > 0) {
+      const heightM = hCm / 100;
+      const bmi = (wKg / (heightM * heightM)).toFixed(1);
+      
+      let category = "";
+      if (bmi < 18.5) category = "Underweight";
+      else if (bmi < 25) category = "Normal weight";
+      else if (bmi < 30) category = "Overweight";
+      else category = "Obese";
+
+      bmiInput.value = `${bmi} (${category})`;
+    } else {
+      bmiInput.value = "";
+    }
+  }
+
   function toggleField(type) {
     const val = document.getElementById(`${type}Toggle`).value;
     const subGroup = document.getElementById(`${type}SubGroup`);
@@ -406,7 +434,12 @@
         <tr>
           <td><b>${p.name}</b></td>
           <td>${p.age}</td>
-          <td>BP: ${v.bp||'-'}<br>HR: ${v.heartRate||'-'}<br>SpO2: ${v.o2Saturation||'-'}</td>
+          <td>
+            BMI: ${v.bmi || '-'}<br>
+            BP: ${v.bp || '-'}<br>
+            HR: ${v.heartRate || '-'}<br>
+            SpO2: ${v.o2Saturation || '-'}
+          </td>
           <td>Cardiac: ${p.cardiacHistory||'No'}<br>Pulmonary: ${p.pulmonaryHistory||'No'}<br>Cancer: ${p.cancerHistory||'No'}</td>
           <td>${p.surgeryHistory||'No'}</td>
           <td>${p.doctorAssigned}</td>
@@ -428,10 +461,21 @@
       const v = p.vitals || {};
       return `
         <tr>
-          <td><b>${p.name}</b><br><small style="color:#0284c7;">CC: ${p.chiefComplaint||'-'}</small></td>
           <td>
-            Temp: ${v.temperature||'-'}<br>BP: ${v.bp||'-'}<br>Sugar: ${v.sugar||'-'}<br>
-            HR: ${v.heartRate||'-'}<br>SpO2: ${v.o2Saturation||'-'}<br>BR: ${v.breathingRate||'-'}
+            <b>${p.name}</b><br>
+            <small style="color:#0284c7;">CC: ${p.chiefComplaint||'-'}</small><br>
+            <small><b>Duration:</b> ${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'}</small>
+          </td>
+          <td>
+            Height: ${v.heightCm ? v.heightCm + ' cm' : '-'}<br>
+            Weight: ${v.weightKg ? v.weightKg + ' kg' : '-'}<br>
+            <b>BMI:</b> ${v.bmi || '-'}<br>
+            Temp: ${v.temperature || '-'}<br>
+            BP: ${v.bp || '-'}<br>
+            Sugar: ${v.sugar || '-'}<br>
+            HR: ${v.heartRate || '-'}<br>
+            SpO2: ${v.o2Saturation || '-'}<br>
+            Resp Rate: ${v.respiratoryRate || '-'}
           </td>
           <td>
             Smoke: ${p.smoking||'No'} | Alc: ${p.alcohol||'No'}<br>
@@ -459,7 +503,7 @@
       <tr>
         <td><b>${p.name}</b></td>
         <td>${p.age}</td>
-        <td>${p.chiefComplaint||'-'}</td>
+        <td>${p.chiefComplaint||'-'} (${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'})</td>
         <td>${p.doctorAssigned}</td>
         <td>${p.status}</td>
         <td>
@@ -524,14 +568,18 @@
       cancerHistory: cancerVal,
       surgeryHistory: surgeryVal,
       vitals: {
+        heightCm: document.getElementById('vHeight').value,
+        weightKg: document.getElementById('vWeight').value,
+        bmi: document.getElementById('vBmi').value,
         temperature: document.getElementById('vTemp').value,
         bp: document.getElementById('vBp').value,
         sugar: document.getElementById('vSugar').value,
         heartRate: document.getElementById('vHr').value,
         o2Saturation: document.getElementById('vO2').value,
-        breathingRate: document.getElementById('vBr').value
+        respiratoryRate: document.getElementById('vBr').value
       },
       chiefComplaint: document.getElementById('chiefComplaint').value,
+      symptomDurationDays: document.getElementById('symptomDurationDays').value,
       doctorAssigned: document.getElementById('doctorAssigned').value
     };
 
