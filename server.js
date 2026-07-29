@@ -14,8 +14,17 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Patient Schema with Vitals, Height, Weight, BMI & Symptom Duration
+// Counter Schema to track auto-incrementing patient numbers
+const counterSchema = new mongoose.Schema({
+  id: { type: String, required: true },
+  seq: { type: Number, default: 0 }
+});
+const Counter = mongoose.model('Counter', counterSchema);
+
+// Patient Schema with permanent patientId
 const patientSchema = new mongoose.Schema({
+  patientId: { type: String, unique: true }, // OP-0001, AD-0001, etc.
+  patientType: String, // 'Out Patient' or 'Admission'
   name: String,
   contact: String,
   age: Number,
@@ -54,11 +63,27 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Create patient record
+// Create patient record with Auto-Generated Fixed ID
 app.post('/api/patients', async (req, res) => {
   try {
-    const patient = new Patient(req.body);
+    const { patientType } = req.body;
+    const prefix = (patientType === 'Out Patient') ? 'OP' : 'AD';
+
+    // Get next auto-increment sequence number
+    const counter = await Counter.findOneAndUpdate(
+      { id: prefix },
+      { $inc: { seq: 1 } },
+      { new: true, upsert: true }
+    );
+
+    // Format ID with 4-digit padding (e.g. OP-0001)
+    const formattedNum = String(counter.seq).padStart(4, '0');
+    const patientId = `${prefix}-${formattedNum}`;
+
+    const patientData = { ...req.body, patientId };
+    const patient = new Patient(patientData);
     await patient.save();
+
     res.status(201).json({ success: true, data: patient });
   } catch (error) {
     res.status(400).json({ success: false, error: error.message });

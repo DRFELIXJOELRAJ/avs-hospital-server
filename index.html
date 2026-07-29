@@ -74,6 +74,15 @@
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
     th { background-color: #f1f5f9; color: #475569; }
     
+    .badge-id {
+      background-color: #0284c7;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; }
     .stat-card h3 { margin: 0; font-size: 2rem; color: #0284c7; }
@@ -99,7 +108,14 @@
         <h2>Patient Intake & Comprehensive Clinical History (Nurse Station)</h2>
         <form id="patientForm">
 
-          <div class="section-title">1. Basic Demographics</div>
+          <div class="section-title">1. Registration Category & Basic Demographics</div>
+          <div class="form-group">
+            <label>Patient Category (ID Prefix)</label>
+            <select id="patientType" required>
+              <option value="Out Patient">Out Patient (OP-XXXX)</option>
+              <option value="Admission">Admission (AD-XXXX)</option>
+            </select>
+          </div>
           <div class="form-group"><label>Patient Full Name</label><input type="text" id="name" placeholder="John Doe" required /></div>
           <div class="form-group"><label>Phone Number</label><input type="text" id="contact" placeholder="+91 9876543210" required /></div>
           <div class="form-group"><label>Age</label><input type="number" id="age" placeholder="32" required /></div>
@@ -297,6 +313,7 @@
         <table id="receptionTable">
           <thead>
             <tr>
+              <th>Patient ID</th>
               <th>Name</th>
               <th>Age</th>
               <th>BMI & Vitals</th>
@@ -338,7 +355,7 @@
         <h2>Active Patient Medical Records</h2>
         <table id="doctorTable">
           <thead>
-            <tr><th>Patient & Symptoms</th><th>BMI & Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
+            <tr><th>Patient ID & Name</th><th>BMI & Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -357,7 +374,7 @@
         <h2>Admin Master Control & Records</h2>
         <table id="adminTable">
           <thead>
-            <tr><th>Name</th><th>Age</th><th>Chief Complaint</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
+            <tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Chief Complaint</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -432,6 +449,7 @@
       const v = p.vitals || {};
       return `
         <tr>
+          <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
           <td><b>${p.name}</b></td>
           <td>${p.age}</td>
           <td>
@@ -446,7 +464,7 @@
           <td><span style="color:${p.status === 'Discharged' ? '#16a34a':'#0284c7'}; font-weight:600;">${p.status}</span></td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="7">No patients found.</td></tr>';
+    }).join('') || '<tr><td colspan="8">No patients found.</td></tr>';
   }
 
   function renderDoctorConsole() {
@@ -454,7 +472,7 @@
     const admittedPatients = allPatients.filter(p => p.status !== 'Discharged');
     
     select.innerHTML = '<option value="">Select Patient...</option>' + 
-      admittedPatients.map(p => `<option value="${p._id}">${p.name} (${p.department}) - Dr. ${p.doctorAssigned}</option>`).join('');
+      admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} (${p.department}) - Dr. ${p.doctorAssigned}</option>`).join('');
 
     const tbody = document.querySelector('#doctorTable tbody');
     tbody.innerHTML = admittedPatients.map(p => {
@@ -462,6 +480,7 @@
       return `
         <tr>
           <td>
+            <span class="badge-id">${p.patientId || 'N/A'}</span><br>
             <b>${p.name}</b><br>
             <small style="color:#0284c7;">CC: ${p.chiefComplaint||'-'}</small><br>
             <small><b>Duration:</b> ${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'}</small>
@@ -501,6 +520,7 @@
     const tbody = document.querySelector('#adminTable tbody');
     tbody.innerHTML = allPatients.map(p => `
       <tr>
+        <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
         <td><b>${p.name}</b></td>
         <td>${p.age}</td>
         <td>${p.chiefComplaint||'-'} (${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'})</td>
@@ -510,7 +530,7 @@
           <button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button>
         </td>
       </tr>
-    `).join('') || '<tr><td colspan="6">No records in system.</td></tr>';
+    `).join('') || '<tr><td colspan="7">No records in system.</td></tr>';
   }
 
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
@@ -555,6 +575,7 @@
     }
 
     const data = {
+      patientType: document.getElementById('patientType').value,
       name: document.getElementById('name').value,
       contact: document.getElementById('contact').value,
       age: document.getElementById('age').value,
