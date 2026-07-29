@@ -52,17 +52,26 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0284c7;
+      margin: 18px 0 10px 0;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
     input, select, textarea {
       width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box;
     }
-    .sub-field { margin-top: 8px; display: none; }
+    .sub-field { margin-top: 8px; margin-left: 12px; border-left: 3px solid #38bdf8; padding-left: 12px; display: none; }
     .btn-submit {
-      background-color: #16a34a; color: white; border: none; padding: 10px 18px; font-weight: 600; border-radius: 6px; cursor: pointer;
+      background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem;
     }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
     th { background-color: #f1f5f9; color: #475569; }
     
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
@@ -76,7 +85,7 @@
   <header>
     <h1>AVS HOSPITALS Management System</h1>
     <nav>
-      <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse / Reception Intake</button>
+      <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
       <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
       <button id="nav-admin" onclick="switchTab('admin')">Admin Dashboard</button>
     </nav>
@@ -84,11 +93,13 @@
 
   <div class="container">
     
-    <!-- 1. NURSE / RECEPTION TAB -->
+    <!-- 1. NURSE INTAKE TAB -->
     <div id="reception" class="tab-content active">
       <div class="card">
-        <h2>Patient Intake & Substance History (Nurse Station)</h2>
+        <h2>Patient Intake & Comprehensive Clinical History (Nurse Station)</h2>
         <form id="patientForm">
+
+          <div class="section-title">1. Basic Demographics</div>
           <div class="form-group"><label>Patient Full Name</label><input type="text" id="name" placeholder="John Doe" required /></div>
           <div class="form-group"><label>Phone Number</label><input type="text" id="contact" placeholder="+91 9876543210" required /></div>
           <div class="form-group"><label>Age</label><input type="number" id="age" placeholder="32" required /></div>
@@ -101,13 +112,13 @@
               <option value="Other">Other</option>
             </select>
           </div>
-          <div class="form-group"><label>Department</label><input type="text" id="department" placeholder="e.g. Cardiology" required /></div>
-          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="Dr. Smith" required /></div>
+          <div class="form-group"><label>Department</label><input type="text" id="department" placeholder="e.g. Cardiology, Pulmonology" required /></div>
 
+          <div class="section-title">2. Substance & Habit History</div>
           <!-- Smoking History -->
           <div class="form-group">
             <label>Smoking History</label>
-            <select id="smokingToggle" onchange="toggleHabit('smoking')" required>
+            <select id="smokingToggle" onchange="toggleField('smoking')" required>
               <option value="No">No</option>
               <option value="Yes">Yes</option>
             </select>
@@ -123,7 +134,7 @@
           <!-- Alcohol History -->
           <div class="form-group">
             <label>Alcohol History</label>
-            <select id="alcoholToggle" onchange="toggleHabit('alcohol')" required>
+            <select id="alcoholToggle" onchange="toggleField('alcohol')" required>
               <option value="No">No</option>
               <option value="Yes">Yes</option>
             </select>
@@ -136,10 +147,10 @@
             </div>
           </div>
 
-          <!-- Other Drug Use History -->
+          <!-- Other Drug History -->
           <div class="form-group">
             <label>Other Drug / Substance Use History</label>
-            <select id="otherDrugsToggle" onchange="toggleHabit('otherDrugs')" required>
+            <select id="otherDrugsToggle" onchange="toggleField('otherDrugs')" required>
               <option value="No">No</option>
               <option value="Yes">Yes</option>
             </select>
@@ -151,11 +162,126 @@
                 <option value="Past User">Past User</option>
               </select>
               <label style="margin-top: 6px;">Drug Details / Name (Optional)</label>
-              <input type="text" id="otherDrugsDetails" placeholder="e.g. Cannabis, Opioids, Sedatives..." />
+              <input type="text" id="otherDrugsDetails" placeholder="e.g. Cannabis, Opioids..." />
             </div>
           </div>
 
-          <button type="submit" class="btn-submit">Register Patient</button>
+          <div class="section-title">3. Family & Medical System History</div>
+          <!-- Cardiac History -->
+          <div class="form-group">
+            <label>Family / Personal Cardiac System History?</label>
+            <select id="cardiacToggle" onchange="toggleField('cardiac')" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <div id="cardiacSubGroup" class="sub-field">
+              <label>Condition Onset</label>
+              <select id="cardiacOnset">
+                <option value="Acute">Acute</option>
+                <option value="Chronic">Chronic</option>
+              </select>
+              
+              <label style="margin-top: 6px;">Severity</label>
+              <select id="cardiacSeverity">
+                <option value="Mild">Mild</option>
+                <option value="Severe">Severe</option>
+              </select>
+
+              <label style="margin-top: 6px;">Any Family Death due to Cardiac Diseases?</label>
+              <select id="cardiacDeath">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Pulmonary History -->
+          <div class="form-group">
+            <label>Pulmonary System History?</label>
+            <select id="pulmonaryToggle" onchange="toggleField('pulmonary')" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <div id="pulmonarySubGroup" class="sub-field">
+              <label>Condition Onset</label>
+              <select id="pulmonaryOnset">
+                <option value="Acute">Acute</option>
+                <option value="Chronic">Chronic</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cancer Family History -->
+          <div class="form-group">
+            <label>Family History of Cancer?</label>
+            <select id="cancerToggle" onchange="toggleField('cancer')" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <div id="cancerSubGroup" class="sub-field">
+              <label>Cancer Category</label>
+              <select id="cancerCategory">
+                <option value="Pulmonary">Pulmonary</option>
+                <option value="Neurologic">Neurologic</option>
+                <option value="Abdominal">Abdominal</option>
+                <option value="Colon">Colon</option>
+                <option value="Prostate">Prostate</option>
+                <option value="Ortho">Ortho</option>
+                <option value="Not Sure">Not Sure</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Major Surgeries -->
+          <div class="form-group">
+            <label>Previous Major Surgeries Happened?</label>
+            <select id="surgeryToggle" onchange="toggleField('surgery')" required>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+            <div id="surgerySubGroup" class="sub-field">
+              <label>Surgical Area</label>
+              <select id="surgeryCategory" onchange="toggleSurgeryType()">
+                <option value="Head and Neck">Head and Neck</option>
+                <option value="Thorax">Thorax</option>
+                <option value="Abdomen">Abdomen</option>
+                <option value="Extremities">Extremities</option>
+                <option value="Cardio">Cardio</option>
+              </select>
+
+              <div id="cardioSurgerySubGroup" style="display:none; margin-top: 6px;">
+                <label>Cardio Surgery Category</label>
+                <select id="cardioSurgeryType">
+                  <option value="Stent Placement">Stent Placement</option>
+                  <option value="Bypass Surgeries">Bypass Surgeries</option>
+                  <option value="Pacemaker">Pacemaker</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">4. Patient Vital Signs</div>
+          <div class="form-group"><label>Body Temperature (°F / °C)</label><input type="text" id="vTemp" placeholder="98.6 °F" required /></div>
+          <div class="form-group"><label>Blood Pressure (BP)</label><input type="text" id="vBp" placeholder="120/80 mmHg" required /></div>
+          <div class="form-group"><label>Blood Sugar Level</label><input type="text" id="vSugar" placeholder="110 mg/dL" required /></div>
+          <div class="form-group"><label>Heart Rate (BPM)</label><input type="text" id="vHr" placeholder="72 bpm" required /></div>
+          <div class="form-group"><label>O2 Saturation (% SpO2)</label><input type="text" id="vO2" placeholder="98%" required /></div>
+          <div class="form-group"><label>Breathing / Respiratory Rate</label><input type="text" id="vBr" placeholder="16 breaths/min" required /></div>
+
+          <div class="section-title">5. Chief Complaint & Assignment</div>
+          <div class="form-group">
+            <label>Chief Complaint</label>
+            <textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms or reasons for visit..." required></textarea>
+          </div>
+
+          <!-- Assigned Doctor (Placed Last) -->
+          <div class="form-group">
+            <label>Assigned Doctor</label>
+            <input type="text" id="doctorAssigned" placeholder="Dr. Smith" required />
+          </div>
+
+          <button type="submit" class="btn-submit">Register Patient Record</button>
         </form>
       </div>
 
@@ -166,11 +292,10 @@
             <tr>
               <th>Name</th>
               <th>Age</th>
-              <th>Dept</th>
+              <th>Vitals (BP/HR/O2)</th>
+              <th>Cardiac / Pulmonary / Cancer</th>
+              <th>Surgeries</th>
               <th>Doctor</th>
-              <th>Smoking</th>
-              <th>Alcohol</th>
-              <th>Other Drugs</th>
               <th>Status</th>
             </tr>
           </thead>
@@ -206,7 +331,7 @@
         <h2>Active Patient Medical Records</h2>
         <table id="doctorTable">
           <thead>
-            <tr><th>Patient Name</th><th>Substance & Habit History</th><th>Diagnosis</th><th>Prescription</th><th>Action</th></tr>
+            <tr><th>Patient & Chief Complaint</th><th>Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -225,7 +350,7 @@
         <h2>Admin Master Control & Records</h2>
         <table id="adminTable">
           <thead>
-            <tr><th>Name</th><th>Age</th><th>Substance Summary</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
+            <tr><th>Name</th><th>Age</th><th>Chief Complaint</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -247,10 +372,17 @@
     loadPatients();
   }
 
-  function toggleHabit(type) {
+  function toggleField(type) {
     const val = document.getElementById(`${type}Toggle`).value;
     const subGroup = document.getElementById(`${type}SubGroup`);
     subGroup.style.display = (val === 'Yes') ? 'block' : 'none';
+    if (type === 'surgery') toggleSurgeryType();
+  }
+
+  function toggleSurgeryType() {
+    const cat = document.getElementById('surgeryCategory').value;
+    const cardioSub = document.getElementById('cardioSurgerySubGroup');
+    cardioSub.style.display = (cat === 'Cardio' && document.getElementById('surgeryToggle').value === 'Yes') ? 'block' : 'none';
   }
 
   async function loadPatients() {
@@ -268,18 +400,20 @@
 
   function renderReception() {
     const tbody = document.querySelector('#receptionTable tbody');
-    tbody.innerHTML = allPatients.map(p => `
-      <tr>
-        <td><b>${p.name}</b></td>
-        <td>${p.age}</td>
-        <td>${p.department}</td>
-        <td>${p.doctorAssigned}</td>
-        <td>${p.smoking || 'No'}</td>
-        <td>${p.alcohol || 'No'}</td>
-        <td>${p.otherDrugs || 'No'}</td>
-        <td><span style="color:${p.status === 'Discharged' ? '#16a34a':'#0284c7'}; font-weight:600;">${p.status}</span></td>
-      </tr>
-    `).join('') || '<tr><td colspan="8">No patients found.</td></tr>';
+    tbody.innerHTML = allPatients.map(p => {
+      const v = p.vitals || {};
+      return `
+        <tr>
+          <td><b>${p.name}</b></td>
+          <td>${p.age}</td>
+          <td>BP: ${v.bp||'-'}<br>HR: ${v.heartRate||'-'}<br>SpO2: ${v.o2Saturation||'-'}</td>
+          <td>Cardiac: ${p.cardiacHistory||'No'}<br>Pulmonary: ${p.pulmonaryHistory||'No'}<br>Cancer: ${p.cancerHistory||'No'}</td>
+          <td>${p.surgeryHistory||'No'}</td>
+          <td>${p.doctorAssigned}</td>
+          <td><span style="color:${p.status === 'Discharged' ? '#16a34a':'#0284c7'}; font-weight:600;">${p.status}</span></td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="7">No patients found.</td></tr>';
   }
 
   function renderDoctorConsole() {
@@ -290,21 +424,29 @@
       admittedPatients.map(p => `<option value="${p._id}">${p.name} (${p.department}) - Dr. ${p.doctorAssigned}</option>`).join('');
 
     const tbody = document.querySelector('#doctorTable tbody');
-    tbody.innerHTML = admittedPatients.map(p => `
-      <tr>
-        <td><b>${p.name}</b></td>
-        <td>
-          Smoke: <b>${p.smoking || 'No'}</b><br>
-          Alcohol: <b>${p.alcohol || 'No'}</b><br>
-          Drugs: <b>${p.otherDrugs || 'No'}</b>
-        </td>
-        <td>${p.diagnosis}</td>
-        <td>${p.prescription}</td>
-        <td>
-          <button onclick="dischargePatient('${p._id}')" style="background:#16a34a; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Discharge</button>
-        </td>
-      </tr>
-    `).join('') || '<tr><td colspan="5">No active admitted patients.</td></tr>';
+    tbody.innerHTML = admittedPatients.map(p => {
+      const v = p.vitals || {};
+      return `
+        <tr>
+          <td><b>${p.name}</b><br><small style="color:#0284c7;">CC: ${p.chiefComplaint||'-'}</small></td>
+          <td>
+            Temp: ${v.temperature||'-'}<br>BP: ${v.bp||'-'}<br>Sugar: ${v.sugar||'-'}<br>
+            HR: ${v.heartRate||'-'}<br>SpO2: ${v.o2Saturation||'-'}<br>BR: ${v.breathingRate||'-'}
+          </td>
+          <td>
+            Smoke: ${p.smoking||'No'} | Alc: ${p.alcohol||'No'}<br>
+            Cardiac: ${p.cardiacHistory||'No'}<br>
+            Pulmonary: ${p.pulmonaryHistory||'No'}<br>
+            Cancer: ${p.cancerHistory||'No'}<br>
+            Surgeries: ${p.surgeryHistory||'No'}
+          </td>
+          <td><b>Diagnosis:</b> ${p.diagnosis}<br><b>Prescription:</b> ${p.prescription}</td>
+          <td>
+            <button onclick="dischargePatient('${p._id}')" style="background:#16a34a; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Discharge</button>
+          </td>
+        </tr>
+      `;
+    }).join('') || '<tr><td colspan="5">No active admitted patients.</td></tr>';
   }
 
   function renderAdminDashboard() {
@@ -317,7 +459,7 @@
       <tr>
         <td><b>${p.name}</b></td>
         <td>${p.age}</td>
-        <td>Smoke: ${p.smoking||'No'} | Alc: ${p.alcohol||'No'} | Drug: ${p.otherDrugs||'No'}</td>
+        <td>${p.chiefComplaint||'-'}</td>
         <td>${p.doctorAssigned}</td>
         <td>${p.status}</td>
         <td>
@@ -330,18 +472,42 @@
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const smokingToggle = document.getElementById('smokingToggle').value;
-    const smokingVal = (smokingToggle === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
-
-    const alcoholToggle = document.getElementById('alcoholToggle').value;
-    const alcoholVal = (alcoholToggle === 'Yes') ? `Yes - ${document.getElementById('alcoholFrequency').value}` : 'No';
-
-    const otherDrugsToggle = document.getElementById('otherDrugsToggle').value;
-    const otherDrugsDetails = document.getElementById('otherDrugsDetails').value.trim();
+    // Process Habits
+    const smokingVal = (document.getElementById('smokingToggle').value === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
+    const alcoholVal = (document.getElementById('alcoholToggle').value === 'Yes') ? `Yes - ${document.getElementById('alcoholFrequency').value}` : 'No';
     let otherDrugsVal = 'No';
-    if (otherDrugsToggle === 'Yes') {
-      const freq = document.getElementById('otherDrugsFrequency').value;
-      otherDrugsVal = `Yes - ${freq}` + (otherDrugsDetails ? ` (${otherDrugsDetails})` : '');
+    if (document.getElementById('otherDrugsToggle').value === 'Yes') {
+      const details = document.getElementById('otherDrugsDetails').value.trim();
+      otherDrugsVal = `Yes - ${document.getElementById('otherDrugsFrequency').value}` + (details ? ` (${details})` : '');
+    }
+
+    // Process Cardiac
+    let cardiacVal = 'No';
+    if (document.getElementById('cardiacToggle').value === 'Yes') {
+      cardiacVal = `Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Cardiac Death in Family: ${document.getElementById('cardiacDeath').value})`;
+    }
+
+    // Process Pulmonary
+    let pulmonaryVal = 'No';
+    if (document.getElementById('pulmonaryToggle').value === 'Yes') {
+      pulmonaryVal = `Yes - ${document.getElementById('pulmonaryOnset').value}`;
+    }
+
+    // Process Cancer History
+    let cancerVal = 'No';
+    if (document.getElementById('cancerToggle').value === 'Yes') {
+      cancerVal = `Yes - ${document.getElementById('cancerCategory').value}`;
+    }
+
+    // Process Surgery
+    let surgeryVal = 'No';
+    if (document.getElementById('surgeryToggle').value === 'Yes') {
+      const cat = document.getElementById('surgeryCategory').value;
+      if (cat === 'Cardio') {
+        surgeryVal = `Yes - Cardio (${document.getElementById('cardioSurgeryType').value})`;
+      } else {
+        surgeryVal = `Yes - ${cat}`;
+      }
     }
 
     const data = {
@@ -350,17 +516,34 @@
       age: document.getElementById('age').value,
       gender: document.getElementById('gender').value,
       department: document.getElementById('department').value,
-      doctorAssigned: document.getElementById('doctorAssigned').value,
       smoking: smokingVal,
       alcohol: alcoholVal,
-      otherDrugs: otherDrugsVal
+      otherDrugs: otherDrugsVal,
+      cardiacHistory: cardiacVal,
+      pulmonaryHistory: pulmonaryVal,
+      cancerHistory: cancerVal,
+      surgeryHistory: surgeryVal,
+      vitals: {
+        temperature: document.getElementById('vTemp').value,
+        bp: document.getElementById('vBp').value,
+        sugar: document.getElementById('vSugar').value,
+        heartRate: document.getElementById('vHr').value,
+        o2Saturation: document.getElementById('vO2').value,
+        breathingRate: document.getElementById('vBr').value
+      },
+      chiefComplaint: document.getElementById('chiefComplaint').value,
+      doctorAssigned: document.getElementById('doctorAssigned').value
     };
 
     await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
     document.getElementById('patientForm').reset();
-    toggleHabit('smoking');
-    toggleHabit('alcohol');
-    toggleHabit('otherDrugs');
+    toggleField('smoking');
+    toggleField('alcohol');
+    toggleField('otherDrugs');
+    toggleField('cardiac');
+    toggleField('pulmonary');
+    toggleField('cancer');
+    toggleField('surgery');
     loadPatients();
   });
 
