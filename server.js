@@ -6,7 +6,7 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Enable serving static files (index.html, CSS, JS) from the root folder
+// Enable serving static files (index.html, CSS, JS)
 app.use(express.static('.'));
 
 // Your MongoDB Atlas Connection String
@@ -35,7 +35,7 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Create new patient record
+// Create new patient
 app.post('/api/patients', async (req, res) => {
   try {
     const patient = new Patient(req.body);
@@ -46,13 +46,37 @@ app.post('/api/patients', async (req, res) => {
   }
 });
 
-// Get all patient records
+// Get all patients
 app.get('/api/patients', async (req, res) => {
   try {
     const patients = await Patient.find().sort({ createdAt: -1 });
     res.json({ success: true, data: patients });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Update patient status (e.g. "Discharged")
+app.put('/api/patients/:id/status', async (req, res) => {
+  try {
+    const patient = await Patient.findByIdAndUpdate(
+      req.params.id, 
+      { status: req.body.status }, 
+      { new: true }
+    );
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Delete patient record
+app.delete('/api/patients/:id', async (req, res) => {
+  try {
+    await Patient.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: "Patient record deleted" });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
   }
 });
 
