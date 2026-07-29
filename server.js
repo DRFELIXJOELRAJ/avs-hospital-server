@@ -14,7 +14,7 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Patient Schema with Doctor Diagnosis & Prescription fields
+// Patient Schema with Smoking, Alcohol & Other Drug Use history
 const patientSchema = new mongoose.Schema({
   name: String,
   age: Number,
@@ -22,6 +22,9 @@ const patientSchema = new mongoose.Schema({
   contact: String,
   department: String,
   doctorAssigned: String,
+  smoking: { type: String, default: 'No' },
+  alcohol: { type: String, default: 'No' },
+  otherDrugs: { type: String, default: 'No' },
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   status: { type: String, default: 'Admitted' },
@@ -34,7 +37,7 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Create patient (Reception)
+// Create patient record
 app.post('/api/patients', async (req, res) => {
   try {
     const patient = new Patient(req.body);
@@ -55,7 +58,7 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Update medical notes/prescription (Doctor Console)
+// Update medical notes & prescription (Doctor Console)
 app.put('/api/patients/:id/medical', async (req, res) => {
   try {
     const { diagnosis, prescription } = req.body;
@@ -84,7 +87,7 @@ app.put('/api/patients/:id/status', async (req, res) => {
   }
 });
 
-// Delete patient record (Admin)
+// Delete record (Admin)
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);
