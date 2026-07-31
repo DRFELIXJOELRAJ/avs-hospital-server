@@ -37,7 +37,7 @@
       border-color: #0284c7;
     }
     .container {
-      max-width: 1200px;
+      max-width: 1250px;
       margin: 30px auto;
       padding: 0 20px;
     }
@@ -79,8 +79,8 @@
     .badge-paid { background-color: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-pending { background-color: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
-    .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #cbd5e1; }
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
     
@@ -134,7 +134,7 @@
       <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
       <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
       <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
-      <button id="nav-admin" onclick="switchTab('admin')">Admin Dashboard</button>
+      <button id="nav-admin" onclick="switchTab('admin')">Admin Master Portal</button>
     </nav>
   </header>
 
@@ -314,7 +314,6 @@
       </div>
 
       <div id="inpatientCarePanel" style="display:none;">
-        
         <div class="card" style="border: 2px solid #0284c7;">
           <h3>Inpatient Room & Care Charges Billing</h3>
           <form id="inpatientBillingForm">
@@ -502,10 +501,10 @@
       </div>
     </div>
 
-    <!-- 5. ADMIN DASHBOARD TAB (UPDATED FINANCIAL REVENUE METRICS) -->
+    <!-- 5. ADMIN MASTER DASHBOARD (FINANCIAL SUMMARY AT TOP + MASTER PATIENT HISTORY PRIORITY) -->
     <div id="admin" class="tab-content">
       
-      <!-- Collective Financial Summary Cards (Admin Only) -->
+      <!-- TOP FINANCIAL REVENUE METRICS CARDS -->
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
         <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
@@ -513,24 +512,30 @@
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
+      <!-- MASTER PATIENT HISTORY TABLE (PRIORITY CONTENT) -->
       <div class="card">
-        <h2>Admin Master Patient & Revenue Control</h2>
-        <table id="adminTable">
-          <thead>
-            <tr>
-              <th>Patient ID</th>
-              <th>Name</th>
-              <th>Type</th>
-              <th>Reg Fee</th>
-              <th>Doc Fee</th>
-              <th>Inpatient Fee</th>
-              <th>Online Fee</th>
-              <th>Expected Total</th>
-              <th>Master Actions</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+        <h2>Admin Master Patient Record & Financial Control Center</h2>
+        <div style="overflow-x: auto;">
+          <table id="adminTable">
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Patient Info</th>
+                <th>Category</th>
+                <th>Doctor</th>
+                <th>Symptoms & Duration</th>
+                <th>Vitals & BMI</th>
+                <th>Reg Fee</th>
+                <th>Doc Fee</th>
+                <th>Inpatient Fee</th>
+                <th>Online Fee</th>
+                <th>Expected Total</th>
+                <th>Master Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -703,7 +708,7 @@
       allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
   }
 
-  // ADMIN DASHBOARD REVENUE CALCULATION (COLLECTED, PENDING, EXPECTED)
+  // RENDER ADMIN DASHBOARD (PRIORITY PATIENT CLINICAL HISTORY + TOP REVENUE METRICS)
   function renderAdminDashboard() {
     let collectedRevenue = 0;
     let pendingRevenue = 0;
@@ -711,22 +716,18 @@
     allPatients.forEach(p => {
       const b = p.billing || {};
       
-      // Reg Fee
       const reg = b.registrationFee || 0;
       if (b.registrationStatus === 'Paid') collectedRevenue += reg;
       else pendingRevenue += reg;
 
-      // Doc Fee
       const doc = b.doctorFee || 0;
       if (b.doctorFeeStatus === 'Paid') collectedRevenue += doc;
       else pendingRevenue += doc;
 
-      // Inpatient Fee
       const inp = b.inpatientCharges || 0;
       if (b.inpatientStatus === 'Paid') collectedRevenue += inp;
       else pendingRevenue += inp;
 
-      // Online Fee
       const onl = b.onlineConsultFee || 0;
       if (b.onlineConsultStatus === 'Paid') collectedRevenue += onl;
       else pendingRevenue += onl;
@@ -742,24 +743,49 @@
     const tbody = document.querySelector('#adminTable tbody');
     tbody.innerHTML = allPatients.map(p => {
       const b = p.billing || {};
+      const v = p.vitals || {};
       const expectedTotal = (b.registrationFee||0) + (b.doctorFee||0) + (b.inpatientCharges||0) + (b.onlineConsultFee||0);
-      
+      const badgeClass = p.patientType === 'Admission' ? 'badge-ad' : 'badge-id';
+
       return `
         <tr>
-          <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
-          <td><b>${p.name}</b></td>
+          <td><span class="${badgeClass}">${p.patientId || 'N/A'}</span></td>
+          <td>
+            <b>${p.name}</b> (${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
+            <small style="color:#64748b;">${p.contact || 'No contact'}</small>
+          </td>
           <td>${p.patientType || 'Out Patient'}</td>
-          <td>₹${b.registrationFee||0} <button onclick="togglePayment('${p._id}', 'registrationStatus', '${b.registrationStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.registrationStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button></td>
-          <td>₹${b.doctorFee||0} <button onclick="togglePayment('${p._id}', 'doctorFeeStatus', '${b.doctorFeeStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.doctorFeeStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button></td>
-          <td>₹${b.inpatientCharges||0} <button onclick="togglePayment('${p._id}', 'inpatientStatus', '${b.inpatientStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button></td>
-          <td>₹${b.onlineConsultFee||0} <button onclick="togglePayment('${p._id}', 'onlineConsultStatus', '${b.onlineConsultStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.onlineConsultStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button></td>
-          <td><b>₹${expectedTotal}</b></td>
+          <td>${p.doctorAssigned || 'Unassigned'}</td>
+          <td>
+            <b>CC:</b> ${p.chiefComplaint || '-'}<br>
+            <small>Duration: ${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'}</small>
+          </td>
+          <td>
+            <small>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}, Temp: ${v.temperature || '-'}</small>
+          </td>
+          <td>
+            ₹${b.registrationFee||0}<br>
+            <button onclick="togglePayment('${p._id}', 'registrationStatus', '${b.registrationStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.registrationStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button>
+          </td>
+          <td>
+            ₹${b.doctorFee||0}<br>
+            <button onclick="togglePayment('${p._id}', 'doctorFeeStatus', '${b.doctorFeeStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.doctorFeeStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button>
+          </td>
+          <td>
+            ₹${b.inpatientCharges||0}<br>
+            <button onclick="togglePayment('${p._id}', 'inpatientStatus', '${b.inpatientStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button>
+          </td>
+          <td>
+            ₹${b.onlineConsultFee||0}<br>
+            <button onclick="togglePayment('${p._id}', 'onlineConsultStatus', '${b.onlineConsultStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.onlineConsultStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button>
+          </td>
+          <td><b style="color:#0284c7;">₹${expectedTotal}</b></td>
           <td>
             <button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button>
           </td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="9">No records in system.</td></tr>';
+    }).join('') || '<tr><td colspan="12">No patient records found.</td></tr>';
   }
 
   async function togglePayment(id, field, newStatus) {
