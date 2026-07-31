@@ -218,51 +218,6 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label>Pulmonary System History?</label>
-            <select id="pulmonaryToggle" onchange="toggleField('pulmonary')" required>
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-            <div id="pulmonarySubGroup" class="sub-field">
-              <label>Condition Onset</label><select id="pulmonaryOnset"><option value="Acute">Acute</option><option value="Chronic">Chronic</option></select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Family History of Cancer?</label>
-            <select id="cancerToggle" onchange="toggleField('cancer')" required>
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-            <div id="cancerSubGroup" class="sub-field">
-              <label>Cancer Category</label>
-              <select id="cancerCategory">
-                <option value="Pulmonary">Pulmonary</option><option value="Neurologic">Neurologic</option><option value="Abdominal">Abdominal</option><option value="Colon">Colon</option><option value="Prostate">Prostate</option><option value="Ortho">Ortho</option><option value="Not Sure">Not Sure</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Previous Major Surgeries Happened?</label>
-            <select id="surgeryToggle" onchange="toggleField('surgery')" required>
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-            </select>
-            <div id="surgerySubGroup" class="sub-field">
-              <label>Surgical Area</label>
-              <select id="surgeryCategory" onchange="toggleSurgeryType()">
-                <option value="Head and Neck">Head and Neck</option><option value="Thorax">Thorax</option><option value="Abdomen">Abdomen</option><option value="Extremities">Extremities</option><option value="Cardio">Cardio</option>
-              </select>
-              <div id="cardioSurgerySubGroup" style="display:none; margin-top: 6px;">
-                <label>Cardio Surgery Category</label>
-                <select id="cardioSurgeryType">
-                  <option value="Stent Placement">Stent Placement</option><option value="Bypass Surgeries">Bypass Surgeries</option><option value="Pacemaker">Pacemaker</option><option value="Others">Others</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
           <div class="section-title">4. Patient Vital Signs & BMI</div>
           <div class="form-group"><label>Height (cm)</label><input type="number" id="vHeight" placeholder="170" oninput="calculateBMI()" required /></div>
           <div class="form-group"><label>Weight (kg)</label><input type="number" id="vWeight" placeholder="70" oninput="calculateBMI()" required /></div>
@@ -399,11 +354,11 @@
 
           <div class="section-title">Prescribed Medicines Table</div>
           <div id="rxMedicinesContainer">
-            <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;">
-              <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Injection Tetanus Toxoid 0.5ml)" required />
+            <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Injection Tetanus Toxoid)" required />
               
-              <!-- Enforced 0-0-0 Dosage Validation Pattern -->
-              <input type="text" class="rx-pattern" placeholder="Dosage (0-0-0)" value="1-0-1" pattern="^[0-2]-[0-2]-[0-2]$" title="Must be formatted as X-X-X using numbers 0, 1, or 2 (e.g. 1-0-1)" required />
+              <!-- Smart Auto-Formatting Dosage Input: Allows 0, 1, 2 only, auto-adds '-' -->
+              <input type="text" class="rx-pattern" placeholder="Dosage (e.g. 1-0-1)" value="1-0-1" maxlength="5" oninput="formatDosageInput(this)" pattern="^[0-2]-[0-2]-[0-2]$" title="Only digits 0, 1, or 2 are allowed (Formatted as X-X-X)" required />
               
               <!-- Route Dropdown Remarks -->
               <select class="rx-route" required>
@@ -413,7 +368,7 @@
                 <option value="Subcutaneous">Subcutaneous</option>
               </select>
               
-              <input type="text" class="rx-dur" placeholder="Duration (e.g. Stat / 5 Days)" required />
+              <input type="text" class="rx-dur" placeholder="Duration (e.g. 5 Days)" required />
               <input type="text" class="rx-total" placeholder="Total" />
             </div>
           </div>
@@ -543,6 +498,20 @@
   const API_URL = "https://avs-hospital-server.onrender.com/api/patients";
   let allPatients = [];
 
+  // SMART AUTO-FORMAT DOSAGE FUNCTION
+  // Restricts to digits 0, 1, 2 only, auto-adds '-' at 2nd and 4th position
+  function formatDosageInput(input) {
+    let digits = input.value.replace(/[^0-2]/g, ''); // Remove anything not 0, 1, or 2
+    if (digits.length > 3) digits = digits.substring(0, 3); // Max 3 numbers
+
+    let formatted = "";
+    if (digits.length > 0) formatted += digits[0];
+    if (digits.length > 1) formatted += '-' + digits[1];
+    if (digits.length > 2) formatted += '-' + digits[2];
+
+    input.value = formatted;
+  }
+
   function switchTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -575,23 +544,16 @@
     const val = document.getElementById(`${type}Toggle`).value;
     const subGroup = document.getElementById(`${type}SubGroup`);
     subGroup.style.display = (val === 'Yes') ? 'block' : 'none';
-    if (type === 'surgery') toggleSurgeryType();
-  }
-
-  function toggleSurgeryType() {
-    const cat = document.getElementById('surgeryCategory').value;
-    const cardioSub = document.getElementById('cardioSurgerySubGroup');
-    cardioSub.style.display = (cat === 'Cardio' && document.getElementById('surgeryToggle').value === 'Yes') ? 'block' : 'none';
   }
 
   function addRxRow() {
     const container = document.getElementById('rxMedicinesContainer');
     const div = document.createElement('div');
     div.className = 'rx-item-row';
-    div.style = 'display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;';
+    div.style = 'display:grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;';
     div.innerHTML = `
       <input type="text" class="rx-name" placeholder="Medicine Name" required />
-      <input type="text" class="rx-pattern" placeholder="Dosage (0-0-0)" value="1-0-1" pattern="^[0-2]-[0-2]-[0-2]$" title="Must be formatted as X-X-X using numbers 0, 1, or 2" required />
+      <input type="text" class="rx-pattern" placeholder="Dosage (e.g. 1-0-1)" value="1-0-1" maxlength="5" oninput="formatDosageInput(this)" pattern="^[0-2]-[0-2]-[0-2]$" title="Only digits 0, 1, or 2 allowed" required />
       <select class="rx-route" required>
         <option value="Oral">Oral</option>
         <option value="IM (Intramuscular)">IM (Intramuscular)</option>

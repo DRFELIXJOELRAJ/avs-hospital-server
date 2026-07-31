@@ -8,7 +8,7 @@ app.use(cors());
 
 app.use(express.static('.'));
 
-// MongoDB Atlas URI with updated password (Dr.felixjoelraj@221001)
+// MongoDB Atlas URI with encoded password
 const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
@@ -25,7 +25,7 @@ const Counter = mongoose.model('Counter', counterSchema);
 // Full Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
-  patientType: String, // 'Out Patient' or 'Admission'
+  patientType: String,
   name: String,
   contact: String,
   age: Number,
@@ -55,7 +55,6 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
-  // Inpatient Care Tracking (AD- Patients)
   dailyUpdates: [{
     date: { type: Date, default: Date.now },
     notes: String,
@@ -75,7 +74,6 @@ const patientSchema = new mongoose.Schema({
     followUpInstructions: String
   },
 
-  // Online Tele-Prescription Array
   onlinePrescriptions: [{
     consultationDate: { type: Date, default: Date.now },
     doctorName: String,
@@ -215,6 +213,5 @@ app.delete('/api/patients/:id', async (req, res) => {
   }
 });
 
-// Render Environment Port Handling (Supports Render port 10000)
 const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
