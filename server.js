@@ -14,15 +14,17 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
+// Counter Schema for ID generation (OP-XXXX and AD-XXXX)
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
+// Full Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
-  patientType: String,
+  patientType: String, // 'Out Patient' or 'Admission'
   name: String,
   contact: String,
   age: Number,
@@ -52,6 +54,7 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
+  // Inpatient Care Tracking (AD- Patients)
   dailyUpdates: [{
     date: { type: Date, default: Date.now },
     notes: String,
@@ -71,6 +74,7 @@ const patientSchema = new mongoose.Schema({
     followUpInstructions: String
   },
 
+  // Online Tele-Prescription Array
   onlinePrescriptions: [{
     consultationDate: { type: Date, default: Date.now },
     doctorName: String,
@@ -97,6 +101,7 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
+// Register New Patient with Auto-Increment Prefix ID
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
@@ -121,6 +126,7 @@ app.post('/api/patients', async (req, res) => {
   }
 });
 
+// Fetch All Patients
 app.get('/api/patients', async (req, res) => {
   try {
     const patients = await Patient.find().sort({ createdAt: -1 });
@@ -130,6 +136,7 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
+// Daily Update Logging (Admitted Inpatient)
 app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -141,6 +148,7 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
   }
 });
 
+// Medication Administration Logging
 app.post('/api/patients/:id/medication', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -152,6 +160,7 @@ app.post('/api/patients/:id/medication', async (req, res) => {
   }
 });
 
+// Create Online Prescription
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -163,6 +172,7 @@ app.post('/api/patients/:id/online-prescription', async (req, res) => {
   }
 });
 
+// Generate Discharge Summary & Mark Discharged
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
     const patient = await Patient.findByIdAndUpdate(
@@ -179,6 +189,7 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   }
 });
 
+// Doctor Console Update
 app.put('/api/patients/:id/medical', async (req, res) => {
   try {
     const { diagnosis, prescription } = req.body;
@@ -193,6 +204,7 @@ app.put('/api/patients/:id/medical', async (req, res) => {
   }
 });
 
+// Admin Delete Record
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);
@@ -202,5 +214,6 @@ app.delete('/api/patients/:id', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 5000;
+// Render Environment Port Handling (Supports Render port 10000)
+const PORT = process.env.PORT || 10000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

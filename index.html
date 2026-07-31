@@ -402,8 +402,8 @@
             <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;">
               <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Injection Tetanus Toxoid 0.5ml)" required />
               
-              <!-- Strict 0-0-0 Dosage Validation Regex (^[0-2]-[0-2]-[0-2]$) -->
-              <input type="text" class="rx-pattern" placeholder="Dosage (0-0-0)" value="1-0-1" pattern="^[0-2]-[0-2]-[0-2]$" title="Must be formatted as X-X-X using numbers 0, 1, or 2 (e.g. 1-0-1 or 0-1-0)" required />
+              <!-- Enforced 0-0-0 Dosage Validation Pattern -->
+              <input type="text" class="rx-pattern" placeholder="Dosage (0-0-0)" value="1-0-1" pattern="^[0-2]-[0-2]-[0-2]$" title="Must be formatted as X-X-X using numbers 0, 1, or 2 (e.g. 1-0-1)" required />
               
               <!-- Route Dropdown Remarks -->
               <select class="rx-route" required>
@@ -423,7 +423,7 @@
         </form>
       </div>
 
-      <!-- PRINT PREVIEW & ACTION AREA -->
+      <!-- PRINT PREVIEW AREA -->
       <div class="card" id="prescriptionPreviewCard" style="display:none;">
         <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:15px;">
           <h2>Generated Prescription Preview (2 Pages)</h2>
@@ -455,7 +455,7 @@
             <div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div>
           </div>
 
-          <!-- PAGE 2: FORMAL PRESCRIPTION (EXACT MATCH TO REFERENCE) -->
+          <!-- PAGE 2: FORMAL PRESCRIPTION -->
           <div class="print-page">
             <div class="rx-header">
               <div>
