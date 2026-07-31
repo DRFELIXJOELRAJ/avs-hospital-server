@@ -14,14 +14,14 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Counter Schema
+// Counter Schema for ID generation
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema with Inpatient Records & Discharge Summary
+// Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String, // 'Out Patient' or 'Admission'
@@ -54,7 +54,7 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
-  // New Inpatient Care & Discharge Fields
+  // Inpatient Care Fields
   dailyUpdates: [{
     date: { type: Date, default: Date.now },
     notes: String,
@@ -73,6 +73,17 @@ const patientSchema = new mongoose.Schema({
     conditionAtDischarge: String,
     followUpInstructions: String
   },
+
+  // Online Prescription Records
+  onlinePrescriptions: [{
+    consultationDate: { type: Date, default: Date.now },
+    doctorName: String,
+    symptoms: String,
+    diagnosis: String,
+    medicines: String,
+    advice: String,
+    nextFollowUp: String
+  }],
 
   status: { type: String, default: 'Admitted' },
   createdAt: { type: Date, default: Date.now }
@@ -119,7 +130,7 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Add Daily Update to Inpatient
+// Daily Update
 app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -131,7 +142,7 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
   }
 });
 
-// Add Medication Record to Inpatient
+// Medication Log
 app.post('/api/patients/:id/medication', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -143,7 +154,19 @@ app.post('/api/patients/:id/medication', async (req, res) => {
   }
 });
 
-// Generate Discharge Summary & Final Discharge
+// Online Consultation Prescription
+app.post('/api/patients/:id/online-prescription', async (req, res) => {
+  try {
+    const patient = await Patient.findById(req.params.id);
+    patient.onlinePrescriptions.push(req.body);
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Discharge Summary
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
     const patient = await Patient.findByIdAndUpdate(
@@ -160,7 +183,7 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   }
 });
 
-// Update medical notes & prescription (Doctor Console)
+// Update medical notes (Doctor Console)
 app.put('/api/patients/:id/medical', async (req, res) => {
   try {
     const { diagnosis, prescription } = req.body;

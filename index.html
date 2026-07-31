@@ -29,7 +29,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      margin-left: 8px;
+      margin-left: 6px;
     }
     nav button.active {
       background-color: #0284c7;
@@ -77,6 +77,9 @@
     .badge-id {
       background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;
     }
+    .badge-ad {
+      background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;
+    }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; }
@@ -94,6 +97,7 @@
       <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
       <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
       <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
+      <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
       <button id="nav-admin" onclick="switchTab('admin')">Admin Dashboard</button>
     </nav>
   </header>
@@ -286,10 +290,10 @@
       </div>
 
       <div class="card">
-        <h2>All Registered Patients</h2>
+        <h2>All Registered Patients Registry</h2>
         <table id="receptionTable">
           <thead>
-            <tr><th>Patient ID</th><th>Name</th><th>Category</th><th>BMI & Vitals</th><th>Doctor</th><th>Status</th></tr>
+            <tr><th>Patient ID</th><th>Name</th><th>Type</th><th>BMI & Vitals</th><th>Doctor</th><th>Status</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -299,10 +303,10 @@
     <!-- 2. DOCTOR CONSOLE TAB -->
     <div id="doctor" class="tab-content">
       <div class="card">
-        <h2>Doctor's Console — Update Medical Notes & Prescription</h2>
+        <h2>Doctor's Console — Consultation Notes & Outpatient Prescriptions</h2>
         <form id="doctorForm">
           <div class="form-group">
-            <label>Select Admitted Patient</label>
+            <label>Select Patient</label>
             <select id="doctorPatientSelect" required><option value="">Select Patient...</option></select>
           </div>
           <div class="form-group"><label>Diagnosis / Clinical Notes</label><textarea id="diagnosis" rows="3" placeholder="Enter diagnosis..." required></textarea></div>
@@ -322,12 +326,12 @@
       </div>
     </div>
 
-    <!-- 3. ADMITTED PATIENTS PORTAL (NEW) -->
+    <!-- 3. ADMITTED PATIENTS PORTAL (AD- AUTO SHIFTED) -->
     <div id="inpatient" class="tab-content">
       <div class="card">
-        <h2>Inpatient Daily Care & Medication Tracker</h2>
+        <h2>Inpatient Daily Care & Medication Tracker (Admitted AD Patients)</h2>
         <div class="form-group">
-          <label>Select Admitted Patient (AD Prefix)</label>
+          <label>Select Admitted Inpatient</label>
           <select id="inpatientSelect" onchange="renderInpatientDetails()" required>
             <option value="">Select Admitted Patient...</option>
           </select>
@@ -337,18 +341,16 @@
       <div id="inpatientCarePanel" style="display:none;">
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
           
-          <!-- Log Daily Update -->
           <div class="card">
             <h3>Add Daily Clinical Update</h3>
             <form id="dailyUpdateForm">
               <div class="form-group"><label>Current Vitals Update</label><input type="text" id="updateVitals" placeholder="BP: 120/80, Temp: 98.6" required /></div>
               <div class="form-group"><label>Progress / Nursing Notes</label><textarea id="updateNotes" rows="2" placeholder="Patient condition status..." required></textarea></div>
-              <div class="form-group"><label>Logged By (Nurse / Doctor Name)</label><input type="text" id="updateLoggedBy" placeholder="Nurse Sarah" required /></div>
+              <div class="form-group"><label>Logged By</label><input type="text" id="updateLoggedBy" placeholder="Nurse Sarah" required /></div>
               <button type="submit" class="btn-submit" style="background:#0284c7;">Add Daily Progress Note</button>
             </form>
           </div>
 
-          <!-- Log Administered Medication -->
           <div class="card">
             <h3>Log Administered Medication</h3>
             <form id="medicationForm">
@@ -361,9 +363,9 @@
 
         </div>
 
-        <!-- Inpatient Care Timeline -->
         <div class="card">
-          <h3>Patient Medication & Clinical Progress Timeline</h3>
+          <h3>Inpatient Medical History & Timeline</h3>
+          <div id="inpatientInitialSummary" style="margin-bottom:15px; padding:12px; background:#f1f5f9; border-radius:6px;"></div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
             <div>
               <h4>Daily Progress Notes History</h4>
@@ -376,13 +378,12 @@
           </div>
         </div>
 
-        <!-- Discharge Summary Generator -->
         <div class="card" style="border: 2px solid #16a34a;">
-          <h3 style="color:#16a34a;">Generate Final Discharge Summary & Discharge Patient</h3>
+          <h3 style="color:#16a34a;">Final Discharge Summary & Discharge Patient</h3>
           <form id="dischargeForm">
-            <div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Summary of medications, procedures, and interventions given..." required></textarea></div>
-            <div class="form-group"><label>Condition at Discharge</label><input type="text" id="dsCondition" placeholder="Stable / Asymptomatic / Improved" required /></div>
-            <div class="form-group"><label>Follow-up Instructions & Prescription</label><textarea id="dsFollowup" rows="2" placeholder="Rest for 5 days, review after 1 week..." required></textarea></div>
+            <div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Summary of medications and procedures..." required></textarea></div>
+            <div class="form-group"><label>Condition at Discharge</label><input type="text" id="dsCondition" placeholder="Stable / Improved" required /></div>
+            <div class="form-group"><label>Follow-up Instructions</label><textarea id="dsFollowup" rows="2" placeholder="Rest, medications, and review dates..." required></textarea></div>
             <button type="submit" class="btn-submit" style="background:#16a34a;">Finalize Discharge Summary & Discharge Patient</button>
           </form>
         </div>
@@ -390,7 +391,32 @@
       </div>
     </div>
 
-    <!-- 4. ADMIN DASHBOARD TAB -->
+    <!-- 4. ONLINE CONSULTATION & PRESCRIPTION PORTAL (NEW) -->
+    <div id="online" class="tab-content">
+      <div class="card">
+        <h2>Online Consultation & Tele-Prescription Station</h2>
+        <form id="onlinePrescriptionForm">
+          <div class="form-group">
+            <label>Select Patient for Online Prescription</label>
+            <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
+          </div>
+          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" placeholder="Dr. Felix Joel Raj" required /></div>
+          <div class="form-group"><label>Symptoms Reported Online</label><textarea id="onlineSymptoms" rows="2" placeholder="Fever, cough, body pain..." required></textarea></div>
+          <div class="form-group"><label>Clinical Diagnosis</label><input type="text" id="onlineDiagnosis" placeholder="Acute Viral Fever" required /></div>
+          <div class="form-group"><label>Prescribed Medicines & Dosage</label><textarea id="onlineMedicines" rows="3" placeholder="1. Tab Paracetamol 500mg - 1-0-1 (3 days)&#10;2. Syrup Cosome 5ml - 1-1-1" required></textarea></div>
+          <div class="form-group"><label>Diet & General Advice</label><input type="text" id="onlineAdvice" placeholder="Drink warm water, take rest..." required /></div>
+          <div class="form-group"><label>Next Review / Follow-up Date</label><input type="text" id="onlineFollowUp" placeholder="After 5 Days" required /></div>
+          <button type="submit" class="btn-submit" style="background:#0284c7;">Issue Online Digital Prescription</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Issued Online Prescriptions Log</h2>
+        <div id="onlinePrescriptionList"></div>
+      </div>
+    </div>
+
+    <!-- 5. ADMIN DASHBOARD TAB -->
     <div id="admin" class="tab-content">
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotal">0</h3><p>Total Registered</p></div>
@@ -464,6 +490,7 @@
       renderReception();
       renderDoctorConsole();
       renderInpatientDropdown();
+      renderOnlineDropdown();
       renderAdminDashboard();
     } catch (err) {
       console.error("Error loading patients:", err);
@@ -474,9 +501,10 @@
     const tbody = document.querySelector('#receptionTable tbody');
     tbody.innerHTML = allPatients.map(p => {
       const v = p.vitals || {};
+      const badge = p.patientType === 'Admission' ? 'badge-ad' : 'badge-id';
       return `
         <tr>
-          <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
+          <td><span class="${badge}">${p.patientId || 'N/A'}</span></td>
           <td><b>${p.name}</b></td>
           <td>${p.patientType || 'Out Patient'}</td>
           <td>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}</td>
@@ -506,11 +534,12 @@
     }).join('') || '<tr><td colspan="3">No active admitted patients.</td></tr>';
   }
 
+  // Automatic filter for Admission (AD-) patients
   function renderInpatientDropdown() {
     const select = document.getElementById('inpatientSelect');
-    const admittedOnly = allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged');
+    const adPatients = allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged');
     select.innerHTML = '<option value="">Select Admitted Patient...</option>' + 
-      admittedOnly.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.department})</option>`).join('');
+      adPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.department})</option>`).join('');
   }
 
   function renderInpatientDetails() {
@@ -521,17 +550,49 @@
     panel.style.display = 'block';
     const patient = allPatients.find(p => p._id === id);
 
-    // Render Daily Notes
+    // Initial Patient Record Summary
+    document.getElementById('inpatientInitialSummary').innerHTML = `
+      <b>Admitted Patient:</b> ${patient.name} (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
+      <b>Chief Complaint:</b> ${patient.chiefComplaint || '-'} (${patient.symptomDurationDays || '-'} days)<br>
+      <b>Initial Vitals:</b> BP: ${patient.vitals?.bp || '-'}, Temp: ${patient.vitals?.temperature || '-'}, SpO2: ${patient.vitals?.o2Saturation || '-'}, HR: ${patient.vitals?.heartRate || '-'}
+    `;
+
+    // Daily Notes History
     const notesDiv = document.getElementById('dailyNotesTimeline');
     notesDiv.innerHTML = (patient.dailyUpdates && patient.dailyUpdates.length) 
-      ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>By: ${u.loggedBy}</i></div>`).join('')
-      : '<p style="color:#64748b;">No daily updates recorded yet.</p>';
+      ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>Logged By: ${u.loggedBy}</i></div>`).join('')
+      : '<p style="color:#64748b;">No daily updates logged yet.</p>';
 
-    // Render Medication Log
+    // Medication History
     const medDiv = document.getElementById('medicationTimeline');
     medDiv.innerHTML = (patient.medicationAdministration && patient.medicationAdministration.length)
-      ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> - ${m.dosage}<br><i>Given By: ${m.givenBy}</i></div>`).join('')
+      ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})<br><i>Given By: ${m.givenBy}</i></div>`).join('')
       : '<p style="color:#64748b;">No medication logs recorded yet.</p>';
+  }
+
+  function renderOnlineDropdown() {
+    const select = document.getElementById('onlinePatientSelect');
+    select.innerHTML = '<option value="">Select Patient...</option>' + 
+      allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
+
+    const listDiv = document.getElementById('onlinePrescriptionList');
+    let html = '';
+    allPatients.forEach(p => {
+      if (p.onlinePrescriptions && p.onlinePrescriptions.length) {
+        p.onlinePrescriptions.forEach(rx => {
+          html += `
+            <div class="log-entry" style="border-left:4px solid #0284c7;">
+              <b>Patient:</b> ${p.name} (${p.patientId}) | <b>Doctor:</b> ${rx.doctorName} | <b>Date:</b> ${new Date(rx.consultationDate).toLocaleDateString()}<br>
+              <b>Symptoms:</b> ${rx.symptoms}<br>
+              <b>Diagnosis:</b> ${rx.diagnosis}<br>
+              <b>Medicines:</b> <pre style="margin:4px 0; font-family:inherit;">${rx.medicines}</pre>
+              <b>Advice:</b> ${rx.advice} | <b>Follow-up:</b> ${rx.nextFollowUp}
+            </div>
+          `;
+        });
+      }
+    });
+    listDiv.innerHTML = html || '<p style="color:#64748b;">No online prescriptions issued yet.</p>';
   }
 
   function renderAdminDashboard() {
@@ -555,7 +616,7 @@
     `).join('') || '<tr><td colspan="7">No records in system.</td></tr>';
   }
 
-  // Registrations & Updates
+  // Registrations & Forms
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const smokingVal = (document.getElementById('smokingToggle').value === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
@@ -565,7 +626,7 @@
       const details = document.getElementById('otherDrugsDetails').value.trim();
       otherDrugsVal = `Yes - ${document.getElementById('otherDrugsFrequency').value}` + (details ? ` (${details})` : '');
     }
-    let cardiacVal = (document.getElementById('cardiacToggle').value === 'Yes') ? `Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Cardiac Death: ${document.getElementById('cardiacDeath').value})` : 'No';
+    let cardiacVal = (document.getElementById('cardiacToggle').value === 'Yes') ? `Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Death: ${document.getElementById('cardiacDeath').value})` : 'No';
     let pulmonaryVal = (document.getElementById('pulmonaryToggle').value === 'Yes') ? `Yes - ${document.getElementById('pulmonaryOnset').value}` : 'No';
     let cancerVal = (document.getElementById('cancerToggle').value === 'Yes') ? `Yes - ${document.getElementById('cancerCategory').value}` : 'No';
     let surgeryVal = (document.getElementById('surgeryToggle').value === 'Yes') ? `Yes - ${document.getElementById('surgeryCategory').value}` : 'No';
@@ -617,7 +678,6 @@
     loadPatients();
   });
 
-  // Daily Update Submit
   document.getElementById('dailyUpdateForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('inpatientSelect').value;
@@ -635,7 +695,6 @@
     renderInpatientDetails();
   });
 
-  // Medication Submit
   document.getElementById('medicationForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('inpatientSelect').value;
@@ -653,7 +712,26 @@
     renderInpatientDetails();
   });
 
-  // Discharge Summary Submit
+  document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('onlinePatientSelect').value;
+    await fetch(`${API_URL}/${id}/online-prescription`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        doctorName: document.getElementById('onlineDocName').value,
+        symptoms: document.getElementById('onlineSymptoms').value,
+        diagnosis: document.getElementById('onlineDiagnosis').value,
+        medicines: document.getElementById('onlineMedicines').value,
+        advice: document.getElementById('onlineAdvice').value,
+        nextFollowUp: document.getElementById('onlineFollowUp').value
+      })
+    });
+    document.getElementById('onlinePrescriptionForm').reset();
+    await loadPatients();
+    switchTab('online');
+  });
+
   document.getElementById('dischargeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('inpatientSelect').value;
