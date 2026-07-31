@@ -8,24 +8,24 @@ app.use(cors());
 
 app.use(express.static('.'));
 
-// MongoDB Atlas URI with encoded password
+// MongoDB Atlas Connection
 const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Counter Schema for ID generation (OP-XXXX and AD-XXXX)
+// Counter Schema
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Full Patient Schema
+// Patient Schema with Billing & Payment Records
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
-  patientType: String,
+  patientType: String, // 'Out Patient' or 'Admission'
   name: String,
   contact: String,
   age: Number,
@@ -55,6 +55,18 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
+  // Billing Breakdown
+  billing: {
+    registrationFee: { type: Number, default: 0 },
+    registrationStatus: { type: String, default: 'Pending' }, // 'Paid' or 'Pending'
+    doctorFee: { type: Number, default: 0 },
+    doctorFeeStatus: { type: String, default: 'Pending' },
+    inpatientCharges: { type: Number, default: 0 },
+    inpatientStatus: { type: String, default: 'Pending' },
+    onlineConsultFee: { type: Number, default: 0 },
+    onlineConsultStatus: { type: String, default: 'Pending' }
+  },
+
   dailyUpdates: [{
     date: { type: Date, default: Date.now },
     notes: String,
@@ -100,7 +112,7 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Register New Patient with Auto-Increment Prefix ID
+// Nurse Intake Registration
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
@@ -125,7 +137,6 @@ app.post('/api/patients', async (req, res) => {
   }
 });
 
-// Fetch All Patients
 app.get('/api/patients', async (req, res) => {
   try {
     const patients = await Patient.find().sort({ createdAt: -1 });
@@ -135,7 +146,54 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Daily Update Logging (Admitted Inpatient)
+// Update Doctor Notes & Fee
+app.put('/api/patients/:id/doctor-billing', async (req, res) => {
+  try {
+    const { diagnosis, prescription, doctorFee, doctorFeeStatus } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    
+    patient.diagnosis = diagnosis;
+    patient.prescription = prescription;
+    patient.billing.doctorFee = doctorFee;
+    patient.billing.doctorFeeStatus = doctorFeeStatus;
+    
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Update Inpatient Billing
+app.put('/api/patients/:id/inpatient-billing', async (req, res) => {
+  try {
+    const { inpatientCharges, inpatientStatus } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    
+    patient.billing.inpatientCharges = inpatientCharges;
+    patient.billing.inpatientStatus = inpatientStatus;
+    
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Update Payment Status Direct Toggle (Admin / Station Override)
+app.put('/api/patients/:id/payment-status', async (req, res) => {
+  try {
+    const { field, status } = req.body; // e.g. field = 'registrationStatus'
+    const patient = await Patient.findById(req.params.id);
+    patient.billing[field] = status;
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Daily Update
 app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -147,7 +205,7 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
   }
 });
 
-// Medication Administration Logging
+// Medication Administration
 app.post('/api/patients/:id/medication', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -159,11 +217,16 @@ app.post('/api/patients/:id/medication', async (req, res) => {
   }
 });
 
-// Create Online Prescription
+// Online Prescription with Online Consultation Fee
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
+    const { doctorName, doctorDegree, symptoms, medicinesList, consultFee, consultStatus } = req.body;
     const patient = await Patient.findById(req.params.id);
-    patient.onlinePrescriptions.push(req.body);
+    
+    patient.onlinePrescriptions.push({ doctorName, doctorDegree, symptoms, medicinesList });
+    patient.billing.onlineConsultFee = consultFee;
+    patient.billing.onlineConsultStatus = consultStatus;
+
     await patient.save();
     res.json({ success: true, data: patient });
   } catch (error) {
@@ -171,7 +234,7 @@ app.post('/api/patients/:id/online-prescription', async (req, res) => {
   }
 });
 
-// Generate Discharge Summary & Mark Discharged
+// Discharge Summary
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
     const patient = await Patient.findByIdAndUpdate(
@@ -188,22 +251,7 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   }
 });
 
-// Doctor Console Update
-app.put('/api/patients/:id/medical', async (req, res) => {
-  try {
-    const { diagnosis, prescription } = req.body;
-    const patient = await Patient.findByIdAndUpdate(
-      req.params.id, 
-      { diagnosis, prescription }, 
-      { new: true }
-    );
-    res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
-});
-
-// Admin Delete Record
+// Delete Record
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);
