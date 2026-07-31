@@ -79,8 +79,8 @@ const patientSchema = new mongoose.Schema({
     medicinesList: [{
       rxNo: Number,
       name: String,
-      dosagePattern: String, // e.g. 1-0-1
-      routeRemark: String,   // IM, IV, Oral, Subcutaneous
+      dosagePattern: String,
+      routeRemark: String,
       duration: String,
       total: String
     }],
