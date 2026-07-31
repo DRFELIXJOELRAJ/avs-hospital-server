@@ -8,7 +8,8 @@ app.use(cors());
 
 app.use(express.static('.'));
 
-const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Afelix%402001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
+// MongoDB Atlas URI with updated password (Dr.felixjoelraj@221001)
+const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
