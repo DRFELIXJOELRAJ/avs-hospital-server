@@ -37,7 +37,7 @@
       border-color: #0284c7;
     }
     .container {
-      max-width: 1100px;
+      max-width: 1200px;
       margin: 30px auto;
       padding: 0 20px;
     }
@@ -75,18 +75,15 @@
     th { background-color: #f1f5f9; color: #475569; }
     
     .badge-id {
-      background-color: #0284c7;
-      color: white;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 0.8rem;
+      background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;
     }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; }
     .stat-card h3 { margin: 0; font-size: 2rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; }
+    
+    .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -96,6 +93,7 @@
     <nav>
       <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
       <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
+      <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
       <button id="nav-admin" onclick="switchTab('admin')">Admin Dashboard</button>
     </nav>
   </header>
@@ -131,7 +129,6 @@
           <div class="form-group"><label>Department</label><input type="text" id="department" placeholder="e.g. Cardiology, Pulmonology" required /></div>
 
           <div class="section-title">2. Substance & Habit History</div>
-          <!-- Smoking History -->
           <div class="form-group">
             <label>Smoking History</label>
             <select id="smokingToggle" onchange="toggleField('smoking')" required>
@@ -147,7 +144,6 @@
             </div>
           </div>
 
-          <!-- Alcohol History -->
           <div class="form-group">
             <label>Alcohol History</label>
             <select id="alcoholToggle" onchange="toggleField('alcohol')" required>
@@ -163,7 +159,6 @@
             </div>
           </div>
 
-          <!-- Other Drug History -->
           <div class="form-group">
             <label>Other Drug / Substance Use History</label>
             <select id="otherDrugsToggle" onchange="toggleField('otherDrugs')" required>
@@ -183,7 +178,6 @@
           </div>
 
           <div class="section-title">3. Family & Medical System History</div>
-          <!-- Cardiac History -->
           <div class="form-group">
             <label>Family / Personal Cardiac System History?</label>
             <select id="cardiacToggle" onchange="toggleField('cardiac')" required>
@@ -196,13 +190,11 @@
                 <option value="Acute">Acute</option>
                 <option value="Chronic">Chronic</option>
               </select>
-              
               <label style="margin-top: 6px;">Severity</label>
               <select id="cardiacSeverity">
                 <option value="Mild">Mild</option>
                 <option value="Severe">Severe</option>
               </select>
-
               <label style="margin-top: 6px;">Any Family Death due to Cardiac Diseases?</label>
               <select id="cardiacDeath">
                 <option value="No">No</option>
@@ -211,7 +203,6 @@
             </div>
           </div>
 
-          <!-- Pulmonary History -->
           <div class="form-group">
             <label>Pulmonary System History?</label>
             <select id="pulmonaryToggle" onchange="toggleField('pulmonary')" required>
@@ -227,7 +218,6 @@
             </div>
           </div>
 
-          <!-- Cancer Family History -->
           <div class="form-group">
             <label>Family History of Cancer?</label>
             <select id="cancerToggle" onchange="toggleField('cancer')" required>
@@ -248,7 +238,6 @@
             </div>
           </div>
 
-          <!-- Major Surgeries -->
           <div class="form-group">
             <label>Previous Major Surgeries Happened?</label>
             <select id="surgeryToggle" onchange="toggleField('surgery')" required>
@@ -264,7 +253,6 @@
                 <option value="Extremities">Extremities</option>
                 <option value="Cardio">Cardio</option>
               </select>
-
               <div id="cardioSurgerySubGroup" style="display:none; margin-top: 6px;">
                 <label>Cardio Surgery Category</label>
                 <select id="cardioSurgeryType">
@@ -289,39 +277,19 @@
           <div class="form-group"><label>Respiratory Rate</label><input type="text" id="vBr" placeholder="16 breaths/min" required /></div>
 
           <div class="section-title">5. Chief Complaint & Assignment</div>
-          <div class="form-group">
-            <label>Chief Complaint</label>
-            <textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms or reasons for visit..." required></textarea>
-          </div>
-          <div class="form-group">
-            <label>Duration of Symptoms (in days)</label>
-            <input type="number" id="symptomDurationDays" placeholder="e.g. 3" required />
-          </div>
-
-          <!-- Assigned Doctor (Placed Last) -->
-          <div class="form-group">
-            <label>Assigned Doctor</label>
-            <input type="text" id="doctorAssigned" placeholder="Dr. Smith" required />
-          </div>
+          <div class="form-group"><label>Chief Complaint</label><textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms..." required></textarea></div>
+          <div class="form-group"><label>Duration of Symptoms (in days)</label><input type="number" id="symptomDurationDays" placeholder="e.g. 3" required /></div>
+          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="Dr. Smith" required /></div>
 
           <button type="submit" class="btn-submit">Register Patient Record</button>
         </form>
       </div>
 
       <div class="card">
-        <h2>Admitted Patients Registry</h2>
+        <h2>All Registered Patients</h2>
         <table id="receptionTable">
           <thead>
-            <tr>
-              <th>Patient ID</th>
-              <th>Name</th>
-              <th>Age</th>
-              <th>BMI & Vitals</th>
-              <th>Cardiac / Pulmonary / Cancer</th>
-              <th>Surgeries</th>
-              <th>Doctor</th>
-              <th>Status</th>
-            </tr>
+            <tr><th>Patient ID</th><th>Name</th><th>Category</th><th>BMI & Vitals</th><th>Doctor</th><th>Status</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -335,18 +303,10 @@
         <form id="doctorForm">
           <div class="form-group">
             <label>Select Admitted Patient</label>
-            <select id="doctorPatientSelect" required>
-              <option value="">Select Patient...</option>
-            </select>
+            <select id="doctorPatientSelect" required><option value="">Select Patient...</option></select>
           </div>
-          <div class="form-group">
-            <label>Diagnosis / Clinical Notes</label>
-            <textarea id="diagnosis" rows="3" placeholder="Enter diagnosis notes..." required></textarea>
-          </div>
-          <div class="form-group">
-            <label>Prescription / Treatment Plan</label>
-            <textarea id="prescription" rows="3" placeholder="Enter prescribed medicines & dosage..." required></textarea>
-          </div>
+          <div class="form-group"><label>Diagnosis / Clinical Notes</label><textarea id="diagnosis" rows="3" placeholder="Enter diagnosis..." required></textarea></div>
+          <div class="form-group"><label>Prescription / Treatment Plan</label><textarea id="prescription" rows="3" placeholder="Enter prescribed medicines..." required></textarea></div>
           <button type="submit" class="btn-submit" style="background:#0284c7;">Save Diagnosis & Prescription</button>
         </form>
       </div>
@@ -355,14 +315,82 @@
         <h2>Active Patient Medical Records</h2>
         <table id="doctorTable">
           <thead>
-            <tr><th>Patient ID & Name</th><th>BMI & Vital Signs</th><th>Substance & Medical History</th><th>Diagnosis & Plan</th><th>Action</th></tr>
+            <tr><th>Patient ID & Name</th><th>BMI & Vital Signs</th><th>Diagnosis & Plan</th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <!-- 3. ADMIN DASHBOARD TAB -->
+    <!-- 3. ADMITTED PATIENTS PORTAL (NEW) -->
+    <div id="inpatient" class="tab-content">
+      <div class="card">
+        <h2>Inpatient Daily Care & Medication Tracker</h2>
+        <div class="form-group">
+          <label>Select Admitted Patient (AD Prefix)</label>
+          <select id="inpatientSelect" onchange="renderInpatientDetails()" required>
+            <option value="">Select Admitted Patient...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="inpatientCarePanel" style="display:none;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+          
+          <!-- Log Daily Update -->
+          <div class="card">
+            <h3>Add Daily Clinical Update</h3>
+            <form id="dailyUpdateForm">
+              <div class="form-group"><label>Current Vitals Update</label><input type="text" id="updateVitals" placeholder="BP: 120/80, Temp: 98.6" required /></div>
+              <div class="form-group"><label>Progress / Nursing Notes</label><textarea id="updateNotes" rows="2" placeholder="Patient condition status..." required></textarea></div>
+              <div class="form-group"><label>Logged By (Nurse / Doctor Name)</label><input type="text" id="updateLoggedBy" placeholder="Nurse Sarah" required /></div>
+              <button type="submit" class="btn-submit" style="background:#0284c7;">Add Daily Progress Note</button>
+            </form>
+          </div>
+
+          <!-- Log Administered Medication -->
+          <div class="card">
+            <h3>Log Administered Medication</h3>
+            <form id="medicationForm">
+              <div class="form-group"><label>Medicine Name & Dose</label><input type="text" id="medName" placeholder="Paracetamol 500mg" required /></div>
+              <div class="form-group"><label>Dosage Instruction</label><input type="text" id="medDosage" placeholder="IV Stat / Oral after food" required /></div>
+              <div class="form-group"><label>Administered By</label><input type="text" id="medGivenBy" placeholder="Nurse Sarah" required /></div>
+              <button type="submit" class="btn-submit" style="background:#16a34a;">Record Medication Administered</button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- Inpatient Care Timeline -->
+        <div class="card">
+          <h3>Patient Medication & Clinical Progress Timeline</h3>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+            <div>
+              <h4>Daily Progress Notes History</h4>
+              <div id="dailyNotesTimeline"></div>
+            </div>
+            <div>
+              <h4>Medication Administration Log</h4>
+              <div id="medicationTimeline"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Discharge Summary Generator -->
+        <div class="card" style="border: 2px solid #16a34a;">
+          <h3 style="color:#16a34a;">Generate Final Discharge Summary & Discharge Patient</h3>
+          <form id="dischargeForm">
+            <div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Summary of medications, procedures, and interventions given..." required></textarea></div>
+            <div class="form-group"><label>Condition at Discharge</label><input type="text" id="dsCondition" placeholder="Stable / Asymptomatic / Improved" required /></div>
+            <div class="form-group"><label>Follow-up Instructions & Prescription</label><textarea id="dsFollowup" rows="2" placeholder="Rest for 5 days, review after 1 week..." required></textarea></div>
+            <button type="submit" class="btn-submit" style="background:#16a34a;">Finalize Discharge Summary & Discharge Patient</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 4. ADMIN DASHBOARD TAB -->
     <div id="admin" class="tab-content">
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotal">0</h3><p>Total Registered</p></div>
@@ -374,7 +402,7 @@
         <h2>Admin Master Control & Records</h2>
         <table id="adminTable">
           <thead>
-            <tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Chief Complaint</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
+            <tr><th>Patient ID</th><th>Name</th><th>Category</th><th>Chief Complaint</th><th>Doctor</th><th>Status</th><th>Master Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -404,13 +432,11 @@
     if (hCm > 0 && wKg > 0) {
       const heightM = hCm / 100;
       const bmi = (wKg / (heightM * heightM)).toFixed(1);
-      
       let category = "";
       if (bmi < 18.5) category = "Underweight";
       else if (bmi < 25) category = "Normal weight";
       else if (bmi < 30) category = "Overweight";
       else category = "Obese";
-
       bmiInput.value = `${bmi} (${category})`;
     } else {
       bmiInput.value = "";
@@ -437,6 +463,7 @@
       allPatients = data.data || [];
       renderReception();
       renderDoctorConsole();
+      renderInpatientDropdown();
       renderAdminDashboard();
     } catch (err) {
       console.error("Error loading patients:", err);
@@ -451,65 +478,60 @@
         <tr>
           <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
           <td><b>${p.name}</b></td>
-          <td>${p.age}</td>
-          <td>
-            BMI: ${v.bmi || '-'}<br>
-            BP: ${v.bp || '-'}<br>
-            HR: ${v.heartRate || '-'}<br>
-            SpO2: ${v.o2Saturation || '-'}
-          </td>
-          <td>Cardiac: ${p.cardiacHistory||'No'}<br>Pulmonary: ${p.pulmonaryHistory||'No'}<br>Cancer: ${p.cancerHistory||'No'}</td>
-          <td>${p.surgeryHistory||'No'}</td>
+          <td>${p.patientType || 'Out Patient'}</td>
+          <td>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}</td>
           <td>${p.doctorAssigned}</td>
           <td><span style="color:${p.status === 'Discharged' ? '#16a34a':'#0284c7'}; font-weight:600;">${p.status}</span></td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="8">No patients found.</td></tr>';
+    }).join('') || '<tr><td colspan="6">No patients found.</td></tr>';
   }
 
   function renderDoctorConsole() {
     const select = document.getElementById('doctorPatientSelect');
     const admittedPatients = allPatients.filter(p => p.status !== 'Discharged');
-    
     select.innerHTML = '<option value="">Select Patient...</option>' + 
-      admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} (${p.department}) - Dr. ${p.doctorAssigned}</option>`).join('');
+      admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - Dr. ${p.doctorAssigned}</option>`).join('');
 
     const tbody = document.querySelector('#doctorTable tbody');
     tbody.innerHTML = admittedPatients.map(p => {
       const v = p.vitals || {};
       return `
         <tr>
-          <td>
-            <span class="badge-id">${p.patientId || 'N/A'}</span><br>
-            <b>${p.name}</b><br>
-            <small style="color:#0284c7;">CC: ${p.chiefComplaint||'-'}</small><br>
-            <small><b>Duration:</b> ${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'}</small>
-          </td>
-          <td>
-            Height: ${v.heightCm ? v.heightCm + ' cm' : '-'}<br>
-            Weight: ${v.weightKg ? v.weightKg + ' kg' : '-'}<br>
-            <b>BMI:</b> ${v.bmi || '-'}<br>
-            Temp: ${v.temperature || '-'}<br>
-            BP: ${v.bp || '-'}<br>
-            Sugar: ${v.sugar || '-'}<br>
-            HR: ${v.heartRate || '-'}<br>
-            SpO2: ${v.o2Saturation || '-'}<br>
-            Resp Rate: ${v.respiratoryRate || '-'}
-          </td>
-          <td>
-            Smoke: ${p.smoking||'No'} | Alc: ${p.alcohol||'No'}<br>
-            Cardiac: ${p.cardiacHistory||'No'}<br>
-            Pulmonary: ${p.pulmonaryHistory||'No'}<br>
-            Cancer: ${p.cancerHistory||'No'}<br>
-            Surgeries: ${p.surgeryHistory||'No'}
-          </td>
+          <td><span class="badge-id">${p.patientId || 'N/A'}</span><br><b>${p.name}</b></td>
+          <td>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}</td>
           <td><b>Diagnosis:</b> ${p.diagnosis}<br><b>Prescription:</b> ${p.prescription}</td>
-          <td>
-            <button onclick="dischargePatient('${p._id}')" style="background:#16a34a; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Discharge</button>
-          </td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="5">No active admitted patients.</td></tr>';
+    }).join('') || '<tr><td colspan="3">No active admitted patients.</td></tr>';
+  }
+
+  function renderInpatientDropdown() {
+    const select = document.getElementById('inpatientSelect');
+    const admittedOnly = allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged');
+    select.innerHTML = '<option value="">Select Admitted Patient...</option>' + 
+      admittedOnly.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.department})</option>`).join('');
+  }
+
+  function renderInpatientDetails() {
+    const id = document.getElementById('inpatientSelect').value;
+    const panel = document.getElementById('inpatientCarePanel');
+    if (!id) { panel.style.display = 'none'; return; }
+
+    panel.style.display = 'block';
+    const patient = allPatients.find(p => p._id === id);
+
+    // Render Daily Notes
+    const notesDiv = document.getElementById('dailyNotesTimeline');
+    notesDiv.innerHTML = (patient.dailyUpdates && patient.dailyUpdates.length) 
+      ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>By: ${u.loggedBy}</i></div>`).join('')
+      : '<p style="color:#64748b;">No daily updates recorded yet.</p>';
+
+    // Render Medication Log
+    const medDiv = document.getElementById('medicationTimeline');
+    medDiv.innerHTML = (patient.medicationAdministration && patient.medicationAdministration.length)
+      ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> - ${m.dosage}<br><i>Given By: ${m.givenBy}</i></div>`).join('')
+      : '<p style="color:#64748b;">No medication logs recorded yet.</p>';
   }
 
   function renderAdminDashboard() {
@@ -522,8 +544,8 @@
       <tr>
         <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
         <td><b>${p.name}</b></td>
-        <td>${p.age}</td>
-        <td>${p.chiefComplaint||'-'} (${p.symptomDurationDays ? p.symptomDurationDays + ' days' : '-'})</td>
+        <td>${p.patientType || 'Out Patient'}</td>
+        <td>${p.chiefComplaint||'-'}</td>
         <td>${p.doctorAssigned}</td>
         <td>${p.status}</td>
         <td>
@@ -533,10 +555,9 @@
     `).join('') || '<tr><td colspan="7">No records in system.</td></tr>';
   }
 
+  // Registrations & Updates
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    
-    // Process Habits
     const smokingVal = (document.getElementById('smokingToggle').value === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
     const alcoholVal = (document.getElementById('alcoholToggle').value === 'Yes') ? `Yes - ${document.getElementById('alcoholFrequency').value}` : 'No';
     let otherDrugsVal = 'No';
@@ -544,35 +565,10 @@
       const details = document.getElementById('otherDrugsDetails').value.trim();
       otherDrugsVal = `Yes - ${document.getElementById('otherDrugsFrequency').value}` + (details ? ` (${details})` : '');
     }
-
-    // Process Cardiac
-    let cardiacVal = 'No';
-    if (document.getElementById('cardiacToggle').value === 'Yes') {
-      cardiacVal = `Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Cardiac Death in Family: ${document.getElementById('cardiacDeath').value})`;
-    }
-
-    // Process Pulmonary
-    let pulmonaryVal = 'No';
-    if (document.getElementById('pulmonaryToggle').value === 'Yes') {
-      pulmonaryVal = `Yes - ${document.getElementById('pulmonaryOnset').value}`;
-    }
-
-    // Process Cancer History
-    let cancerVal = 'No';
-    if (document.getElementById('cancerToggle').value === 'Yes') {
-      cancerVal = `Yes - ${document.getElementById('cancerCategory').value}`;
-    }
-
-    // Process Surgery
-    let surgeryVal = 'No';
-    if (document.getElementById('surgeryToggle').value === 'Yes') {
-      const cat = document.getElementById('surgeryCategory').value;
-      if (cat === 'Cardio') {
-        surgeryVal = `Yes - Cardio (${document.getElementById('cardioSurgeryType').value})`;
-      } else {
-        surgeryVal = `Yes - ${cat}`;
-      }
-    }
+    let cardiacVal = (document.getElementById('cardiacToggle').value === 'Yes') ? `Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Cardiac Death: ${document.getElementById('cardiacDeath').value})` : 'No';
+    let pulmonaryVal = (document.getElementById('pulmonaryToggle').value === 'Yes') ? `Yes - ${document.getElementById('pulmonaryOnset').value}` : 'No';
+    let cancerVal = (document.getElementById('cancerToggle').value === 'Yes') ? `Yes - ${document.getElementById('cancerCategory').value}` : 'No';
+    let surgeryVal = (document.getElementById('surgeryToggle').value === 'Yes') ? `Yes - ${document.getElementById('surgeryCategory').value}` : 'No';
 
     const data = {
       patientType: document.getElementById('patientType').value,
@@ -606,35 +602,74 @@
 
     await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
     document.getElementById('patientForm').reset();
-    toggleField('smoking');
-    toggleField('alcohol');
-    toggleField('otherDrugs');
-    toggleField('cardiac');
-    toggleField('pulmonary');
-    toggleField('cancer');
-    toggleField('surgery');
     loadPatients();
   });
 
   document.getElementById('doctorForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('doctorPatientSelect').value;
-    const diagnosis = document.getElementById('diagnosis').value;
-    const prescription = document.getElementById('prescription').value;
-
     await fetch(`${API_URL}/${id}/medical`, {
       method: 'PUT',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ diagnosis, prescription })
+      body: JSON.stringify({ diagnosis: document.getElementById('diagnosis').value, prescription: document.getElementById('prescription').value })
     });
     document.getElementById('doctorForm').reset();
     loadPatients();
   });
 
-  async function dischargePatient(id) {
-    await fetch(`${API_URL}/${id}/status`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ status: 'Discharged' }) });
-    loadPatients();
-  }
+  // Daily Update Submit
+  document.getElementById('dailyUpdateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('inpatientSelect').value;
+    await fetch(`${API_URL}/${id}/daily-update`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        vitalsUpdate: document.getElementById('updateVitals').value,
+        notes: document.getElementById('updateNotes').value,
+        loggedBy: document.getElementById('updateLoggedBy').value
+      })
+    });
+    document.getElementById('dailyUpdateForm').reset();
+    await loadPatients();
+    renderInpatientDetails();
+  });
+
+  // Medication Submit
+  document.getElementById('medicationForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('inpatientSelect').value;
+    await fetch(`${API_URL}/${id}/medication`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        medicineName: document.getElementById('medName').value,
+        dosage: document.getElementById('medDosage').value,
+        givenBy: document.getElementById('medGivenBy').value
+      })
+    });
+    document.getElementById('medicationForm').reset();
+    await loadPatients();
+    renderInpatientDetails();
+  });
+
+  // Discharge Summary Submit
+  document.getElementById('dischargeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('inpatientSelect').value;
+    await fetch(`${API_URL}/${id}/discharge-summary`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        treatmentGiven: document.getElementById('dsTreatment').value,
+        conditionAtDischarge: document.getElementById('dsCondition').value,
+        followUpInstructions: document.getElementById('dsFollowup').value
+      })
+    });
+    document.getElementById('dischargeForm').reset();
+    await loadPatients();
+    document.getElementById('inpatientCarePanel').style.display = 'none';
+  });
 
   async function deletePatient(id) {
     if (confirm("Delete this patient record permanently?")) {

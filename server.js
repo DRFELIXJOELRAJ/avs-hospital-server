@@ -14,16 +14,16 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Counter Schema to track auto-incrementing patient numbers
+// Counter Schema
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema with permanent patientId
+// Patient Schema with Inpatient Records & Discharge Summary
 const patientSchema = new mongoose.Schema({
-  patientId: { type: String, unique: true }, // OP-0001, AD-0001, etc.
+  patientId: { type: String, unique: true },
   patientType: String, // 'Out Patient' or 'Admission'
   name: String,
   contact: String,
@@ -53,6 +53,27 @@ const patientSchema = new mongoose.Schema({
   doctorAssigned: String,
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
+  
+  // New Inpatient Care & Discharge Fields
+  dailyUpdates: [{
+    date: { type: Date, default: Date.now },
+    notes: String,
+    vitalsUpdate: String,
+    loggedBy: String
+  }],
+  medicationAdministration: [{
+    timestamp: { type: Date, default: Date.now },
+    medicineName: String,
+    dosage: String,
+    givenBy: String
+  }],
+  dischargeSummary: {
+    dischargeDate: Date,
+    treatmentGiven: String,
+    conditionAtDischarge: String,
+    followUpInstructions: String
+  },
+
   status: { type: String, default: 'Admitted' },
   createdAt: { type: Date, default: Date.now }
 });
@@ -63,20 +84,18 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Create patient record with Auto-Generated Fixed ID
+// Create patient record
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
     const prefix = (patientType === 'Out Patient') ? 'OP' : 'AD';
 
-    // Get next auto-increment sequence number
     const counter = await Counter.findOneAndUpdate(
       { id: prefix },
       { $inc: { seq: 1 } },
       { new: true, upsert: true }
     );
 
-    // Format ID with 4-digit padding (e.g. OP-0001)
     const formattedNum = String(counter.seq).padStart(4, '0');
     const patientId = `${prefix}-${formattedNum}`;
 
@@ -100,13 +119,39 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Update medical notes & prescription (Doctor Console)
-app.put('/api/patients/:id/medical', async (req, res) => {
+// Add Daily Update to Inpatient
+app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
-    const { diagnosis, prescription } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    patient.dailyUpdates.push(req.body);
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Add Medication Record to Inpatient
+app.post('/api/patients/:id/medication', async (req, res) => {
+  try {
+    const patient = await Patient.findById(req.params.id);
+    patient.medicationAdministration.push(req.body);
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// Generate Discharge Summary & Final Discharge
+app.post('/api/patients/:id/discharge-summary', async (req, res) => {
+  try {
     const patient = await Patient.findByIdAndUpdate(
-      req.params.id, 
-      { diagnosis, prescription }, 
+      req.params.id,
+      {
+        dischargeSummary: { ...req.body, dischargeDate: new Date() },
+        status: 'Discharged'
+      },
       { new: true }
     );
     res.json({ success: true, data: patient });
@@ -115,12 +160,13 @@ app.put('/api/patients/:id/medical', async (req, res) => {
   }
 });
 
-// Update status (Discharge)
-app.put('/api/patients/:id/status', async (req, res) => {
+// Update medical notes & prescription (Doctor Console)
+app.put('/api/patients/:id/medical', async (req, res) => {
   try {
+    const { diagnosis, prescription } = req.body;
     const patient = await Patient.findByIdAndUpdate(
       req.params.id, 
-      { status: req.body.status }, 
+      { diagnosis, prescription }, 
       { new: true }
     );
     res.json({ success: true, data: patient });
