@@ -84,7 +84,7 @@
     
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
 
-    /* PRINTABLE PRESCRIPTION PAGE STYLING (MATCHES SCREENSHOT) */
+    /* PRINTABLE PRESCRIPTION LAYOUT */
     .print-page {
       background: white;
       width: 210mm;
@@ -277,7 +277,7 @@
           <div class="section-title">5. Chief Complaint & Assignment</div>
           <div class="form-group"><label>Chief Complaint</label><textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms..." required></textarea></div>
           <div class="form-group"><label>Duration of Symptoms (in days)</label><input type="number" id="symptomDurationDays" placeholder="e.g. 3" required /></div>
-          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="Dr. Smith" required /></div>
+          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="DR. FELIX JOEL RAJ" required /></div>
 
           <button type="submit" class="btn-submit">Register Patient Record</button>
         </form>
@@ -385,17 +385,27 @@
             <label>Select Patient</label>
             <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
           </div>
-          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" placeholder="Dr. Avinash Auti" required /></div>
-          <div class="form-group"><label>Doctor Qualifications / Degree</label><input type="text" id="onlineDocDegree" placeholder="MD / MS" required /></div>
+          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" value="DR. FELIX JOEL RAJ" required /></div>
+          <div class="form-group"><label>Doctor Qualifications / Degree</label><input type="text" id="onlineDocDegree" value="MBBS" required /></div>
           <div class="form-group"><label>Symptoms / Diagnosis Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Cut Injury (1 Days)" required /></div>
 
           <div class="section-title">Prescribed Medicines Table</div>
           <div id="rxMedicinesContainer">
-            <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr 1fr; gap:8px; margin-bottom:8px;">
-              <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Inj Tetanus Toxoid)" required />
-              <input type="text" class="rx-freq" placeholder="Frequency (1 ampules - Once daily)" required />
-              <input type="text" class="rx-dur" placeholder="Duration (Stat / 5 Days)" required />
-              <input type="text" class="rx-notes" placeholder="Notes (Intramuscular / Oral)" />
+            <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Injection Tetanus Toxoid 0.5ml)" required />
+              
+              <!-- 0-0-0 Pattern Input -->
+              <input type="text" class="rx-pattern" placeholder="Dosage (e.g. 1-0-1)" value="1-0-1" required />
+              
+              <!-- Route Dropdown Remarks -->
+              <select class="rx-route" required>
+                <option value="Oral">Oral</option>
+                <option value="IM (Intramuscular)">IM (Intramuscular)</option>
+                <option value="IV (Intravenous)">IV (Intravenous)</option>
+                <option value="Subcutaneous">Subcutaneous</option>
+              </select>
+              
+              <input type="text" class="rx-dur" placeholder="Duration (e.g. Stat / 5 Days)" required />
               <input type="text" class="rx-total" placeholder="Total" />
             </div>
           </div>
@@ -407,7 +417,7 @@
 
       <!-- PRINT PREVIEW & ACTION AREA -->
       <div class="card" id="prescriptionPreviewCard" style="display:none;">
-        <div style="display:flex; justify-size: space-between; align-items:center; margin-bottom:15px;">
+        <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:15px;">
           <h2>Generated Prescription Preview (2 Pages)</h2>
           <button onclick="window.print()" style="background:#16a34a; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:6px; cursor:pointer;">🖨️ Print / Save PDF</button>
         </div>
@@ -421,12 +431,12 @@
                 <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
                 <div class="rx-clinic-address">
                   Main Road Complex, Near Central Square,<br>
-                  City Hospital Zone, Maharashtra / Tamil Nadu
+                  City Hospital Zone, India
                 </div>
               </div>
               <div class="rx-doctor-info">
-                <p class="rx-doctor-name" id="p1DocName">Dr. Avinash Auti</p>
-                <p class="rx-doctor-deg" id="p1DocDeg">MD</p>
+                <p class="rx-doctor-name" id="p1DocName">DR. FELIX JOEL RAJ</p>
+                <p class="rx-doctor-deg" id="p1DocDeg">MBBS</p>
               </div>
             </div>
 
@@ -437,19 +447,19 @@
             <div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div>
           </div>
 
-          <!-- PAGE 2: FORMAL PRESCRIPTION (MATCHES USER IMAGE) -->
+          <!-- PAGE 2: FORMAL PRESCRIPTION (EXACT MATCH TO REFERENCE) -->
           <div class="print-page">
             <div class="rx-header">
               <div>
                 <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
                 <div class="rx-clinic-address">
                   Main Road Complex, Near Central Square,<br>
-                  City Hospital Zone, Maharashtra / Tamil Nadu
+                  City Hospital Zone, India
                 </div>
               </div>
               <div class="rx-doctor-info">
-                <p class="rx-doctor-name" id="p2DocName">Dr. Avinash Auti</p>
-                <p class="rx-doctor-deg" id="p2DocDeg">MD</p>
+                <p class="rx-doctor-name" id="p2DocName">DR. FELIX JOEL RAJ</p>
+                <p class="rx-doctor-deg" id="p2DocDeg">MBBS</p>
               </div>
             </div>
 
@@ -462,9 +472,9 @@
                 <tr>
                   <th style="width:5%;">Rx</th>
                   <th style="width:35%;">Name</th>
-                  <th style="width:25%;">Frequency</th>
-                  <th style="width:12%;">Duration</th>
-                  <th style="width:15%;">Notes</th>
+                  <th style="width:20%;">Timing (M-A-N)</th>
+                  <th style="width:15%;">Duration</th>
+                  <th style="width:17%;">Remarks / Route</th>
                   <th style="width:8%;">Total</th>
                 </tr>
               </thead>
@@ -475,14 +485,12 @@
 
             <div class="rx-footer">
               <div>
-                <!-- Doctor Signature Block -->
-                <div style="border-bottom: 2px solid #0f172a; width: 160px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.2rem; line-height:50px;" id="p2SigName">Dr. Avinash Auti</div>
-                <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">Dr. Avinash Auti</p>
-                <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MD</p>
+                <div style="border-bottom: 2px solid #0f172a; width: 180px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.1rem; line-height:50px;" id="p2SigName">DR. FELIX JOEL RAJ</div>
+                <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p>
+                <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MBBS</p>
                 <p style="margin:0; font-size:0.75rem; color:#64748b;">Find your prescription online on avshospitals.com</p>
               </div>
 
-              <!-- QR Code Block -->
               <div style="display:flex; align-items:center; gap:10px;">
                 <div style="font-size:0.75rem; text-align:right; color:#475569; border-right:1px solid #cbd5e1; padding-right:8px;">
                   Scan QR code to download<br>the digital Prescription
@@ -572,12 +580,17 @@
     const container = document.getElementById('rxMedicinesContainer');
     const div = document.createElement('div');
     div.className = 'rx-item-row';
-    div.style = 'display:grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr 1fr; gap:8px; margin-bottom:8px;';
+    div.style = 'display:grid; grid-template-columns: 2fr 1fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;';
     div.innerHTML = `
       <input type="text" class="rx-name" placeholder="Medicine Name" required />
-      <input type="text" class="rx-freq" placeholder="Frequency" required />
+      <input type="text" class="rx-pattern" placeholder="Dosage (e.g. 1-0-1)" value="1-0-1" required />
+      <select class="rx-route" required>
+        <option value="Oral">Oral</option>
+        <option value="IM (Intramuscular)">IM (Intramuscular)</option>
+        <option value="IV (Intravenous)">IV (Intravenous)</option>
+        <option value="Subcutaneous">Subcutaneous</option>
+      </select>
       <input type="text" class="rx-dur" placeholder="Duration" required />
-      <input type="text" class="rx-notes" placeholder="Notes" />
       <input type="text" class="rx-total" placeholder="Total" />
     `;
     container.appendChild(div);
@@ -694,7 +707,6 @@
     `).join('') || '<tr><td colspan="7">No records in system.</td></tr>';
   }
 
-  // Generate Online Prescription & Render Preview
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
@@ -710,9 +722,9 @@
       medicinesList.push({
         rxNo: index + 1,
         name: row.querySelector('.rx-name').value,
-        frequency: row.querySelector('.rx-freq').value,
+        dosagePattern: row.querySelector('.rx-pattern').value,
+        routeRemark: row.querySelector('.rx-route').value,
         duration: row.querySelector('.rx-dur').value,
-        notes: row.querySelector('.rx-notes').value,
         total: row.querySelector('.rx-total').value
       });
     });
@@ -723,10 +735,8 @@
       body: JSON.stringify({ doctorName: docName, doctorDegree: docDegree, symptoms, medicinesList })
     });
 
-    // POPULATE 2-PAGE PRINT PREVIEW
     const nowStr = new Date().toLocaleString();
 
-    // Doctor info across both pages
     document.getElementById('p1DocName').innerText = docName;
     document.getElementById('p1DocDeg').innerText = docDegree;
     document.getElementById('p2DocName').innerText = docName;
@@ -735,7 +745,6 @@
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
     document.getElementById('p2SigName').innerText = docName;
 
-    // Meta box formatting (Matching Image Layout)
     const metaHTML = `
       <div>
         <b>Name:</b> ${patient.name}<br>
@@ -750,7 +759,6 @@
     document.getElementById('p1MetaBox').innerHTML = metaHTML;
     document.getElementById('p2MetaBox').innerHTML = metaHTML;
 
-    // Page 1: Comprehensive Patient Clinical History
     document.getElementById('p1ClinicalHistory').innerHTML = `
       <p><b>1. Basic Vitals:</b> Height: ${patient.vitals?.heightCm||'-'} cm | Weight: ${patient.vitals?.weightKg||'-'} kg | BMI: ${patient.vitals?.bmi||'-'}</p>
       <p><b>2. Vital Signs:</b> Temp: ${patient.vitals?.temperature||'-'} | BP: ${patient.vitals?.bp||'-'} | Sugar: ${patient.vitals?.sugar||'-'} | HR: ${patient.vitals?.heartRate||'-'} | SpO2: ${patient.vitals?.o2Saturation||'-'} | Resp Rate: ${patient.vitals?.respiratoryRate||'-'}</p>
@@ -760,7 +768,6 @@
       <p><b>6. Previous Surgeries:</b> ${patient.surgeryHistory||'No'}</p>
     `;
 
-    // Page 2: Symptoms & Rx Table
     document.getElementById('p2Symptoms').innerText = symptoms;
     
     const tbody = document.getElementById('p2RxTableBody');
@@ -768,9 +775,9 @@
       <tr>
         <td style="text-align:center;">${item.rxNo}</td>
         <td><b>${item.name}</b></td>
-        <td>${item.frequency}</td>
+        <td><b>${item.dosagePattern}</b></td>
         <td>${item.duration}</td>
-        <td>${item.notes}</td>
+        <td>${item.routeRemark}</td>
         <td>${item.total}</td>
       </tr>
     `).join('');

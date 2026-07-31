@@ -71,18 +71,17 @@ const patientSchema = new mongoose.Schema({
     followUpInstructions: String
   },
 
-  // Structured Online Prescription array matching image format
   onlinePrescriptions: [{
     consultationDate: { type: Date, default: Date.now },
     doctorName: String,
-    doctorDegree: { type: String, default: 'MD / MBBS' },
+    doctorDegree: String,
     symptoms: String,
     medicinesList: [{
       rxNo: Number,
       name: String,
-      frequency: String,
+      dosagePattern: String, // e.g. 1-0-1
+      routeRemark: String,   // IM, IV, Oral, Subcutaneous
       duration: String,
-      notes: String,
       total: String
     }],
     noteToPharmacist: { type: String, default: 'Kindly substitute brands as needed' }
