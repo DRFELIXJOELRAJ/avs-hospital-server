@@ -8,24 +8,21 @@ app.use(cors());
 
 app.use(express.static('.'));
 
-// MongoDB Atlas Connection
 const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Counter Schema
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema with Billing & Payment Records
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
-  patientType: String, // 'Out Patient' or 'Admission'
+  patientType: String,
   name: String,
   contact: String,
   age: Number,
@@ -55,10 +52,9 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
-  // Billing Breakdown
   billing: {
     registrationFee: { type: Number, default: 0 },
-    registrationStatus: { type: String, default: 'Pending' }, // 'Paid' or 'Pending'
+    registrationStatus: { type: String, default: 'Pending' },
     doctorFee: { type: Number, default: 0 },
     doctorFeeStatus: { type: String, default: 'Pending' },
     inpatientCharges: { type: Number, default: 0 },
@@ -112,7 +108,6 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Nurse Intake Registration
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
@@ -146,17 +141,14 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Update Doctor Notes & Fee
 app.put('/api/patients/:id/doctor-billing', async (req, res) => {
   try {
     const { diagnosis, prescription, doctorFee, doctorFeeStatus } = req.body;
     const patient = await Patient.findById(req.params.id);
-    
     patient.diagnosis = diagnosis;
     patient.prescription = prescription;
     patient.billing.doctorFee = doctorFee;
     patient.billing.doctorFeeStatus = doctorFeeStatus;
-    
     await patient.save();
     res.json({ success: true, data: patient });
   } catch (error) {
@@ -164,15 +156,12 @@ app.put('/api/patients/:id/doctor-billing', async (req, res) => {
   }
 });
 
-// Update Inpatient Billing
 app.put('/api/patients/:id/inpatient-billing', async (req, res) => {
   try {
     const { inpatientCharges, inpatientStatus } = req.body;
     const patient = await Patient.findById(req.params.id);
-    
     patient.billing.inpatientCharges = inpatientCharges;
     patient.billing.inpatientStatus = inpatientStatus;
-    
     await patient.save();
     res.json({ success: true, data: patient });
   } catch (error) {
@@ -180,10 +169,9 @@ app.put('/api/patients/:id/inpatient-billing', async (req, res) => {
   }
 });
 
-// Update Payment Status Direct Toggle (Admin / Station Override)
 app.put('/api/patients/:id/payment-status', async (req, res) => {
   try {
-    const { field, status } = req.body; // e.g. field = 'registrationStatus'
+    const { field, status } = req.body;
     const patient = await Patient.findById(req.params.id);
     patient.billing[field] = status;
     await patient.save();
@@ -193,7 +181,6 @@ app.put('/api/patients/:id/payment-status', async (req, res) => {
   }
 });
 
-// Daily Update
 app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -205,7 +192,6 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
   }
 });
 
-// Medication Administration
 app.post('/api/patients/:id/medication', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -217,7 +203,6 @@ app.post('/api/patients/:id/medication', async (req, res) => {
   }
 });
 
-// Online Prescription with Online Consultation Fee
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
     const { doctorName, doctorDegree, symptoms, medicinesList, consultFee, consultStatus } = req.body;
@@ -234,7 +219,6 @@ app.post('/api/patients/:id/online-prescription', async (req, res) => {
   }
 });
 
-// Discharge Summary
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
     const patient = await Patient.findByIdAndUpdate(
@@ -251,7 +235,6 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   }
 });
 
-// Delete Record
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);

@@ -315,7 +315,6 @@
 
       <div id="inpatientCarePanel" style="display:none;">
         
-        <!-- Inpatient Billing Box -->
         <div class="card" style="border: 2px solid #0284c7;">
           <h3>Inpatient Room & Care Charges Billing</h3>
           <form id="inpatientBillingForm">
@@ -503,29 +502,30 @@
       </div>
     </div>
 
-    <!-- 5. ADMIN DASHBOARD TAB (RESTRICTED FINANCIAL OVERVIEW) -->
+    <!-- 5. ADMIN DASHBOARD TAB (UPDATED FINANCIAL REVENUE METRICS) -->
     <div id="admin" class="tab-content">
       
       <!-- Collective Financial Summary Cards (Admin Only) -->
       <div class="stats-grid">
-        <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Total Revenue Collected (Paid)</p></div>
-        <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Total Outstanding Dues (Pending)</p></div>
-        <div class="stat-card"><h3 id="statOverallBilling" style="color:#0284c7;">₹0</h3><p>Grand Overall Billing</p></div>
+        <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
+        <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
+        <div class="stat-card"><h3 id="statExpectedRev" style="color:#0284c7;">₹0</h3><p>Expected Amount to be Collected</p></div>
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
       <div class="card">
-        <h2>Admin Master Patient & Financial Control</h2>
+        <h2>Admin Master Patient & Revenue Control</h2>
         <table id="adminTable">
           <thead>
             <tr>
               <th>Patient ID</th>
               <th>Name</th>
               <th>Type</th>
-              <th>Reg Fee Status</th>
-              <th>Doc Fee Status</th>
-              <th>Inpatient Status</th>
-              <th>Total Billed</th>
+              <th>Reg Fee</th>
+              <th>Doc Fee</th>
+              <th>Inpatient Fee</th>
+              <th>Online Fee</th>
+              <th>Expected Total</th>
               <th>Master Actions</th>
             </tr>
           </thead>
@@ -703,47 +703,47 @@
       allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
   }
 
-  // ADMIN DASHBOARD FINANCIAL ROLL-UP CALCULATION
+  // ADMIN DASHBOARD REVENUE CALCULATION (COLLECTED, PENDING, EXPECTED)
   function renderAdminDashboard() {
-    let totalCollectedRevenue = 0;
-    let totalPendingRevenue = 0;
-    let grandBilling = 0;
+    let collectedRevenue = 0;
+    let pendingRevenue = 0;
 
     allPatients.forEach(p => {
       const b = p.billing || {};
       
       // Reg Fee
       const reg = b.registrationFee || 0;
-      if (b.registrationStatus === 'Paid') totalCollectedRevenue += reg;
-      else totalPendingRevenue += reg;
+      if (b.registrationStatus === 'Paid') collectedRevenue += reg;
+      else pendingRevenue += reg;
 
       // Doc Fee
       const doc = b.doctorFee || 0;
-      if (b.doctorFeeStatus === 'Paid') totalCollectedRevenue += doc;
-      else totalPendingRevenue += doc;
+      if (b.doctorFeeStatus === 'Paid') collectedRevenue += doc;
+      else pendingRevenue += doc;
 
       // Inpatient Fee
       const inp = b.inpatientCharges || 0;
-      if (b.inpatientStatus === 'Paid') totalCollectedRevenue += inp;
-      else totalPendingRevenue += inp;
+      if (b.inpatientStatus === 'Paid') collectedRevenue += inp;
+      else pendingRevenue += inp;
 
       // Online Fee
       const onl = b.onlineConsultFee || 0;
-      if (b.onlineConsultStatus === 'Paid') totalCollectedRevenue += onl;
-      else totalPendingRevenue += onl;
+      if (b.onlineConsultStatus === 'Paid') collectedRevenue += onl;
+      else pendingRevenue += onl;
     });
 
-    grandBilling = totalCollectedRevenue + totalPendingRevenue;
+    const expectedRevenue = collectedRevenue + pendingRevenue;
 
-    document.getElementById('statTotalRev').innerText = `₹${totalCollectedRevenue}`;
-    document.getElementById('statPendingRev').innerText = `₹${totalPendingRevenue}`;
-    document.getElementById('statOverallBilling').innerText = `₹${grandBilling}`;
+    document.getElementById('statTotalRev').innerText = `₹${collectedRevenue}`;
+    document.getElementById('statPendingRev').innerText = `₹${pendingRevenue}`;
+    document.getElementById('statExpectedRev').innerText = `₹${expectedRevenue}`;
     document.getElementById('statAdmitted').innerText = allPatients.filter(p => p.status !== 'Discharged').length;
 
     const tbody = document.querySelector('#adminTable tbody');
     tbody.innerHTML = allPatients.map(p => {
       const b = p.billing || {};
-      const patientTotal = (b.registrationFee||0) + (b.doctorFee||0) + (b.inpatientCharges||0) + (b.onlineConsultFee||0);
+      const expectedTotal = (b.registrationFee||0) + (b.doctorFee||0) + (b.inpatientCharges||0) + (b.onlineConsultFee||0);
+      
       return `
         <tr>
           <td><span class="badge-id">${p.patientId || 'N/A'}</span></td>
@@ -752,13 +752,14 @@
           <td>₹${b.registrationFee||0} <button onclick="togglePayment('${p._id}', 'registrationStatus', '${b.registrationStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.registrationStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button></td>
           <td>₹${b.doctorFee||0} <button onclick="togglePayment('${p._id}', 'doctorFeeStatus', '${b.doctorFeeStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.doctorFeeStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button></td>
           <td>₹${b.inpatientCharges||0} <button onclick="togglePayment('${p._id}', 'inpatientStatus', '${b.inpatientStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button></td>
-          <td><b>₹${patientTotal}</b></td>
+          <td>₹${b.onlineConsultFee||0} <button onclick="togglePayment('${p._id}', 'onlineConsultStatus', '${b.onlineConsultStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.onlineConsultStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button></td>
+          <td><b>₹${expectedTotal}</b></td>
           <td>
             <button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button>
           </td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="8">No records in system.</td></tr>';
+    }).join('') || '<tr><td colspan="9">No records in system.</td></tr>';
   }
 
   async function togglePayment(id, field, newStatus) {
@@ -770,7 +771,6 @@
     loadPatients();
   }
 
-  // Nurse Intake Submit with Registration Billing
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const smokingVal = (document.getElementById('smokingToggle').value === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
@@ -818,7 +818,6 @@
     loadPatients();
   });
 
-  // Doctor Console Submit with Doctor Consultation Billing
   document.getElementById('doctorForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('doctorPatientSelect').value;
@@ -836,7 +835,6 @@
     loadPatients();
   });
 
-  // Inpatient Billing Submit
   document.getElementById('inpatientBillingForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('inpatientSelect').value;
@@ -852,7 +850,6 @@
     renderInpatientDetails();
   });
 
-  // Online Prescription Submit with Online Fee
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
