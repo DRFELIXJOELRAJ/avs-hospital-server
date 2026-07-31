@@ -74,12 +74,8 @@
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
     th { background-color: #f1f5f9; color: #475569; }
     
-    .badge-id {
-      background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;
-    }
-    .badge-ad {
-      background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem;
-    }
+    .badge-id { background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+    .badge-ad { background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; }
@@ -87,6 +83,44 @@
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; }
     
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
+
+    /* PRINTABLE PRESCRIPTION PAGE STYLING (MATCHES SCREENSHOT) */
+    .print-page {
+      background: white;
+      width: 210mm;
+      min-height: 297mm;
+      padding: 15mm;
+      margin: 20px auto;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+      color: #1e293b;
+      page-break-after: always;
+    }
+
+    .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
+    .rx-clinic-title { font-size: 1.2rem; font-weight: bold; color: #0f172a; margin: 0; }
+    .rx-clinic-address { font-size: 0.8rem; color: #475569; margin-top: 4px; line-height: 1.3; }
+    .rx-doctor-info { text-align: right; }
+    .rx-doctor-name { font-size: 1.05rem; font-weight: bold; margin: 0; }
+    .rx-doctor-deg { font-size: 0.85rem; color: #475569; margin: 0; }
+
+    .rx-meta-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.88rem; background: #fafafa; margin-bottom: 15px; }
+    
+    .rx-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .rx-table th, .rx-table td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 0.85rem; }
+    .rx-table th { background-color: #ffffff; color: #000; font-weight: bold; }
+
+    .rx-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
+    
+    @media print {
+      body * { visibility: hidden; }
+      #printableArea, #printableArea * { visibility: visible; }
+      #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
+      .print-page { border: none; box-shadow: none; margin: 0; padding: 10mm; width: 100%; min-height: 100vh; }
+      nav, header, .card, button { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -109,7 +143,6 @@
       <div class="card">
         <h2>Patient Intake & Comprehensive Clinical History (Nurse Station)</h2>
         <form id="patientForm">
-
           <div class="section-title">1. Registration Category & Basic Demographics</div>
           <div class="form-group">
             <label>Patient Category (ID Prefix)</label>
@@ -141,10 +174,7 @@
             </select>
             <div id="smokingSubGroup" class="sub-field">
               <label>Frequency</label>
-              <select id="smokingFrequency">
-                <option value="Occasionally">Occasionally</option>
-                <option value="Regularly">Regularly</option>
-              </select>
+              <select id="smokingFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option></select>
             </div>
           </div>
 
@@ -156,10 +186,7 @@
             </select>
             <div id="alcoholSubGroup" class="sub-field">
               <label>Frequency</label>
-              <select id="alcoholFrequency">
-                <option value="Occasionally">Occasionally</option>
-                <option value="Regularly">Regularly</option>
-              </select>
+              <select id="alcoholFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option></select>
             </div>
           </div>
 
@@ -171,11 +198,7 @@
             </select>
             <div id="otherDrugsSubGroup" class="sub-field">
               <label>Frequency</label>
-              <select id="otherDrugsFrequency">
-                <option value="Occasionally">Occasionally</option>
-                <option value="Regularly">Regularly</option>
-                <option value="Past User">Past User</option>
-              </select>
+              <select id="otherDrugsFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option><option value="Past User">Past User</option></select>
               <label style="margin-top: 6px;">Drug Details / Name (Optional)</label>
               <input type="text" id="otherDrugsDetails" placeholder="e.g. Cannabis, Opioids..." />
             </div>
@@ -189,21 +212,9 @@
               <option value="Yes">Yes</option>
             </select>
             <div id="cardiacSubGroup" class="sub-field">
-              <label>Condition Onset</label>
-              <select id="cardiacOnset">
-                <option value="Acute">Acute</option>
-                <option value="Chronic">Chronic</option>
-              </select>
-              <label style="margin-top: 6px;">Severity</label>
-              <select id="cardiacSeverity">
-                <option value="Mild">Mild</option>
-                <option value="Severe">Severe</option>
-              </select>
-              <label style="margin-top: 6px;">Any Family Death due to Cardiac Diseases?</label>
-              <select id="cardiacDeath">
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
+              <label>Condition Onset</label><select id="cardiacOnset"><option value="Acute">Acute</option><option value="Chronic">Chronic</option></select>
+              <label style="margin-top: 6px;">Severity</label><select id="cardiacSeverity"><option value="Mild">Mild</option><option value="Severe">Severe</option></select>
+              <label style="margin-top: 6px;">Any Family Death due to Cardiac Diseases?</label><select id="cardiacDeath"><option value="No">No</option><option value="Yes">Yes</option></select>
             </div>
           </div>
 
@@ -214,11 +225,7 @@
               <option value="Yes">Yes</option>
             </select>
             <div id="pulmonarySubGroup" class="sub-field">
-              <label>Condition Onset</label>
-              <select id="pulmonaryOnset">
-                <option value="Acute">Acute</option>
-                <option value="Chronic">Chronic</option>
-              </select>
+              <label>Condition Onset</label><select id="pulmonaryOnset"><option value="Acute">Acute</option><option value="Chronic">Chronic</option></select>
             </div>
           </div>
 
@@ -231,13 +238,7 @@
             <div id="cancerSubGroup" class="sub-field">
               <label>Cancer Category</label>
               <select id="cancerCategory">
-                <option value="Pulmonary">Pulmonary</option>
-                <option value="Neurologic">Neurologic</option>
-                <option value="Abdominal">Abdominal</option>
-                <option value="Colon">Colon</option>
-                <option value="Prostate">Prostate</option>
-                <option value="Ortho">Ortho</option>
-                <option value="Not Sure">Not Sure</option>
+                <option value="Pulmonary">Pulmonary</option><option value="Neurologic">Neurologic</option><option value="Abdominal">Abdominal</option><option value="Colon">Colon</option><option value="Prostate">Prostate</option><option value="Ortho">Ortho</option><option value="Not Sure">Not Sure</option>
               </select>
             </div>
           </div>
@@ -251,19 +252,12 @@
             <div id="surgerySubGroup" class="sub-field">
               <label>Surgical Area</label>
               <select id="surgeryCategory" onchange="toggleSurgeryType()">
-                <option value="Head and Neck">Head and Neck</option>
-                <option value="Thorax">Thorax</option>
-                <option value="Abdomen">Abdomen</option>
-                <option value="Extremities">Extremities</option>
-                <option value="Cardio">Cardio</option>
+                <option value="Head and Neck">Head and Neck</option><option value="Thorax">Thorax</option><option value="Abdomen">Abdomen</option><option value="Extremities">Extremities</option><option value="Cardio">Cardio</option>
               </select>
               <div id="cardioSurgerySubGroup" style="display:none; margin-top: 6px;">
                 <label>Cardio Surgery Category</label>
                 <select id="cardioSurgeryType">
-                  <option value="Stent Placement">Stent Placement</option>
-                  <option value="Bypass Surgeries">Bypass Surgeries</option>
-                  <option value="Pacemaker">Pacemaker</option>
-                  <option value="Others">Others</option>
+                  <option value="Stent Placement">Stent Placement</option><option value="Bypass Surgeries">Bypass Surgeries</option><option value="Pacemaker">Pacemaker</option><option value="Others">Others</option>
                 </select>
               </div>
             </div>
@@ -303,7 +297,7 @@
     <!-- 2. DOCTOR CONSOLE TAB -->
     <div id="doctor" class="tab-content">
       <div class="card">
-        <h2>Doctor's Console — Consultation Notes & Outpatient Prescriptions</h2>
+        <h2>Doctor's Console — Outpatient Consultation Notes</h2>
         <form id="doctorForm">
           <div class="form-group">
             <label>Select Patient</label>
@@ -326,7 +320,7 @@
       </div>
     </div>
 
-    <!-- 3. ADMITTED PATIENTS PORTAL (AD- AUTO SHIFTED) -->
+    <!-- 3. ADMITTED PATIENTS PORTAL -->
     <div id="inpatient" class="tab-content">
       <div class="card">
         <h2>Inpatient Daily Care & Medication Tracker (Admitted AD Patients)</h2>
@@ -340,7 +334,6 @@
 
       <div id="inpatientCarePanel" style="display:none;">
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-          
           <div class="card">
             <h3>Add Daily Clinical Update</h3>
             <form id="dailyUpdateForm">
@@ -360,59 +353,152 @@
               <button type="submit" class="btn-submit" style="background:#16a34a;">Record Medication Administered</button>
             </form>
           </div>
-
         </div>
 
         <div class="card">
           <h3>Inpatient Medical History & Timeline</h3>
           <div id="inpatientInitialSummary" style="margin-bottom:15px; padding:12px; background:#f1f5f9; border-radius:6px;"></div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-            <div>
-              <h4>Daily Progress Notes History</h4>
-              <div id="dailyNotesTimeline"></div>
-            </div>
-            <div>
-              <h4>Medication Administration Log</h4>
-              <div id="medicationTimeline"></div>
-            </div>
+            <div><h4>Daily Progress Notes History</h4><div id="dailyNotesTimeline"></div></div>
+            <div><h4>Medication Administration Log</h4><div id="medicationTimeline"></div></div>
           </div>
         </div>
 
         <div class="card" style="border: 2px solid #16a34a;">
           <h3 style="color:#16a34a;">Final Discharge Summary & Discharge Patient</h3>
           <form id="dischargeForm">
-            <div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Summary of medications and procedures..." required></textarea></div>
+            <div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Summary..." required></textarea></div>
             <div class="form-group"><label>Condition at Discharge</label><input type="text" id="dsCondition" placeholder="Stable / Improved" required /></div>
-            <div class="form-group"><label>Follow-up Instructions</label><textarea id="dsFollowup" rows="2" placeholder="Rest, medications, and review dates..." required></textarea></div>
+            <div class="form-group"><label>Follow-up Instructions</label><textarea id="dsFollowup" rows="2" placeholder="Rest..." required></textarea></div>
             <button type="submit" class="btn-submit" style="background:#16a34a;">Finalize Discharge Summary & Discharge Patient</button>
           </form>
         </div>
-
       </div>
     </div>
 
-    <!-- 4. ONLINE CONSULTATION & PRESCRIPTION PORTAL (NEW) -->
+    <!-- 4. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL -->
     <div id="online" class="tab-content">
       <div class="card">
-        <h2>Online Consultation & Tele-Prescription Station</h2>
+        <h2>Online Consultation & 2-Page Prescription Generator</h2>
         <form id="onlinePrescriptionForm">
           <div class="form-group">
-            <label>Select Patient for Online Prescription</label>
+            <label>Select Patient</label>
             <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
           </div>
-          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" placeholder="Dr. Felix Joel Raj" required /></div>
-          <div class="form-group"><label>Symptoms Reported Online</label><textarea id="onlineSymptoms" rows="2" placeholder="Fever, cough, body pain..." required></textarea></div>
-          <div class="form-group"><label>Clinical Diagnosis</label><input type="text" id="onlineDiagnosis" placeholder="Acute Viral Fever" required /></div>
-          <div class="form-group"><label>Prescribed Medicines & Dosage</label><textarea id="onlineMedicines" rows="3" placeholder="1. Tab Paracetamol 500mg - 1-0-1 (3 days)&#10;2. Syrup Cosome 5ml - 1-1-1" required></textarea></div>
-          <div class="form-group"><label>Diet & General Advice</label><input type="text" id="onlineAdvice" placeholder="Drink warm water, take rest..." required /></div>
-          <div class="form-group"><label>Next Review / Follow-up Date</label><input type="text" id="onlineFollowUp" placeholder="After 5 Days" required /></div>
-          <button type="submit" class="btn-submit" style="background:#0284c7;">Issue Online Digital Prescription</button>
+          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" placeholder="Dr. Avinash Auti" required /></div>
+          <div class="form-group"><label>Doctor Qualifications / Degree</label><input type="text" id="onlineDocDegree" placeholder="MD / MS" required /></div>
+          <div class="form-group"><label>Symptoms / Diagnosis Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Cut Injury (1 Days)" required /></div>
+
+          <div class="section-title">Prescribed Medicines Table</div>
+          <div id="rxMedicinesContainer">
+            <div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" class="rx-name" placeholder="Medicine Name (e.g. Inj Tetanus Toxoid)" required />
+              <input type="text" class="rx-freq" placeholder="Frequency (1 ampules - Once daily)" required />
+              <input type="text" class="rx-dur" placeholder="Duration (Stat / 5 Days)" required />
+              <input type="text" class="rx-notes" placeholder="Notes (Intramuscular / Oral)" />
+              <input type="text" class="rx-total" placeholder="Total" />
+            </div>
+          </div>
+          <button type="button" onclick="addRxRow()" style="background:#64748b; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">+ Add Medicine</button>
+
+          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:20px;">Generate 2-Page Printable Prescription</button>
         </form>
       </div>
 
-      <div class="card">
-        <h2>Issued Online Prescriptions Log</h2>
-        <div id="onlinePrescriptionList"></div>
+      <!-- PRINT PREVIEW & ACTION AREA -->
+      <div class="card" id="prescriptionPreviewCard" style="display:none;">
+        <div style="display:flex; justify-size: space-between; align-items:center; margin-bottom:15px;">
+          <h2>Generated Prescription Preview (2 Pages)</h2>
+          <button onclick="window.print()" style="background:#16a34a; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:6px; cursor:pointer;">🖨️ Print / Save PDF</button>
+        </div>
+
+        <div id="printableArea">
+          
+          <!-- PAGE 1: PATIENT CLINICAL HISTORY SUMMARY -->
+          <div class="print-page">
+            <div class="rx-header">
+              <div>
+                <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
+                <div class="rx-clinic-address">
+                  Main Road Complex, Near Central Square,<br>
+                  City Hospital Zone, Maharashtra / Tamil Nadu
+                </div>
+              </div>
+              <div class="rx-doctor-info">
+                <p class="rx-doctor-name" id="p1DocName">Dr. Avinash Auti</p>
+                <p class="rx-doctor-deg" id="p1DocDeg">MD</p>
+              </div>
+            </div>
+
+            <h3 style="text-align:center; text-decoration:underline; color:#0f172a; margin: 20px 0;">PAGE 1: PATIENT COMPREHENSIVE MEDICAL HISTORY</h3>
+
+            <div class="rx-meta-box" id="p1MetaBox"></div>
+
+            <div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div>
+          </div>
+
+          <!-- PAGE 2: FORMAL PRESCRIPTION (MATCHES USER IMAGE) -->
+          <div class="print-page">
+            <div class="rx-header">
+              <div>
+                <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
+                <div class="rx-clinic-address">
+                  Main Road Complex, Near Central Square,<br>
+                  City Hospital Zone, Maharashtra / Tamil Nadu
+                </div>
+              </div>
+              <div class="rx-doctor-info">
+                <p class="rx-doctor-name" id="p2DocName">Dr. Avinash Auti</p>
+                <p class="rx-doctor-deg" id="p2DocDeg">MD</p>
+              </div>
+            </div>
+
+            <div class="rx-meta-box" id="p2MetaBox"></div>
+
+            <p style="font-size:0.95rem; font-weight:bold; margin: 15px 0;">Symptoms: <span id="p2Symptoms" style="font-weight:normal;"></span></p>
+
+            <table class="rx-table">
+              <thead>
+                <tr>
+                  <th style="width:5%;">Rx</th>
+                  <th style="width:35%;">Name</th>
+                  <th style="width:25%;">Frequency</th>
+                  <th style="width:12%;">Duration</th>
+                  <th style="width:15%;">Notes</th>
+                  <th style="width:8%;">Total</th>
+                </tr>
+              </thead>
+              <tbody id="p2RxTableBody"></tbody>
+            </table>
+
+            <p style="font-size:0.8rem; color:#475569; margin-top:20px;"><b>Note to Pharmacist:</b> Kindly substitute brands as needed</p>
+
+            <div class="rx-footer">
+              <div>
+                <!-- Doctor Signature Block -->
+                <div style="border-bottom: 2px solid #0f172a; width: 160px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.2rem; line-height:50px;" id="p2SigName">Dr. Avinash Auti</div>
+                <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">Dr. Avinash Auti</p>
+                <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MD</p>
+                <p style="margin:0; font-size:0.75rem; color:#64748b;">Find your prescription online on avshospitals.com</p>
+              </div>
+
+              <!-- QR Code Block -->
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="font-size:0.75rem; text-align:right; color:#475569; border-right:1px solid #cbd5e1; padding-right:8px;">
+                  Scan QR code to download<br>the digital Prescription
+                </div>
+                <div style="width:70px; height:70px; border:2px solid #000; padding:3px; display:grid; grid-template-columns: repeat(4, 1fr); gap:2px; background:#000;">
+                  <div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#fff;"></div><div style="background:#fff;"></div>
+                  <div style="background:#000;"></div><div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#000;"></div>
+                  <div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#fff;"></div><div style="background:#fff;"></div>
+                  <div style="background:#fff;"></div><div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#fff;"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
       </div>
     </div>
 
@@ -482,6 +568,21 @@
     cardioSub.style.display = (cat === 'Cardio' && document.getElementById('surgeryToggle').value === 'Yes') ? 'block' : 'none';
   }
 
+  function addRxRow() {
+    const container = document.getElementById('rxMedicinesContainer');
+    const div = document.createElement('div');
+    div.className = 'rx-item-row';
+    div.style = 'display:grid; grid-template-columns: 2fr 1.5fr 1fr 1.5fr 1fr; gap:8px; margin-bottom:8px;';
+    div.innerHTML = `
+      <input type="text" class="rx-name" placeholder="Medicine Name" required />
+      <input type="text" class="rx-freq" placeholder="Frequency" required />
+      <input type="text" class="rx-dur" placeholder="Duration" required />
+      <input type="text" class="rx-notes" placeholder="Notes" />
+      <input type="text" class="rx-total" placeholder="Total" />
+    `;
+    container.appendChild(div);
+  }
+
   async function loadPatients() {
     try {
       const res = await fetch(API_URL);
@@ -534,7 +635,6 @@
     }).join('') || '<tr><td colspan="3">No active admitted patients.</td></tr>';
   }
 
-  // Automatic filter for Admission (AD-) patients
   function renderInpatientDropdown() {
     const select = document.getElementById('inpatientSelect');
     const adPatients = allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged');
@@ -550,20 +650,17 @@
     panel.style.display = 'block';
     const patient = allPatients.find(p => p._id === id);
 
-    // Initial Patient Record Summary
     document.getElementById('inpatientInitialSummary').innerHTML = `
       <b>Admitted Patient:</b> ${patient.name} (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
       <b>Chief Complaint:</b> ${patient.chiefComplaint || '-'} (${patient.symptomDurationDays || '-'} days)<br>
       <b>Initial Vitals:</b> BP: ${patient.vitals?.bp || '-'}, Temp: ${patient.vitals?.temperature || '-'}, SpO2: ${patient.vitals?.o2Saturation || '-'}, HR: ${patient.vitals?.heartRate || '-'}
     `;
 
-    // Daily Notes History
     const notesDiv = document.getElementById('dailyNotesTimeline');
     notesDiv.innerHTML = (patient.dailyUpdates && patient.dailyUpdates.length) 
       ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>Logged By: ${u.loggedBy}</i></div>`).join('')
       : '<p style="color:#64748b;">No daily updates logged yet.</p>';
 
-    // Medication History
     const medDiv = document.getElementById('medicationTimeline');
     medDiv.innerHTML = (patient.medicationAdministration && patient.medicationAdministration.length)
       ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})<br><i>Given By: ${m.givenBy}</i></div>`).join('')
@@ -574,25 +671,6 @@
     const select = document.getElementById('onlinePatientSelect');
     select.innerHTML = '<option value="">Select Patient...</option>' + 
       allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
-
-    const listDiv = document.getElementById('onlinePrescriptionList');
-    let html = '';
-    allPatients.forEach(p => {
-      if (p.onlinePrescriptions && p.onlinePrescriptions.length) {
-        p.onlinePrescriptions.forEach(rx => {
-          html += `
-            <div class="log-entry" style="border-left:4px solid #0284c7;">
-              <b>Patient:</b> ${p.name} (${p.patientId}) | <b>Doctor:</b> ${rx.doctorName} | <b>Date:</b> ${new Date(rx.consultationDate).toLocaleDateString()}<br>
-              <b>Symptoms:</b> ${rx.symptoms}<br>
-              <b>Diagnosis:</b> ${rx.diagnosis}<br>
-              <b>Medicines:</b> <pre style="margin:4px 0; font-family:inherit;">${rx.medicines}</pre>
-              <b>Advice:</b> ${rx.advice} | <b>Follow-up:</b> ${rx.nextFollowUp}
-            </div>
-          `;
-        });
-      }
-    });
-    listDiv.innerHTML = html || '<p style="color:#64748b;">No online prescriptions issued yet.</p>';
   }
 
   function renderAdminDashboard() {
@@ -616,7 +694,91 @@
     `).join('') || '<tr><td colspan="7">No records in system.</td></tr>';
   }
 
-  // Registrations & Forms
+  // Generate Online Prescription & Render Preview
+  document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('onlinePatientSelect').value;
+    const patient = allPatients.find(p => p._id === id);
+
+    const docName = document.getElementById('onlineDocName').value;
+    const docDegree = document.getElementById('onlineDocDegree').value;
+    const symptoms = document.getElementById('onlineSymptoms').value;
+
+    const rows = document.querySelectorAll('.rx-item-row');
+    const medicinesList = [];
+    rows.forEach((row, index) => {
+      medicinesList.push({
+        rxNo: index + 1,
+        name: row.querySelector('.rx-name').value,
+        frequency: row.querySelector('.rx-freq').value,
+        duration: row.querySelector('.rx-dur').value,
+        notes: row.querySelector('.rx-notes').value,
+        total: row.querySelector('.rx-total').value
+      });
+    });
+
+    await fetch(`${API_URL}/${id}/online-prescription`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ doctorName: docName, doctorDegree: docDegree, symptoms, medicinesList })
+    });
+
+    // POPULATE 2-PAGE PRINT PREVIEW
+    const nowStr = new Date().toLocaleString();
+
+    // Doctor info across both pages
+    document.getElementById('p1DocName').innerText = docName;
+    document.getElementById('p1DocDeg').innerText = docDegree;
+    document.getElementById('p2DocName').innerText = docName;
+    document.getElementById('p2DocDeg').innerText = docDegree;
+    document.getElementById('p2FooterDocName').innerText = docName;
+    document.getElementById('p2FooterDocDeg').innerText = docDegree;
+    document.getElementById('p2SigName').innerText = docName;
+
+    // Meta box formatting (Matching Image Layout)
+    const metaHTML = `
+      <div>
+        <b>Name:</b> ${patient.name}<br>
+        <b>Age/Sex:</b> ${patient.age}y / ${patient.gender ? patient.gender[0] : 'M'}<br>
+        <b>Office ID:</b> ${patient.patientId}
+      </div>
+      <div style="text-align:right;">
+        <b>Date:</b> ${nowStr}<br>
+        <b>Mobile:</b> ${patient.contact || '-'}
+      </div>
+    `;
+    document.getElementById('p1MetaBox').innerHTML = metaHTML;
+    document.getElementById('p2MetaBox').innerHTML = metaHTML;
+
+    // Page 1: Comprehensive Patient Clinical History
+    document.getElementById('p1ClinicalHistory').innerHTML = `
+      <p><b>1. Basic Vitals:</b> Height: ${patient.vitals?.heightCm||'-'} cm | Weight: ${patient.vitals?.weightKg||'-'} kg | BMI: ${patient.vitals?.bmi||'-'}</p>
+      <p><b>2. Vital Signs:</b> Temp: ${patient.vitals?.temperature||'-'} | BP: ${patient.vitals?.bp||'-'} | Sugar: ${patient.vitals?.sugar||'-'} | HR: ${patient.vitals?.heartRate||'-'} | SpO2: ${patient.vitals?.o2Saturation||'-'} | Resp Rate: ${patient.vitals?.respiratoryRate||'-'}</p>
+      <p><b>3. Chief Complaints:</b> ${patient.chiefComplaint||'-'} (Duration: ${patient.symptomDurationDays||'-'} days)</p>
+      <p><b>4. Substance & Habit History:</b> Smoking: ${patient.smoking||'No'} | Alcohol: ${patient.alcohol||'No'} | Other Drugs: ${patient.otherDrugs||'No'}</p>
+      <p><b>5. Family & System History:</b> Cardiac: ${patient.cardiacHistory||'No'} | Pulmonary: ${patient.pulmonaryHistory||'No'} | Cancer: ${patient.cancerHistory||'No'}</p>
+      <p><b>6. Previous Surgeries:</b> ${patient.surgeryHistory||'No'}</p>
+    `;
+
+    // Page 2: Symptoms & Rx Table
+    document.getElementById('p2Symptoms').innerText = symptoms;
+    
+    const tbody = document.getElementById('p2RxTableBody');
+    tbody.innerHTML = medicinesList.map(item => `
+      <tr>
+        <td style="text-align:center;">${item.rxNo}</td>
+        <td><b>${item.name}</b></td>
+        <td>${item.frequency}</td>
+        <td>${item.duration}</td>
+        <td>${item.notes}</td>
+        <td>${item.total}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('prescriptionPreviewCard').style.display = 'block';
+    document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' });
+  });
+
   document.getElementById('patientForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const smokingVal = (document.getElementById('smokingToggle').value === 'Yes') ? `Yes - ${document.getElementById('smokingFrequency').value}` : 'No';
@@ -710,26 +872,6 @@
     document.getElementById('medicationForm').reset();
     await loadPatients();
     renderInpatientDetails();
-  });
-
-  document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const id = document.getElementById('onlinePatientSelect').value;
-    await fetch(`${API_URL}/${id}/online-prescription`, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        doctorName: document.getElementById('onlineDocName').value,
-        symptoms: document.getElementById('onlineSymptoms').value,
-        diagnosis: document.getElementById('onlineDiagnosis').value,
-        medicines: document.getElementById('onlineMedicines').value,
-        advice: document.getElementById('onlineAdvice').value,
-        nextFollowUp: document.getElementById('onlineFollowUp').value
-      })
-    });
-    document.getElementById('onlinePrescriptionForm').reset();
-    await loadPatients();
-    switchTab('online');
   });
 
   document.getElementById('dischargeForm').addEventListener('submit', async (e) => {

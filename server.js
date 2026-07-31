@@ -14,17 +14,15 @@ mongoose.connect(MONGO_URI)
   .then(() => console.log('Successfully connected to MongoDB Atlas!'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// Counter Schema for ID generation
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
-  patientType: String, // 'Out Patient' or 'Admission'
+  patientType: String,
   name: String,
   contact: String,
   age: Number,
@@ -54,7 +52,6 @@ const patientSchema = new mongoose.Schema({
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' },
   prescription: { type: String, default: 'None' },
   
-  // Inpatient Care Fields
   dailyUpdates: [{
     date: { type: Date, default: Date.now },
     notes: String,
@@ -74,15 +71,21 @@ const patientSchema = new mongoose.Schema({
     followUpInstructions: String
   },
 
-  // Online Prescription Records
+  // Structured Online Prescription array matching image format
   onlinePrescriptions: [{
     consultationDate: { type: Date, default: Date.now },
     doctorName: String,
+    doctorDegree: { type: String, default: 'MD / MBBS' },
     symptoms: String,
-    diagnosis: String,
-    medicines: String,
-    advice: String,
-    nextFollowUp: String
+    medicinesList: [{
+      rxNo: Number,
+      name: String,
+      frequency: String,
+      duration: String,
+      notes: String,
+      total: String
+    }],
+    noteToPharmacist: { type: String, default: 'Kindly substitute brands as needed' }
   }],
 
   status: { type: String, default: 'Admitted' },
@@ -95,7 +98,6 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
-// Create patient record
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
@@ -120,7 +122,6 @@ app.post('/api/patients', async (req, res) => {
   }
 });
 
-// Get all patients
 app.get('/api/patients', async (req, res) => {
   try {
     const patients = await Patient.find().sort({ createdAt: -1 });
@@ -130,7 +131,6 @@ app.get('/api/patients', async (req, res) => {
   }
 });
 
-// Daily Update
 app.post('/api/patients/:id/daily-update', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -142,7 +142,6 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
   }
 });
 
-// Medication Log
 app.post('/api/patients/:id/medication', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -154,7 +153,6 @@ app.post('/api/patients/:id/medication', async (req, res) => {
   }
 });
 
-// Online Consultation Prescription
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
     const patient = await Patient.findById(req.params.id);
@@ -166,7 +164,6 @@ app.post('/api/patients/:id/online-prescription', async (req, res) => {
   }
 });
 
-// Discharge Summary
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
     const patient = await Patient.findByIdAndUpdate(
@@ -183,7 +180,6 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   }
 });
 
-// Update medical notes (Doctor Console)
 app.put('/api/patients/:id/medical', async (req, res) => {
   try {
     const { diagnosis, prescription } = req.body;
@@ -198,7 +194,6 @@ app.put('/api/patients/:id/medical', async (req, res) => {
   }
 });
 
-// Delete record (Admin)
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);
