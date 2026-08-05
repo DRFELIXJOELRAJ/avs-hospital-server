@@ -150,7 +150,7 @@
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
+    <!-- PORTAL 1: ACCOUNT MANAGEMENT & SIGNATURE UPLOADS -->
     <div id="usermanage" class="tab-content">
       <div class="card" style="border: 2px solid #0284c7;">
         <h2>Portal 1: Staff Account Directory & Password Control</h2>
@@ -176,9 +176,9 @@
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
 
-          <div class="section-title">2. Edit Staff Account Credentials & Passwords</div>
+          <div class="section-title">2. Edit Staff Credentials & Upload Doctor Signature</div>
           <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
-            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
               <div class="form-group">
                 <label>Select User Account to Edit</label>
                 <select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select>
@@ -194,9 +194,19 @@
                   <option value="lab">Lab Technician</option>
                 </select>
               </div>
-              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
             </div>
-            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px;">Save Updated Account & Password</button>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
+              <div class="form-group">
+                <label>Upload Doctor Signature Image (PNG/JPG)</label>
+                <input type="file" id="editSignatureFile" accept="image/*" />
+              </div>
+            </div>
+            <div id="signaturePreviewBox" style="margin-top:8px; display:none;">
+              <small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br>
+              <img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" />
+            </div>
+            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account & Signature</button>
           </form>
         </div>
 
@@ -369,7 +379,7 @@
       </div>
     </div>
 
-    <!-- 4. DOCTOR CONSOLE TAB (WITH ORDER LAB TEST FORM INCLUDED) -->
+    <!-- 4. DOCTOR CONSOLE TAB -->
     <div id="doctor" class="tab-content">
       <div class="card">
         <h2>Doctor's Console — Consultation, Lab Ordering & Fee Entry</h2>
@@ -396,7 +406,6 @@
         </form>
       </div>
 
-      <!-- ORDER LAB TEST FORM INSIDE DOCTOR CONSOLE -->
       <div class="card" style="border: 2px solid #0284c7;">
         <h3>Order Diagnostic / Laboratory Test for Patient</h3>
         <form id="docLabOrderForm">
@@ -502,7 +511,7 @@
       </div>
     </div>
 
-    <!-- LAB TECHNICIAN PORTAL (PDF/REPORT UPLOADS & PATIENT CLINICAL HISTORY VIEW) -->
+    <!-- LAB TECHNICIAN PORTAL -->
     <div id="lab" class="tab-content">
       <div class="card">
         <h2>Lab Technician Portal — Patient Medical History & Report Uploads</h2>
@@ -645,7 +654,10 @@
 
             <div class="rx-footer">
               <div>
-                <div style="border-bottom: 2px solid #0f172a; width: 180px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.1rem; line-height:50px;" id="p2SigName">DR. FELIX JOEL RAJ</div>
+                <!-- RENDERS SIGNATURE IMAGE OR FALLBACK TEXT -->
+                <div style="min-height: 50px; display:flex; align-items:flex-end; margin-bottom: 5px;" id="p2SigContainer">
+                  <div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;" id="p2SigName">DR. FELIX JOEL RAJ</div>
+                </div>
                 <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p>
                 <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MBBS</p>
               </div>
@@ -841,9 +853,19 @@
       document.getElementById('editRegNo').value = u.defaultRegNo || '';
       document.getElementById('editRole').value = u.role || 'doctor';
       document.getElementById('editNewPassword').value = '';
+      
+      const sigPreviewBox = document.getElementById('signaturePreviewBox');
+      const imgSigPreview = document.getElementById('imgSigPreview');
+      if (u.signatureImage) {
+        imgSigPreview.src = u.signatureImage;
+        sigPreviewBox.style.display = 'block';
+      } else {
+        sigPreviewBox.style.display = 'none';
+      }
     }
   }
 
+  // EDIT USER WITH SIGNATURE FILE UPLOAD
   document.getElementById('editUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const userId = document.getElementById('editUserSelect').value;
@@ -853,17 +875,36 @@
     const defaultRegNo = document.getElementById('editRegNo').value;
     const role = document.getElementById('editRole').value;
     const newPassword = document.getElementById('editNewPassword').value;
+    const sigFileInput = document.getElementById('editSignatureFile');
+
+    let signatureImageBase64 = undefined;
+
+    if (sigFileInput.files.length > 0) {
+      const file = sigFileInput.files[0];
+      signatureImageBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
 
     try {
       const res = await fetch(`/api/users/${userId}`, {
         method: 'PUT',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, adminUsername: currentUser.username })
+        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, signatureImage: signatureImageBase64, adminUsername: currentUser.username })
       });
       const data = await res.json();
       alert(data.message);
       if (data.success) {
         document.getElementById('editUserForm').reset();
+        document.getElementById('signaturePreviewBox').style.display = 'none';
+        
+        // If editing current logged-in user, update token signature state
+        if (currentUser.userId === userId && signatureImageBase64) {
+          currentUser.signatureImage = signatureImageBase64;
+          localStorage.setItem('avs_user', JSON.stringify(currentUser));
+        }
         loadUsersDirectory();
       }
     } catch (err) { alert('Error updating user'); }
@@ -1079,7 +1120,6 @@
     }).join('') || '<tr><td colspan="4">No active admitted patients.</td></tr>';
   }
 
-  // DOCTOR CONSOLE LAB TEST ORDER SUBMISSION
   document.getElementById('docLabOrderForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const pid = document.getElementById('docLabPatientSelect').value;
@@ -1149,7 +1189,6 @@
     }
   }
 
-  // LAB TECHNICIAN PORTAL — RENDERS PATIENT CLINICAL HISTORY, CHIEF COMPLAINT & PDF ATTACHMENTS
   function renderLabPortal() {
     const tbody = document.querySelector('#labTestsTable tbody');
     if (!tbody) return;
@@ -1421,6 +1460,7 @@
     renderInpatientDetails();
   });
 
+  // ONLINE PRESCRIPTION SUBMISSION WITH DYNAMIC DOCTOR SIGNATURE RENDERING
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
@@ -1461,7 +1501,14 @@
     document.getElementById('p2DocDeg').innerText = docDegree;
     document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
-    document.getElementById('p2SigName').innerText = docName;
+
+    // INJECT SAVED DOCTOR SIGNATURE OR TEXT FALLBACK
+    const sigContainer = document.getElementById('p2SigContainer');
+    if (currentUser && currentUser.signatureImage) {
+      sigContainer.innerHTML = `<img src="${currentUser.signatureImage}" style="max-height: 55px; max-width: 180px; object-fit: contain; border-bottom: 2px solid #0f172a;" />`;
+    } else {
+      sigContainer.innerHTML = `<div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;">${docName}</div>`;
+    }
 
     const metaHTML = `
       <div>

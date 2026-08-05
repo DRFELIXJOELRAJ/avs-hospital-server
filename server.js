@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const app = express();
+// High limit to handle Base64 signature image uploads safely
 app.use(express.json({ limit: '10mb' }));
 app.use(cors());
 app.use(express.static('.'));
@@ -19,7 +20,7 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema
+// User Schema with signatureImage field
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -27,6 +28,7 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['nurse', 'doctor', 'admin', 'lab'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
+  signatureImage: { type: String, default: '' }, // Stores Base64 signature image string
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
@@ -58,7 +60,7 @@ async function seedUsers() {
           isMasterController: u.isMasterController
         }).save();
       } else {
-        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw, password: await bcrypt.hash(u.passwordRaw, 10) } });
+        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw } });
       }
     }
   } catch (err) { console.error('Seeding error:', err); }
@@ -144,10 +146,10 @@ app.post('/api/login', async (req, res) => {
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', isDoctor, isMasterController }, 
       JWT_SECRET, { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
@@ -163,7 +165,7 @@ app.get('/api/users', async (req, res) => {
 
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
+    const { username, password, role, displayName, defaultRegNo, signatureImage, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const cleanUsername = username.trim().toUpperCase();
@@ -171,20 +173,30 @@ app.post('/api/users', async (req, res) => {
     if (exists) return res.status(400).json({ success: false, message: 'User ID exists!' });
 
     const hashedPassword = await bcrypt.hash(password.trim(), 10);
-    await new User({ username: cleanUsername, password: hashedPassword, passwordPlain: password.trim(), role, displayName: displayName.trim().toUpperCase(), defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '', isMasterController: false }).save();
+    await new User({
+      username: cleanUsername,
+      password: hashedPassword,
+      passwordPlain: password.trim(),
+      role,
+      displayName: displayName.trim().toUpperCase(),
+      defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
+      signatureImage: signatureImage || '',
+      isMasterController: false
+    }).save();
     res.status(201).json({ success: true, message: `Account created for ${displayName}!` });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
 app.put('/api/users/:id', async (req, res) => {
   try {
-    const { displayName, defaultRegNo, role, newPassword, adminUsername } = req.body;
+    const { displayName, defaultRegNo, role, newPassword, signatureImage, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const updateData = {};
     if (displayName) updateData.displayName = displayName.trim().toUpperCase();
     if (defaultRegNo !== undefined) updateData.defaultRegNo = defaultRegNo.trim();
     if (role) updateData.role = role;
+    if (signatureImage !== undefined) updateData.signatureImage = signatureImage;
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
       updateData.passwordPlain = newPassword.trim();
