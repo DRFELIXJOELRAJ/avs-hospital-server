@@ -52,7 +52,6 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    /* INDIVIDUAL WELCOME BOARD */
     .welcome-banner {
       background: linear-gradient(135deg, #0284c7, #0f172a);
       color: #ffffff;
@@ -191,7 +190,7 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <!-- PORTAL 1: ACCOUNT MANAGEMENT (MASTER CONTROLLERS) -->
+        <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
         <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8; font-weight:bold;">Portal 1: Account Management</button>
 
         <!-- PORTAL 2: ADMIN MASTER PORTAL -->
@@ -215,15 +214,15 @@
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: ACCOUNT MANAGEMENT (ACCESSIBLE TO ALL ADMINS, SENSITIVE CONTROLS RESTRICTED TO MASTER CONTROLLERS) -->
+    <!-- PORTAL 1: STAFF ACCOUNT & SECURITY MANAGEMENT -->
     <div id="usermanage" class="tab-content">
       <div class="card" style="border: 2px solid #0284c7;">
-        <h2>Portal 1: Staff Account & Security Management</h2>
+        <h2>Portal 1: Staff Account Directory & Password Control</h2>
         
-        <!-- CREATE NEW USER (MASTER CONTROLLERS ONLY) -->
+        <!-- CREATE & EDIT CONTROLS (VISIBLE STRICTLY TO MASTER CONTROLLERS) -->
         <div id="masterCreateUserSection" style="display:none;">
           <form id="addUserForm" style="margin-bottom:30px;">
-            <div class="section-title">1. Create New Staff Account (Master Controller Access)</div>
+            <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
               <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
               <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
@@ -241,7 +240,7 @@
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
 
-          <div class="section-title">2. Modify Existing Accounts & Update Passwords (Master Controller Access)</div>
+          <div class="section-title">2. Edit Staff Account Credentials & Passwords</div>
           <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
             <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap:10px;">
               <div class="form-group">
@@ -264,11 +263,13 @@
           </form>
         </div>
 
-        <div class="section-title">Registered Accounts Directory</div>
+        <div class="section-title">Registered Hospital Staff Roster</div>
         <div style="overflow-x:auto;">
           <table id="usersDirectoryTable">
             <thead>
-              <tr><th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type / Protection</th><th id="thAccountActions">Actions</th></tr>
+              <tr id="trUserTableHeader">
+                <!-- Dynamically Rendered Header Based on Master vs Admin Login -->
+              </tr>
             </thead>
             <tbody></tbody>
           </table>
@@ -727,7 +728,7 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // WELCOME BOARD DISPLAY
+    // CUSTOMIZED WELCOME BOARD DISPLAY
     const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
@@ -764,7 +765,7 @@
     const btnAdmin = document.getElementById('nav-admin');
     const btnUserManage = document.getElementById('nav-usermanage');
 
-    // PORTAL 1 (USER MANAGEMENT): VISIBLE TO ALL ADMINS, BUT CONTROLS RESTRICTED TO MASTERS
+    // PORTAL 1 (USER MANAGEMENT): VISIBLE TO ALL ADMINS
     if (role === 'admin') {
       btnUserManage.style.display = 'inline-block';
       loadUsersDirectory();
@@ -797,35 +798,53 @@
   // Load User Directory (Portal 1)
   async function loadUsersDirectory() {
     try {
-      const res = await fetch('/api/users');
+      const res = await fetch('/api/users', {
+        headers: { 'admin-username': currentUser.username }
+      });
       const data = await res.json();
       if (data.success) {
         allSystemUsers = data.users || [];
-        const isMaster = currentUser && currentUser.isMasterController;
+        const isMaster = data.isMaster;
 
         const masterSection = document.getElementById('masterCreateUserSection');
-        const thActions = document.getElementById('thAccountActions');
+        const trHeader = document.getElementById('trUserTableHeader');
 
         if (isMaster) {
           if (masterSection) masterSection.style.display = 'block';
-          if (thActions) thActions.style.display = 'table-cell';
+          if (trHeader) trHeader.innerHTML = '<th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Password</th><th>Role</th><th>Type / Protection</th><th>Actions</th>';
         } else {
           if (masterSection) masterSection.style.display = 'none';
-          if (thActions) thActions.style.display = 'none';
+          if (trHeader) trHeader.innerHTML = '<th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type / Status</th>';
         }
 
         const tbody = document.querySelector('#usersDirectoryTable tbody');
         if (tbody) {
-          tbody.innerHTML = allSystemUsers.map(u => `
-            <tr>
-              <td><b>${u.username}</b></td>
-              <td>${u.displayName}</td>
-              <td>${u.defaultRegNo || '-'}</td>
-              <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
-              <td>${u.isMasterController ? '<span style="color:#0284c7; font-weight:bold;">Supreme Master Controller</span>' : (u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Protected Admin</span>' : 'Standard Staff')}</td>
-              ${isMaster ? `<td>${(!u.isConstantAdmin) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}</td>` : ''}
-            </tr>
-          `).join('');
+          tbody.innerHTML = allSystemUsers.map(u => {
+            if (isMaster) {
+              return `
+                <tr>
+                  <td><b>${u.username}</b></td>
+                  <td>${u.displayName}</td>
+                  <td>${u.defaultRegNo || '-'}</td>
+                  <td><code style="background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:bold; color:#0f172a;">${u.passwordPlain || '••••••••'}</code></td>
+                  <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
+                  <td>${u.isMasterController ? '<span style="color:#0284c7; font-weight:bold;">Supreme Master Controller</span>' : 'Standard Staff'}</td>
+                  <td>
+                    ${(!u.isMasterController) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}
+                  </td>
+                </tr>
+              `;
+            } else {
+              return `
+                <tr>
+                  <td><b>${u.displayName}</b></td>
+                  <td>${u.defaultRegNo || '-'}</td>
+                  <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
+                  <td>${u.isMasterController ? '<span style="color:#0284c7; font-weight:bold;">Supreme Master Controller</span>' : 'Standard Staff'}</td>
+                </tr>
+              `;
+            }
+          }).join('');
         }
 
         const editSelect = document.getElementById('editUserSelect');

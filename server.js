@@ -19,39 +19,39 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema with Master Controller Flag
+// User Schema
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
+  passwordPlain: { type: String, required: true }, // Saved plain password strictly for Master Controller visibility
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
-  isMasterController: { type: Boolean, default: false },
-  isConstantAdmin: { type: Boolean, default: false }
+  isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Accounts into MongoDB Atlas
+// Seed Accounts
 async function seedUsers() {
   try {
     const seedList = [
-      // Supreme Command / Master Controllers
-      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', isMasterController: true, isConstantAdmin: true },
-      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', isMasterController: true, isConstantAdmin: true },
+      // 2 Supreme Command / Master Controllers
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', isMasterController: true },
+      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', isMasterController: true },
       
-      // Permanent Protected Admins
-      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false, isConstantAdmin: true },
-      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false, isConstantAdmin: true },
+      // Standard Admins
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false },
+      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
       
       // Default Doctors
-      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false, isConstantAdmin: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false, isConstantAdmin: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false, isConstantAdmin: false },
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false },
 
       // Default Nurses
-      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false, isConstantAdmin: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', isMasterController: false, isConstantAdmin: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', isMasterController: false, isConstantAdmin: false }
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', isMasterController: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', isMasterController: false }
     ];
 
     for (let u of seedList) {
@@ -61,14 +61,14 @@ async function seedUsers() {
         await new User({
           username: u.username,
           password: hashedPassword,
+          passwordPlain: u.passwordRaw,
           role: u.role,
           displayName: u.displayName,
           defaultRegNo: u.defaultRegNo,
-          isMasterController: u.isMasterController,
-          isConstantAdmin: u.isConstantAdmin
+          isMasterController: u.isMasterController
         }).save();
       } else {
-        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, isConstantAdmin: u.isConstantAdmin } });
+        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw } });
       }
     }
     console.log('Master controllers and staff seeded successfully!');
@@ -203,11 +203,20 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// GET ALL USER ACCOUNTS
+// GET ALL USERS (SANITIZED FOR STANDARD ADMINS, FULL FOR MASTER CONTROLLERS)
 app.get('/api/users', async (req, res) => {
   try {
-    const users = await User.find({}, '-password').sort({ role: 1 });
-    res.json({ success: true, users });
+    const requester = req.headers['admin-username'];
+    const isMaster = (requester === 'DRFELIXJOELRAJ' || requester === 'ARULSAMUEL');
+
+    let users;
+    if (isMaster) {
+      users = await User.find({}).sort({ role: 1 }); // Master Controllers see all details including passwords
+    } else {
+      users = await User.find({}, '-password -passwordPlain -username').sort({ role: 1 }); // Privacy shielded for standard admins
+    }
+
+    res.json({ success: true, users, isMaster });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -232,11 +241,11 @@ app.post('/api/users', async (req, res) => {
     const newUser = new User({
       username: cleanUsername,
       password: hashedPassword,
+      passwordPlain: password.trim(),
       role: role,
       displayName: displayName.trim().toUpperCase(),
       defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
-      isMasterController: false,
-      isConstantAdmin: false
+      isMasterController: false
     });
     await newUser.save();
 
@@ -246,7 +255,7 @@ app.post('/api/users', async (req, res) => {
   }
 });
 
-// UPDATE USER DETAILS & PASSWORD (MASTER CONTROLLERS ONLY)
+// EDIT USER / UPDATE PASSWORD (MASTER CONTROLLERS ONLY)
 app.put('/api/users/:id', async (req, res) => {
   try {
     const { displayName, defaultRegNo, role, newPassword, adminUsername } = req.body;
@@ -262,6 +271,7 @@ app.put('/api/users/:id', async (req, res) => {
 
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
+      updateData.passwordPlain = newPassword.trim();
     }
 
     const updatedUser = await User.findByIdAndUpdate(req.params.id, { $set: updateData }, { new: true });
@@ -271,7 +281,7 @@ app.put('/api/users/:id', async (req, res) => {
   }
 });
 
-// DELETE USER ACCOUNT
+// DELETE USER ACCOUNT (MASTER CONTROLLERS ONLY)
 app.delete('/api/users/:id', async (req, res) => {
   try {
     const adminUsername = req.headers['admin-username'];
@@ -280,8 +290,8 @@ app.delete('/api/users/:id', async (req, res) => {
     }
 
     const targetUser = await User.findById(req.params.id);
-    if (targetUser && targetUser.isConstantAdmin) {
-      return res.status(400).json({ success: false, message: 'Cannot delete protected accounts!' });
+    if (targetUser && targetUser.isMasterController) {
+      return res.status(400).json({ success: false, message: 'Supreme Master Controllers cannot be deleted!' });
     }
 
     await User.findByIdAndDelete(req.params.id);
@@ -291,7 +301,7 @@ app.delete('/api/users/:id', async (req, res) => {
   }
 });
 
-// UPDATE PATIENT DETAILS (MASTER CONTROLLERS ONLY)
+// EDIT PATIENT RECORD (MASTER CONTROLLERS ONLY)
 app.put('/api/patients/:id/edit-master', async (req, res) => {
   try {
     const { adminUsername, name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } = req.body;
