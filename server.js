@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const app = express();
-// Increase payload limit to handle base64 image/file uploads
 app.use(express.json({ limit: '10mb' }));
 app.use(cors());
 app.use(express.static('.'));
@@ -42,7 +41,7 @@ async function seedUsers() {
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
       { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
       { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false },
-      { username: 'LABTECH1', passwordRaw: 'LAB111', role: 'lab', displayName: 'LAB TECH 1', defaultRegNo: '', isMasterController: false }
+      { username: 'LAB1', passwordRaw: 'LAB1111', role: 'lab', displayName: 'LAB TECHNICIAN 1', defaultRegNo: '', isMasterController: false }
     ];
 
     for (let u of seedList) {
@@ -59,7 +58,7 @@ async function seedUsers() {
           isMasterController: u.isMasterController
         }).save();
       } else {
-        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw } });
+        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw, password: await bcrypt.hash(u.passwordRaw, 10) } });
       }
     }
   } catch (err) { console.error('Seeding error:', err); }
@@ -113,7 +112,7 @@ const patientSchema = new mongoose.Schema({
     orderDate: { type: Date, default: Date.now },
     status: { type: String, default: 'Pending' },
     resultNotes: { type: String, default: '' },
-    attachedFile: { type: String, default: '' }, // Stores Base64 Image/X-Ray
+    attachedFile: { type: String, default: '' },
     attachedFileName: { type: String, default: '' },
     completedBy: String
   }],
@@ -209,7 +208,7 @@ app.delete('/api/users/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// LAB / DIAGNOSTICS ENDPOINTS WITH FILE ATTACHMENTS
+// LAB / DIAGNOSTICS ENDPOINTS
 app.post('/api/patients/:id/lab-order', async (req, res) => {
   try {
     const { testName, cost, orderedBy } = req.body;
@@ -231,7 +230,7 @@ app.put('/api/patients/:id/lab-result/:orderId', async (req, res) => {
     const order = patient.labOrders.id(req.params.orderId);
     if (order) {
       order.status = 'Completed';
-      order.resultNotes = resultNotes || 'Attached Report File';
+      order.resultNotes = resultNotes || 'Document Uploaded';
       if (attachedFile) {
         order.attachedFile = attachedFile;
         order.attachedFileName = attachedFileName || 'Diagnostic_Document';

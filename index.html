@@ -70,7 +70,7 @@
       <form id="loginForm">
         <div class="form-group" style="text-align:left;">
           <label>User ID / Username</label>
-          <input type="text" id="loginUsername" placeholder="e.g. DRFELIXJOELRAJ, ARULSAMUEL" required />
+          <input type="text" id="loginUsername" placeholder="e.g. LAB1, DRFELIXJOELRAJ" required />
         </div>
         <div class="form-group" style="text-align:left;">
           <label>Password</label>
@@ -107,20 +107,20 @@
   <!-- UPLOAD LAB DOCUMENT MODAL -->
   <div id="labUploadModal" style="display:none;">
     <div class="login-box" style="max-width: 500px; text-align:left;">
-      <h3 style="margin-top:0; color:#0284c7;">Attach Diagnostic Document / X-Ray</h3>
+      <h3 style="margin-top:0; color:#0284c7;">Upload Diagnostic Document / PDF / X-Ray</h3>
       <form id="labUploadForm">
         <input type="hidden" id="labUploadPatientId" />
         <input type="hidden" id="labUploadOrderId" />
         <div class="form-group">
-          <label>Result Notes / Clinical Summary</label>
-          <input type="text" id="labUploadNotes" placeholder="e.g. Clear lungs, fracture present..." required />
+          <label>Test Findings / Result Notes</label>
+          <input type="text" id="labUploadNotes" placeholder="e.g. Blood test normal, X-Ray attached..." required />
         </div>
         <div class="form-group">
-          <label>Upload Document / Image (JPG, PNG, PDF)</label>
-          <input type="file" id="labUploadFile" accept="image/*,.pdf" />
+          <label>Attach PDF or Image File</label>
+          <input type="file" id="labUploadFile" accept="image/*,.pdf" required />
         </div>
         <div style="display:flex; gap:10px; margin-top:15px;">
-          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:0;">Submit Results & Upload</button>
+          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:0;">Upload PDF / Attachment</button>
           <button type="button" onclick="closeLabModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
         </div>
       </form>
@@ -136,7 +136,7 @@
         <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
         <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
-        <button id="nav-lab" onclick="switchTab('lab')">Diagnostics & Lab</button>
+        <button id="nav-lab" onclick="switchTab('lab')">Lab Technician Portal</button>
         <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
       </nav>
       <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
@@ -160,7 +160,7 @@
             <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
               <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
-              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
+              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. LAB1, DOCTOR4" required /></div>
               <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
               <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
               <div class="form-group">
@@ -246,10 +246,10 @@
       </div>
     </div>
 
-    <!-- 3. NURSE INTAKE TAB (Purely Registration Fee - Doctor Fee Removed) -->
+    <!-- 3. NURSE INTAKE TAB -->
     <div id="reception" class="tab-content active">
       <div class="card">
-        <h2>Patient Intake & Registration Payment Station (Nurse Station)</h2>
+        <h2>Patient Intake & Registration Station (Nurse Station)</h2>
         <form id="patientForm">
           <div class="section-title">1. Registration Category & Basic Demographics</div>
           <div class="form-group">
@@ -369,10 +369,10 @@
       </div>
     </div>
 
-    <!-- 4. DOCTOR CONSOLE TAB -->
+    <!-- 4. DOCTOR CONSOLE TAB (WITH ORDER LAB TEST FORM INCLUDED) -->
     <div id="doctor" class="tab-content">
       <div class="card">
-        <h2>Doctor's Console — Consultation & Fee Entry</h2>
+        <h2>Doctor's Console — Consultation, Lab Ordering & Fee Entry</h2>
         <form id="doctorForm">
           <div class="form-group">
             <label>Select Patient</label>
@@ -393,6 +393,28 @@
           </div>
 
           <button type="submit" class="btn-submit" style="background:#0284c7;">Save Diagnosis, Prescription & Fee</button>
+        </form>
+      </div>
+
+      <!-- ORDER LAB TEST FORM INSIDE DOCTOR CONSOLE -->
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h3>Order Diagnostic / Laboratory Test for Patient</h3>
+        <form id="docLabOrderForm">
+          <div style="display:grid; grid-template-columns: 2fr 2fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Select Patient</label>
+              <select id="docLabPatientSelect" required><option value="">Select Patient...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Test Name</label>
+              <input type="text" id="docLabTestName" placeholder="e.g. Chest X-Ray, Blood Test, MRI" required />
+            </div>
+            <div class="form-group">
+              <label>Test Cost (₹)</label>
+              <input type="number" id="docLabTestCost" placeholder="800" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Send Test Order to Lab</button>
         </form>
       </div>
 
@@ -480,24 +502,23 @@
       </div>
     </div>
 
-    <!-- DIAGNOSTICS & LAB PORTAL WITH FILE ATTACHMENTS -->
+    <!-- LAB TECHNICIAN PORTAL (PDF/REPORT UPLOADS & PATIENT CLINICAL HISTORY VIEW) -->
     <div id="lab" class="tab-content">
       <div class="card">
-        <h2>Diagnostics & Laboratory Portal</h2>
-        <form id="labOrderForm" style="margin-bottom:20px;">
-          <div class="section-title">Order Laboratory / X-Ray Test</div>
-          <div style="display:grid; grid-template-columns: 2fr 2fr 1fr 1fr; gap:10px;">
-            <div class="form-group"><label>Select Patient</label><select id="labPatientSelect" required><option value="">Select Patient...</option></select></div>
-            <div class="form-group"><label>Test Name</label><input type="text" id="labTestName" placeholder="e.g. Complete Blood Count, Chest X-Ray" required /></div>
-            <div class="form-group"><label>Test Cost (₹)</label><input type="number" id="labTestCost" placeholder="800" required /></div>
-            <div class="form-group"><label>Ordered By</label><input type="text" id="labOrderedBy" placeholder="Dr. Felix" required /></div>
-          </div>
-          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto;">+ Order Diagnostic Test</button>
-        </form>
+        <h2>Lab Technician Portal — Patient Medical History & Report Uploads</h2>
 
-        <div class="section-title">Pending & Completed Lab Test Directory</div>
+        <div class="section-title">Pending & Completed Laboratory Tests</div>
         <table id="labTestsTable">
-          <thead><tr><th>Patient ID & Name</th><th>Test Name</th><th>Cost</th><th>Status</th><th>Report / X-Ray File</th><th>Action</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Patient Info & Clinical History</th>
+              <th>Test Ordered</th>
+              <th>Cost</th>
+              <th>Status</th>
+              <th>Diagnostic Document / Findings</th>
+              <th>Action</th>
+            </tr>
+          </thead>
           <tbody></tbody>
         </table>
       </div>
@@ -1032,10 +1053,14 @@
 
   function renderDoctorConsole() {
     const select = document.getElementById('doctorPatientSelect');
-    if (!select) return;
+    const labPatientSelect = document.getElementById('docLabPatientSelect');
+    
     const admittedPatients = allPatients.filter(p => p.status !== 'Discharged');
-    select.innerHTML = '<option value="">Select Patient...</option>' + 
+    const optionsHTML = '<option value="">Select Patient...</option>' + 
       admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - ${p.doctorAssigned}</option>`).join('');
+
+    if (select) select.innerHTML = optionsHTML;
+    if (labPatientSelect) labPatientSelect.innerHTML = optionsHTML;
 
     const tbody = document.querySelector('#doctorTable tbody');
     if (!tbody) return;
@@ -1053,6 +1078,28 @@
       `;
     }).join('') || '<tr><td colspan="4">No active admitted patients.</td></tr>';
   }
+
+  // DOCTOR CONSOLE LAB TEST ORDER SUBMISSION
+  document.getElementById('docLabOrderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pid = document.getElementById('docLabPatientSelect').value;
+    const testName = document.getElementById('docLabTestName').value;
+    const cost = document.getElementById('docLabTestCost').value;
+
+    try {
+      const res = await fetch(`/api/patients/${pid}/lab-order`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ testName, cost, orderedBy: currentUser.displayName })
+      });
+      const data = await res.json();
+      alert(`Test order '${testName}' sent to Laboratory!`);
+      document.getElementById('docLabOrderForm').reset();
+      loadPatients();
+    } catch (err) {
+      alert('Error sending test order to lab');
+    }
+  });
 
   function renderInpatientDropdown() {
     const select = document.getElementById('inpatientSelect');
@@ -1102,37 +1149,40 @@
     }
   }
 
-  // FIXED SINGLE-RENDER LAB PORTAL WITH FILE ATTACHMENTS
+  // LAB TECHNICIAN PORTAL — RENDERS PATIENT CLINICAL HISTORY, CHIEF COMPLAINT & PDF ATTACHMENTS
   function renderLabPortal() {
-    const select = document.getElementById('labPatientSelect');
-    if (select) select.innerHTML = '<option value="">Select Patient...</option>' + allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name}</option>`).join('');
-
     const tbody = document.querySelector('#labTestsTable tbody');
     if (!tbody) return;
     
     let rows = [];
     allPatients.forEach(p => {
       (p.labOrders || []).forEach(o => {
-        let fileDisplay = '<i>No File Attached</i>';
+        let fileDisplay = '<i>No PDF / Report Uploaded</i>';
         if (o.attachedFile) {
-          fileDisplay = `<a href="${o.attachedFile}" download="${o.attachedFileName || 'LabReport'}" style="color:#0284c7; font-weight:bold; text-decoration:underline;">📥 View/Download File</a>`;
+          fileDisplay = `<a href="${o.attachedFile}" download="${o.attachedFileName || 'DiagnosticReport'}" style="color:#0284c7; font-weight:bold; text-decoration:underline;">📄 Download PDF / Report (${o.attachedFileName || 'File'})</a>`;
         }
+
+        const v = p.vitals || {};
 
         rows.push(`
           <tr>
-            <td><b>${p.name}</b> (${p.patientId})</td>
-            <td>${o.testName}</td>
+            <td>
+              <b>${p.name}</b> (${p.patientId}, ${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
+              <small style="color:#0284c7;"><b>Chief Complaint:</b> ${p.chiefComplaint || 'None'}</small><br>
+              <small style="color:#64748b;"><b>Vitals:</b> BP: ${v.bp||'-'}, Sugar: ${v.sugar||'-'}, Temp: ${v.temperature||'-'}</small>
+            </td>
+            <td><b>${o.testName}</b><br><small style="color:#64748b;">Ordered By: ${o.orderedBy}</small></td>
             <td>₹${o.cost}</td>
             <td><span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span></td>
-            <td>${o.resultNotes || '-'}<br>${fileDisplay}</td>
+            <td>${o.resultNotes || 'Pending Results'}<br>${fileDisplay}</td>
             <td>
-              ${o.status === 'Pending' ? `<button onclick="openLabModal('${p._id}', '${o._id}')" style="background:#0284c7; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Upload Report</button>` : '<small style="color:#16a34a; font-weight:bold;">Completed</small>'}
+              ${o.status === 'Pending' ? `<button onclick="openLabModal('${p._id}', '${o._id}')" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Upload PDF / Report</button>` : '<small style="color:#16a34a; font-weight:bold;">Completed</small>'}
             </td>
           </tr>
         `);
       });
     });
-    tbody.innerHTML = rows.join('') || '<tr><td colspan="6">No lab orders placed yet.</td></tr>';
+    tbody.innerHTML = rows.join('') || '<tr><td colspan="6">No lab test orders received yet.</td></tr>';
   }
 
   function openLabModal(patientId, orderId) {
