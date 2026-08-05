@@ -667,21 +667,31 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // CUSTOMIZED WELCOME BOARD MESSAGE FOR EVERY INDIVIDUAL
+    // WELCOME BANNER DISPLAY FIX
     const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
-    document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow}!`;
-    document.getElementById('welcomeRoleBadge').innerText = currentUser.role ? currentUser.role.toUpperCase() : 'USER';
+    document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
+    document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
 
+    // AUTO-POPULATE & LOCK DOCTOR NAME + ID REG NUMBER
     const onlineDocNameInput = document.getElementById('onlineDocName');
     const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
+    const docAssignedInput = document.getElementById('doctorAssigned');
 
-    // DOCTOR LOGIC: FIX DOCTOR NAME AUTOMATICALLY IF USER IS A DOCTOR
-    if (currentUser.isDoctor) {
-      onlineDocNameInput.value = currentUser.displayName;
-      onlineDocNameInput.readOnly = true; // Lock field so they cannot alter doctor names
-      if (currentUser.defaultRegNo) onlineDocRegNoInput.value = currentUser.defaultRegNo;
+    const isDoc = (currentUser.username && currentUser.username.toUpperCase().startsWith('DR')) || currentUser.role === 'doctor';
+
+    if (isDoc) {
+      if (onlineDocNameInput) {
+        onlineDocNameInput.value = nameToShow;
+        onlineDocNameInput.readOnly = true; // LOCKS THE FIELD SO IT CANNOT BE EDITED
+      }
+      if (onlineDocRegNoInput && currentUser.defaultRegNo) {
+        onlineDocRegNoInput.value = currentUser.defaultRegNo;
+      }
+      if (docAssignedInput) {
+        docAssignedInput.value = nameToShow + (currentUser.defaultRegNo ? ` (${currentUser.defaultRegNo})` : '');
+      }
     } else {
-      onlineDocNameInput.readOnly = false; // Allow manual entry for non-doctor accounts if needed
+      if (onlineDocNameInput) onlineDocNameInput.readOnly = false;
     }
 
     const role = currentUser.role;
@@ -691,13 +701,13 @@
     const btnOnline = document.getElementById('nav-online');
     const btnAdmin = document.getElementById('nav-admin');
 
-    // Show Account Control for DRFELIXJOELRAJ & ARULSAMUEL
+    // Show User Management for DRFELIXJOELRAJ & ARULSAMUEL
     const addUserCard = document.getElementById('addUserCard');
     if (role === 'admin' && currentUser.canManageUsers) {
-      addUserCard.style.display = 'block';
+      if (addUserCard) addUserCard.style.display = 'block';
       loadUsersDirectory();
     } else {
-      addUserCard.style.display = 'none';
+      if (addUserCard) addUserCard.style.display = 'none';
     }
 
     // Role-based Navigation Visibility
@@ -721,24 +731,27 @@
     document.getElementById('loginForm').reset();
   }
 
+  // Load Users Directory
   async function loadUsersDirectory() {
     try {
       const res = await fetch('/api/users');
       const data = await res.json();
       if (data.success) {
         const tbody = document.querySelector('#usersDirectoryTable tbody');
-        tbody.innerHTML = data.users.map(u => `
-          <tr>
-            <td><b>${u.username}</b></td>
-            <td>${u.displayName}</td>
-            <td>${u.defaultRegNo || '-'}</td>
-            <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
-            <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
-            <td>
-              ${(!u.isConstantAdmin) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}
-            </td>
-          </tr>
-        `).join('');
+        if (tbody) {
+          tbody.innerHTML = data.users.map(u => `
+            <tr>
+              <td><b>${u.username}</b></td>
+              <td>${u.displayName}</td>
+              <td>${u.defaultRegNo || '-'}</td>
+              <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
+              <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
+              <td>
+                ${(!u.isConstantAdmin) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}
+              </td>
+            </tr>
+          `).join('');
+        }
       }
     } catch (err) {
       console.error("Error loading users:", err);
@@ -756,31 +769,6 @@
       loadUsersDirectory();
     }
   }
-
-  document.getElementById('addUserForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const displayName = document.getElementById('newDisplayName').value;
-    const username = document.getElementById('newUserUsername').value;
-    const defaultRegNo = document.getElementById('newUserRegNo').value;
-    const password = document.getElementById('newUserPassword').value;
-    const role = document.getElementById('newUserRole').value;
-
-    try {
-      const res = await fetch('/api/users', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, username, defaultRegNo, password, role, adminUsername: currentUser.username })
-      });
-      const data = await res.json();
-      alert(data.message);
-      if (data.success) {
-        document.getElementById('addUserForm').reset();
-        loadUsersDirectory();
-      }
-    } catch (err) {
-      alert('Error creating user');
-    }
-  });
 
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
@@ -829,7 +817,7 @@
   function toggleField(type) {
     const val = document.getElementById(`${type}Toggle`).value;
     const subGroup = document.getElementById(`${type}SubGroup`);
-    subGroup.style.display = (val === 'Yes') ? 'block' : 'none';
+    if (subGroup) subGroup.style.display = (val === 'Yes') ? 'block' : 'none';
   }
 
   function addRxRow() {
@@ -869,6 +857,7 @@
 
   function renderReception() {
     const tbody = document.querySelector('#receptionTable tbody');
+    if (!tbody) return;
     tbody.innerHTML = allPatients.map(p => {
       const v = p.vitals || {};
       const b = p.billing || {};
@@ -889,11 +878,13 @@
 
   function renderDoctorConsole() {
     const select = document.getElementById('doctorPatientSelect');
+    if (!select) return;
     const admittedPatients = allPatients.filter(p => p.status !== 'Discharged');
     select.innerHTML = '<option value="">Select Patient...</option>' + 
       admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - ${p.doctorAssigned}</option>`).join('');
 
     const tbody = document.querySelector('#doctorTable tbody');
+    if (!tbody) return;
     tbody.innerHTML = admittedPatients.map(p => {
       const v = p.vitals || {};
       const b = p.billing || {};
@@ -911,42 +902,55 @@
 
   function renderInpatientDropdown() {
     const select = document.getElementById('inpatientSelect');
+    if (!select) return;
     const adPatients = allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged');
     select.innerHTML = '<option value="">Select Admitted Patient...</option>' + 
       adPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.department})</option>`).join('');
   }
 
   function renderInpatientDetails() {
-    const id = document.getElementById('inpatientSelect').value;
+    const selectEl = document.getElementById('inpatientSelect');
+    if (!selectEl) return;
+    const id = selectEl.value;
     const panel = document.getElementById('inpatientCarePanel');
-    if (!id) { panel.style.display = 'none'; return; }
+    if (!id) { if (panel) panel.style.display = 'none'; return; }
 
-    panel.style.display = 'block';
+    if (panel) panel.style.display = 'block';
     const patient = allPatients.find(p => p._id === id);
     const b = patient.billing || {};
 
-    document.getElementById('inpatientFeeInput').value = b.inpatientCharges || 0;
-    document.getElementById('inpatientStatusInput').value = b.inpatientStatus || 'Pending';
+    const feeInp = document.getElementById('inpatientFeeInput');
+    const statInp = document.getElementById('inpatientStatusInput');
+    if (feeInp) feeInp.value = b.inpatientCharges || 0;
+    if (statInp) statInp.value = b.inpatientStatus || 'Pending';
 
-    document.getElementById('inpatientInitialSummary').innerHTML = `
-      <b>Admitted Patient:</b> ${patient.name} (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
-      <b>Chief Complaint:</b> ${patient.chiefComplaint || '-'} (${patient.symptomDurationDays || '-'} days)<br>
-      <b>Inpatient Charges:</b> ₹${b.inpatientCharges || 0} | <b>Billing Status:</b> <span class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}">${b.inpatientStatus || 'Pending'}</span>
-    `;
+    const initSum = document.getElementById('inpatientInitialSummary');
+    if (initSum) {
+      initSum.innerHTML = `
+        <b>Admitted Patient:</b> ${patient.name} (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
+        <b>Chief Complaint:</b> ${patient.chiefComplaint || '-'} (${patient.symptomDurationDays || '-'} days)<br>
+        <b>Inpatient Charges:</b> ₹${b.inpatientCharges || 0} | <b>Billing Status:</b> <span class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}">${b.inpatientStatus || 'Pending'}</span>
+      `;
+    }
 
     const notesDiv = document.getElementById('dailyNotesTimeline');
-    notesDiv.innerHTML = (patient.dailyUpdates && patient.dailyUpdates.length) 
-      ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>Logged By: ${u.loggedBy}</i></div>`).join('')
-      : '<p style="color:#64748b;">No daily updates logged yet.</p>';
+    if (notesDiv) {
+      notesDiv.innerHTML = (patient.dailyUpdates && patient.dailyUpdates.length) 
+        ? patient.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>Logged By: ${u.loggedBy}</i></div>`).join('')
+        : '<p style="color:#64748b;">No daily updates logged yet.</p>';
+    }
 
     const medDiv = document.getElementById('medicationTimeline');
-    medDiv.innerHTML = (patient.medicationAdministration && patient.medicationAdministration.length)
-      ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})<br><i>Given By: ${m.givenBy}</i></div>`).join('')
-      : '<p style="color:#64748b;">No medication logs recorded yet.</p>';
+    if (medDiv) {
+      medDiv.innerHTML = (patient.medicationAdministration && patient.medicationAdministration.length)
+        ? patient.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})<br><i>Given By: ${m.givenBy}</i></div>`).join('')
+        : '<p style="color:#64748b;">No medication logs recorded yet.</p>';
+    }
   }
 
   function renderOnlineDropdown() {
     const select = document.getElementById('onlinePatientSelect');
+    if (!select) return;
     select.innerHTML = '<option value="">Select Patient...</option>' + 
       allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
   }
@@ -977,12 +981,18 @@
 
     const expectedRevenue = collectedRevenue + pendingRevenue;
 
-    document.getElementById('statTotalRev').innerText = `₹${collectedRevenue}`;
-    document.getElementById('statPendingRev').innerText = `₹${pendingRevenue}`;
-    document.getElementById('statExpectedRev').innerText = `₹${expectedRevenue}`;
-    document.getElementById('statAdmitted').innerText = allPatients.filter(p => p.status !== 'Discharged').length;
+    const elTot = document.getElementById('statTotalRev');
+    const elPen = document.getElementById('statPendingRev');
+    const elExp = document.getElementById('statExpectedRev');
+    const elAdm = document.getElementById('statAdmitted');
+
+    if (elTot) elTot.innerText = `₹${collectedRevenue}`;
+    if (elPen) elPen.innerText = `₹${pendingRevenue}`;
+    if (elExp) elExp.innerText = `₹${expectedRevenue}`;
+    if (elAdm) elAdm.innerText = allPatients.filter(p => p.status !== 'Discharged').length;
 
     const tbody = document.querySelector('#adminTable tbody');
+    if (!tbody) return;
     tbody.innerHTML = allPatients.map(p => {
       const b = p.billing || {};
       const v = p.vitals || {};
@@ -1259,5 +1269,3 @@
 
   loadPatients();
 </script>
-</body>
-</html>
