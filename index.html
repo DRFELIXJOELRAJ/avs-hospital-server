@@ -53,14 +53,15 @@
       position: relative;
     }
 
+    /* SCALED-UP & DARKENED WATERMARK LOGO COVERING ALMOST THE WHOLE PAGE */
     .prescription-watermark {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 320px;
-      height: 320px;
-      opacity: 0.08;
+      width: 550px;
+      height: 550px;
+      opacity: 0.20;
       pointer-events: none;
       z-index: 0;
       background-repeat: no-repeat;
@@ -90,7 +91,7 @@
       #printableArea, #printableArea * { visibility: visible; }
       #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
       .print-page { border: none; box-shadow: none; margin: 0; padding: 10mm; width: 100%; min-height: 100vh; }
-      .prescription-watermark { opacity: 0.08 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .prescription-watermark { opacity: 0.20 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       nav, header, .card, button { display: none !important; }
     }
   </style>
@@ -637,7 +638,7 @@
         </form>
       </div>
 
-      <!-- PRINT PREVIEW AREA WITH LOCAL LOGO HEADER INTEGRATION -->
+      <!-- PRINT PREVIEW AREA -->
       <div class="card" id="prescriptionPreviewCard" style="display:none;">
         <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:15px;">
           <h2>Generated Prescription Preview (2 Pages)</h2>
@@ -707,7 +708,7 @@
                   <div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;" id="p2SigName">DR. FELIX JOEL RAJ</div>
                 </div>
                 <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p>
-                <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MBBS</p>
+                <p style="margin:0; font-size:0.80rem; color:#475569;" id="p2FooterDocDeg">MBBS</p>
               </div>
               <div style="display:flex; align-items:center; gap:10px;">
                 <div style="font-size:0.75rem; text-align:right; color:#475569; border-right:1px solid #cbd5e1; padding-right:8px;">Scan QR code to download<br>digital Prescription</div>
@@ -1518,7 +1519,7 @@
     renderInpatientDetails();
   });
 
-  // ONLINE PRESCRIPTION GENERATION WITH LOGO & SIGNATURE
+  // ONLINE PRESCRIPTION GENERATION WITH FULL-PAGE WATERMARK LOGO & SIGNATURE
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
