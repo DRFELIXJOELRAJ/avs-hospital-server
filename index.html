@@ -429,7 +429,7 @@
           <!-- AUTOMATICALLY FIXED DOCTOR NAME & MANUAL ID NUMBER FIELD -->
           <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
             <div class="form-group">
-              <label>Consulting Doctor Name (Fixed to Logged In Doctor)</label>
+              <label>Consulting Doctor Name (Fixed)</label>
               <input type="text" id="onlineDocName" required />
             </div>
             <div class="form-group">
@@ -668,8 +668,9 @@
     document.getElementById('btnLogout').style.display = 'inline-block';
     
     // CUSTOMIZED WELCOME BOARD MESSAGE FOR EVERY INDIVIDUAL
-    document.getElementById('welcomeBoardText').innerText = `WELCOME ${currentUser.displayName}!`;
-    document.getElementById('welcomeRoleBadge').innerText = currentUser.role.toUpperCase();
+    const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
+    document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow}!`;
+    document.getElementById('welcomeRoleBadge').innerText = currentUser.role ? currentUser.role.toUpperCase() : 'USER';
 
     const onlineDocNameInput = document.getElementById('onlineDocName');
     const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
@@ -677,7 +678,7 @@
     // DOCTOR LOGIC: FIX DOCTOR NAME AUTOMATICALLY IF USER IS A DOCTOR
     if (currentUser.isDoctor) {
       onlineDocNameInput.value = currentUser.displayName;
-      onlineDocNameInput.readOnly = true; // Lock field so they cannot alter other doctor names
+      onlineDocNameInput.readOnly = true; // Lock field so they cannot alter doctor names
       if (currentUser.defaultRegNo) onlineDocRegNoInput.value = currentUser.defaultRegNo;
     } else {
       onlineDocNameInput.readOnly = false; // Allow manual entry for non-doctor accounts if needed
@@ -1150,7 +1151,6 @@
 
     const nowStr = new Date().toLocaleString();
 
-    // Populate Print Headers
     const docDisplayWithReg = docName + (docRegNo ? ` (Reg No: ${docRegNo})` : '');
     document.getElementById('p1DocName').innerText = docDisplayWithReg;
     document.getElementById('p1DocDeg').innerText = docDegree;

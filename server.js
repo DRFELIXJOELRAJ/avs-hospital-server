@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Accounts Required By System
+// Seed Initial Accounts
 async function seedUsers() {
   try {
     const seedList = [
@@ -69,7 +69,7 @@ async function seedUsers() {
         await User.updateOne({ username: u.username }, { $set: { defaultRegNo: u.defaultRegNo, displayName: u.displayName } });
       }
     }
-    console.log('Individual staff credentials seeded into MongoDB Atlas!');
+    console.log('User directory seeded and updated successfully!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -210,7 +210,7 @@ app.get('/api/users', async (req, res) => {
   }
 });
 
-// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+// ADD NEW USER
 app.post('/api/users', async (req, res) => {
   try {
     const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
