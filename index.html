@@ -172,7 +172,7 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
-    <!-- PERSONALIZED WELCOME BANNER (IN THE FORMAT YOU REQUESTED) -->
+    <!-- PERSONALIZED WELCOME BANNER PANEL -->
     <div class="welcome-banner">
       <span id="welcomeMessage">WELCOME!</span>
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
@@ -556,9 +556,10 @@
         
         <form id="addUserForm" style="margin-bottom:20px;">
           <div class="section-title">Create New Staff Account</div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
             <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
             <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
+            <div class="form-group"><label>Reg No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
             <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
             <div class="form-group">
               <label>Role</label>
@@ -575,7 +576,7 @@
         <div class="section-title">Existing Accounts Directory</div>
         <table id="usersDirectoryTable">
           <thead>
-            <tr><th>User ID</th><th>Display Name</th><th>Role</th><th>Type</th><th>Actions</th></tr>
+            <tr><th>User ID</th><th>Display Name</th><th>Reg No</th><th>Role</th><th>Type</th><th>Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -652,8 +653,20 @@
     document.getElementById('btnLogout').style.display = 'inline-block';
     
     // EXACT WELCOME MESSAGE FORMAT
-    document.getElementById('welcomeMessage').innerText = `WELCOME ${currentUser.displayName}`;
+    document.getElementById('welcomeMessage').innerText = `WELCOME ${currentUser.displayName}!`;
     document.getElementById('welcomeRoleBadge').innerText = currentUser.role.toUpperCase();
+
+    // AUTO-POPULATE DOCTOR NAME IF LOGGED IN USER IS A DOCTOR OR DOCTOR-ADMIN (STARTS WITH 'DR' OR IS DOCTOR ROLE)
+    const isDoc = currentUser.username.startsWith('DR') || currentUser.role === 'doctor';
+    if (isDoc) {
+      const docFullName = currentUser.displayName + (currentUser.regNo ? ` (Reg No: ${currentUser.regNo})` : '');
+      
+      const docAssignedInput = document.getElementById('doctorAssigned');
+      if (docAssignedInput) docAssignedInput.value = docFullName;
+
+      const onlineDocNameInput = document.getElementById('onlineDocName');
+      if (onlineDocNameInput) onlineDocNameInput.value = docFullName;
+    }
 
     const role = currentUser.role;
     const btnReception = document.getElementById('nav-reception');
@@ -703,6 +716,7 @@
           <tr>
             <td><b>${u.username}</b></td>
             <td>${u.displayName}</td>
+            <td>${u.regNo || '-'}</td>
             <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
             <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
             <td>
@@ -733,6 +747,7 @@
     e.preventDefault();
     const displayName = document.getElementById('newDisplayName').value;
     const username = document.getElementById('newUserUsername').value;
+    const regNo = document.getElementById('newUserRegNo').value;
     const password = document.getElementById('newUserPassword').value;
     const role = document.getElementById('newUserRole').value;
 
@@ -740,7 +755,7 @@
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, username, password, role, adminUsername: currentUser.username })
+        body: JSON.stringify({ displayName, username, regNo, password, role, adminUsername: currentUser.username })
       });
       const data = await res.json();
       alert(data.message);
@@ -863,7 +878,7 @@
     const select = document.getElementById('doctorPatientSelect');
     const admittedPatients = allPatients.filter(p => p.status !== 'Discharged');
     select.innerHTML = '<option value="">Select Patient...</option>' + 
-      admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - Dr. ${p.doctorAssigned}</option>`).join('');
+      admittedPatients.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - ${p.doctorAssigned}</option>`).join('');
 
     const tbody = document.querySelector('#doctorTable tbody');
     tbody.innerHTML = admittedPatients.map(p => {

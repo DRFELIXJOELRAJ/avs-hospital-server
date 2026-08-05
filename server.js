@@ -19,36 +19,37 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema for Credentials and Management
+// User Schema with Doctor Reg Number
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
   displayName: { type: String, required: true },
+  regNo: { type: String, default: '' },
   canManageUsers: { type: Boolean, default: false },
   isConstantAdmin: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Default Accounts Required By User
+// Seed Initial Accounts with Specific Credentials & Reg Numbers
 async function seedUsers() {
   try {
     const seedList = [
       // 4 Constant Admins
-      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', canManageUsers: true, isConstantAdmin: true },
-      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', canManageUsers: true, isConstantAdmin: true },
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', regNo: '', canManageUsers: true, isConstantAdmin: true },
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', regNo: '', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', regNo: '100898', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', regNo: '221001', canManageUsers: true, isConstantAdmin: true },
       
-      // 3 Default Doctors
-      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DOCTOR 1', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DOCTOR 2', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DOCTOR 3', canManageUsers: false, isConstantAdmin: false },
+      // Default Doctors
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', regNo: '100001', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', regNo: '100002', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', regNo: '100003', canManageUsers: false, isConstantAdmin: false },
 
-      // 3 Default Nurses
-      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', canManageUsers: false, isConstantAdmin: false }
+      // Default Nurses
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', regNo: '', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', regNo: '', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', regNo: '', canManageUsers: false, isConstantAdmin: false }
     ];
 
     for (let u of seedList) {
@@ -60,12 +61,16 @@ async function seedUsers() {
           password: hashedPassword,
           role: u.role,
           displayName: u.displayName,
+          regNo: u.regNo,
           canManageUsers: u.canManageUsers,
           isConstantAdmin: u.isConstantAdmin
         }).save();
+      } else {
+        // Ensure regNo is updated for existing accounts
+        await User.updateOne({ username: u.username }, { $set: { regNo: u.regNo, displayName: u.displayName } });
       }
     }
-    console.log('All individual credentials successfully seeded into Atlas!');
+    console.log('User directory seeded and updated successfully!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -183,17 +188,17 @@ app.post('/api/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, canManageUsers: user.canManageUsers }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, regNo: user.regNo, canManageUsers: user.canManageUsers }, 
       JWT_SECRET, 
       { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, canManageUsers: user.canManageUsers });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, regNo: user.regNo, canManageUsers: user.canManageUsers });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// GET ALL USERS (FOR USER MANAGEMENT PANEL)
+// GET USERS
 app.get('/api/users', async (req, res) => {
   try {
     const users = await User.find({}, '-password').sort({ role: 1 });
@@ -203,10 +208,10 @@ app.get('/api/users', async (req, res) => {
   }
 });
 
-// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+// ADD USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, displayName, adminUsername } = req.body;
+    const { username, password, role, displayName, regNo, adminUsername } = req.body;
     
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
       return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can create new accounts.' });
@@ -224,6 +229,7 @@ app.post('/api/users', async (req, res) => {
       password: hashedPassword,
       role: role,
       displayName: displayName.trim().toUpperCase(),
+      regNo: regNo ? regNo.trim() : '',
       canManageUsers: false,
       isConstantAdmin: false
     });
@@ -235,7 +241,7 @@ app.post('/api/users', async (req, res) => {
   }
 });
 
-// DELETE USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+// DELETE USER
 app.delete('/api/users/:id', async (req, res) => {
   try {
     const adminUsername = req.headers['admin-username'];
