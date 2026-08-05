@@ -5,122 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AVS HOSPITALS - Hospital Management System</title>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f8fafc;
-      margin: 0;
-      padding: 0;
-      color: #1e293b;
-    }
-    header {
-      background-color: #0f172a;
-      color: white;
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
+    header { background-color: #0f172a; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
     header h1 { margin: 0; font-size: 1.25rem; color: #38bdf8; }
-    nav button {
-      background: transparent;
-      border: 1px solid #334155;
-      color: #94a3b8;
-      padding: 8px 16px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      margin-left: 6px;
-    }
-    nav button.active {
-      background-color: #0284c7;
-      color: white;
-      border-color: #0284c7;
-    }
-    .container {
-      max-width: 1250px;
-      margin: 30px auto;
-      padding: 0 20px;
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-      border: 1px solid #e2e8f0;
-      margin-bottom: 24px;
-    }
+    nav button { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-left: 6px; }
+    nav button.active { background-color: #0284c7; color: white; border-color: #0284c7; }
+    .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
+    .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
     .tab-content { display: none; }
     .tab-content.active { display: block; }
-
-    .welcome-banner {
-      background: linear-gradient(135deg, #0284c7, #0f172a);
-      color: #ffffff;
-      padding: 18px 24px;
-      border-radius: 8px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin-bottom: 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #0284c7;
-      margin: 18px 0 10px 0;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 4px;
-    }
-
+    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 18px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
+    .section-title { font-size: 1rem; font-weight: 700; color: #0284c7; margin: 18px 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box;
-    }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box; }
     input[readonly] { background-color: #e2e8f0; color: #334155; cursor: not-allowed; font-weight: bold; }
-    
     .sub-field { margin-top: 8px; margin-left: 12px; border-left: 3px solid #38bdf8; padding-left: 12px; display: none; }
-    .btn-submit {
-      background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem;
-    }
+    .btn-submit { background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
     th { background-color: #f1f5f9; color: #475569; }
-    
     .badge-id { background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
     .badge-ad { background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
     .badge-paid { background-color: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-pending { background-color: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #cbd5e1; }
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
-    
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
-
-    /* LOGIN MODAL OVERLAY */
-    #loginOverlay {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999;
-    }
-    .login-box {
-      background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center;
-    }
-
-    /* EDIT PATIENT MODAL */
-    #editPatientModal {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; z-index: 9998;
-    }
-
-    /* PRINTABLE PRESCRIPTION LAYOUT */
-    .print-page {
-      background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always;
-    }
+    #loginOverlay, #editPatientModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
+    
+    .print-page { background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always; }
     .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
     .rx-clinic-title { font-size: 1.2rem; font-weight: bold; color: #0f172a; margin: 0; }
     .rx-clinic-address { font-size: 0.8rem; color: #475569; margin-top: 4px; line-height: 1.3; }
@@ -190,13 +107,8 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
         <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8; font-weight:bold;">Portal 1: Account Management</button>
-
-        <!-- PORTAL 2: ADMIN MASTER PORTAL -->
         <button id="nav-admin" onclick="switchTab('admin')">Portal 2: Admin Master Portal</button>
-
-        <!-- CLINICAL STATIONS -->
         <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
         <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
@@ -208,18 +120,16 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
-    <!-- PERSONALIZED WELCOME BANNER BOARD -->
     <div class="welcome-banner">
       <span id="welcomeBoardText">WELCOME BOARD</span>
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: STAFF ACCOUNT & SECURITY MANAGEMENT -->
+    <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
     <div id="usermanage" class="tab-content">
       <div class="card" style="border: 2px solid #0284c7;">
         <h2>Portal 1: Staff Account Directory & Password Control</h2>
         
-        <!-- CREATE & EDIT CONTROLS (VISIBLE STRICTLY TO MASTER CONTROLLERS) -->
         <div id="masterCreateUserSection" style="display:none;">
           <form id="addUserForm" style="margin-bottom:30px;">
             <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
@@ -266,18 +176,14 @@
         <div class="section-title">Registered Hospital Staff Roster</div>
         <div style="overflow-x:auto;">
           <table id="usersDirectoryTable">
-            <thead>
-              <tr id="trUserTableHeader">
-                <!-- Dynamically Rendered Header Based on Master vs Admin Login -->
-              </tr>
-            </thead>
+            <thead><tr id="trUserTableHeader"></tr></thead>
             <tbody></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- PORTAL 2: ADMIN MASTER PATIENT DETAILS & REVENUES -->
+    <!-- PORTAL 2: ADMIN MASTER PORTAL -->
     <div id="admin" class="tab-content">
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
@@ -312,7 +218,7 @@
       </div>
     </div>
 
-    <!-- 3. NURSE INTAKE TAB -->
+    <!-- 3. NURSE INTAKE TAB (Original Complete Format Restored) -->
     <div id="reception" class="tab-content active">
       <div class="card">
         <h2>Patient Intake & Intake Payment (Nurse Station)</h2>
@@ -546,7 +452,7 @@
       </div>
     </div>
 
-    <!-- 6. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL -->
+    <!-- 6. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL (Original Complete Format Restored) -->
     <div id="online" class="tab-content">
       <div class="card">
         <h2>Online Consultation & Tele-Prescription Generator</h2>
@@ -728,7 +634,6 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // CUSTOMIZED WELCOME BOARD DISPLAY
     const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
@@ -737,7 +642,6 @@
     const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
     const docAssignedInput = document.getElementById('doctorAssigned');
 
-    // DOCTOR LOGIC
     const isDoc = (currentUser.username && currentUser.username.toUpperCase().startsWith('DR')) || currentUser.role === 'doctor';
 
     if (isDoc) {
@@ -765,7 +669,6 @@
     const btnAdmin = document.getElementById('nav-admin');
     const btnUserManage = document.getElementById('nav-usermanage');
 
-    // PORTAL 1 (USER MANAGEMENT): VISIBLE TO ALL ADMINS
     if (role === 'admin') {
       btnUserManage.style.display = 'inline-block';
       loadUsersDirectory();
@@ -773,7 +676,6 @@
       btnUserManage.style.display = 'none';
     }
 
-    // Role-based Navigation
     btnReception.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
     btnInpatient.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
     btnDoctor.style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
@@ -795,7 +697,6 @@
     document.getElementById('loginForm').reset();
   }
 
-  // Load User Directory (Portal 1)
   async function loadUsersDirectory() {
     try {
       const res = await fetch('/api/users', {
@@ -853,9 +754,7 @@
             allSystemUsers.map(u => `<option value="${u._id}">${u.username} - ${u.displayName} (${u.role.toUpperCase()})</option>`).join('');
         }
       }
-    } catch (err) {
-      console.error("Error loading users:", err);
-    }
+    } catch (err) { console.error("Error loading users:", err); }
   }
 
   function populateEditUserForm() {
@@ -893,9 +792,7 @@
         document.getElementById('editUserForm').reset();
         loadUsersDirectory();
       }
-    } catch (err) {
-      alert('Error updating user');
-    }
+    } catch (err) { alert('Error updating user'); }
   });
 
   async function deleteUser(id) {
@@ -930,9 +827,7 @@
         document.getElementById('addUserForm').reset();
         loadUsersDirectory();
       }
-    } catch (err) {
-      alert('Error creating user');
-    }
+    } catch (err) { alert('Error creating user'); }
   });
 
   function openMasterEditPatientModal(patientId) {
@@ -974,9 +869,7 @@
       alert(data.message);
       closePatientModal();
       loadPatients();
-    } catch (err) {
-      alert('Error updating patient record');
-    }
+    } catch (err) { alert('Error updating patient record'); }
   });
 
   const storedUser = localStorage.getItem('avs_user');
@@ -1059,9 +952,7 @@
       renderInpatientDropdown();
       renderOnlineDropdown();
       renderAdminDashboard();
-    } catch (err) {
-      console.error("Error loading patients:", err);
-    }
+    } catch (err) { console.error("Error loading patients:", err); }
   }
 
   function renderReception() {

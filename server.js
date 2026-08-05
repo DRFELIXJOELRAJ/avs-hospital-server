@@ -23,7 +23,7 @@ mongoose.connect(MONGO_URI)
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
-  passwordPlain: { type: String, required: true }, // Saved plain password strictly for Master Controller visibility
+  passwordPlain: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
@@ -35,20 +35,13 @@ const User = mongoose.model('User', userSchema);
 async function seedUsers() {
   try {
     const seedList = [
-      // 2 Supreme Command / Master Controllers
       { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', isMasterController: true },
       { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', isMasterController: true },
-      
-      // Standard Admins
       { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false },
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
-      
-      // Default Doctors
       { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
       { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false },
       { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false },
-
-      // Default Nurses
       { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false },
       { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', isMasterController: false },
       { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', isMasterController: false }
@@ -71,20 +64,13 @@ async function seedUsers() {
         await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, passwordPlain: u.passwordRaw } });
       }
     }
-    console.log('Master controllers and staff seeded successfully!');
-  } catch (err) {
-    console.error('Seeding error:', err);
-  }
+  } catch (err) { console.error('Seeding error:', err); }
 }
 
-// Counter Schema
-const counterSchema = new mongoose.Schema({
-  id: { type: String, required: true },
-  seq: { type: Number, default: 0 }
-});
+const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema
+// Patient Schema (Restored to original structure)
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
@@ -101,15 +87,7 @@ const patientSchema = new mongoose.Schema({
   cancerHistory: { type: String, default: 'No' },
   surgeryHistory: { type: String, default: 'No' },
   vitals: {
-    heightCm: Number,
-    weightKg: Number,
-    bmi: String,
-    temperature: String,
-    bp: String,
-    sugar: String,
-    heartRate: String,
-    o2Saturation: String,
-    respiratoryRate: String
+    heightCm: Number, weightKg: Number, bmi: String, temperature: String, bp: String, sugar: String, heartRate: String, o2Saturation: String, respiratoryRate: String
   },
   chiefComplaint: String,
   symptomDurationDays: Number,
@@ -128,147 +106,74 @@ const patientSchema = new mongoose.Schema({
     onlineConsultStatus: { type: String, default: 'Pending' }
   },
 
-  dailyUpdates: [{
-    date: { type: Date, default: Date.now },
-    notes: String,
-    vitalsUpdate: String,
-    loggedBy: String
-  }],
-  medicationAdministration: [{
-    timestamp: { type: Date, default: Date.now },
-    medicineName: String,
-    dosage: String,
-    givenBy: String
-  }],
-  dischargeSummary: {
-    dischargeDate: Date,
-    treatmentGiven: String,
-    conditionAtDischarge: String,
-    followUpInstructions: String
-  },
-
-  onlinePrescriptions: [{
-    consultationDate: { type: Date, default: Date.now },
-    doctorName: String,
-    doctorRegNo: String,
-    doctorDegree: String,
-    symptoms: String,
-    medicinesList: [{
-      rxNo: Number,
-      name: String,
-      dosagePattern: String,
-      routeRemark: String,
-      duration: String,
-      total: String
-    }],
-    noteToPharmacist: { type: String, default: 'Kindly substitute brands as needed' }
-  }],
-
+  dailyUpdates: [{ date: { type: Date, default: Date.now }, notes: String, vitalsUpdate: String, loggedBy: String }],
+  medicationAdministration: [{ timestamp: { type: Date, default: Date.now }, medicineName: String, dosage: String, givenBy: String }],
+  dischargeSummary: { dischargeDate: Date, treatmentGiven: String, conditionAtDischarge: String, followUpInstructions: String },
+  onlinePrescriptions: [{ consultationDate: { type: Date, default: Date.now }, doctorName: String, doctorRegNo: String, doctorDegree: String, symptoms: String, medicinesList: [] }],
   status: { type: String, default: 'Admitted' },
   createdAt: { type: Date, default: Date.now }
 });
 
 const Patient = mongoose.model('Patient', patientSchema);
 
-app.get('/', (req, res) => {
-  res.sendFile(__dirname + '/index.html');
-});
+app.get('/', (req, res) => { res.sendFile(__dirname + '/index.html'); });
 
-// LOGIN ENDPOINT
+// AUTHENTICATION
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
     const cleanUsername = username.trim().toUpperCase();
     const user = await User.findOne({ username: cleanUsername });
-    if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
-    }
+    if (!user) return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
 
     const isMatch = await bcrypt.compare(password.trim(), user.password);
-    if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
-    }
+    if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
 
     const isDoctor = cleanUsername.startsWith('DR') || user.role === 'doctor';
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
 
     const token = jwt.sign(
       { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, 
-      JWT_SECRET, 
-      { expiresIn: '24h' }
+      JWT_SECRET, { expiresIn: '24h' }
     );
     res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// GET ALL USERS (SANITIZED FOR STANDARD ADMINS, FULL FOR MASTER CONTROLLERS)
+// USER MANAGEMENT (PORTAL 1)
 app.get('/api/users', async (req, res) => {
   try {
     const requester = req.headers['admin-username'];
     const isMaster = (requester === 'DRFELIXJOELRAJ' || requester === 'ARULSAMUEL');
-
-    let users;
-    if (isMaster) {
-      users = await User.find({}).sort({ role: 1 }); // Master Controllers see all details including passwords
-    } else {
-      users = await User.find({}, '-password -passwordPlain -username').sort({ role: 1 }); // Privacy shielded for standard admins
-    }
-
+    const users = isMaster ? await User.find({}) : await User.find({}, '-password -passwordPlain -username');
     res.json({ success: true, users, isMaster });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// CREATE NEW USER (MASTER CONTROLLERS ONLY)
 app.post('/api/users', async (req, res) => {
   try {
     const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
-    
-    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
-    }
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const cleanUsername = username.trim().toUpperCase();
     const exists = await User.findOne({ username: cleanUsername });
-    if (exists) {
-      return res.status(400).json({ success: false, message: 'User ID already exists!' });
-    }
+    if (exists) return res.status(400).json({ success: false, message: 'User ID exists!' });
 
     const hashedPassword = await bcrypt.hash(password.trim(), 10);
-    const newUser = new User({
-      username: cleanUsername,
-      password: hashedPassword,
-      passwordPlain: password.trim(),
-      role: role,
-      displayName: displayName.trim().toUpperCase(),
-      defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
-      isMasterController: false
-    });
-    await newUser.save();
-
-    res.status(201).json({ success: true, message: `Account created for ${displayName} (${role.toUpperCase()})!` });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+    await new User({ username: cleanUsername, password: hashedPassword, passwordPlain: password.trim(), role, displayName: displayName.trim().toUpperCase(), defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '', isMasterController: false }).save();
+    res.status(201).json({ success: true, message: `Account created for ${displayName}!` });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// EDIT USER / UPDATE PASSWORD (MASTER CONTROLLERS ONLY)
 app.put('/api/users/:id', async (req, res) => {
   try {
     const { displayName, defaultRegNo, role, newPassword, adminUsername } = req.body;
-    
-    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
-    }
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const updateData = {};
     if (displayName) updateData.displayName = displayName.trim().toUpperCase();
     if (defaultRegNo !== undefined) updateData.defaultRegNo = defaultRegNo.trim();
     if (role) updateData.role = role;
-
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
       updateData.passwordPlain = newPassword.trim();
@@ -276,83 +181,53 @@ app.put('/api/users/:id', async (req, res) => {
 
     const updatedUser = await User.findByIdAndUpdate(req.params.id, { $set: updateData }, { new: true });
     res.json({ success: true, message: `Updated credentials for ${updatedUser.displayName}!`, user: updatedUser });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// DELETE USER ACCOUNT (MASTER CONTROLLERS ONLY)
 app.delete('/api/users/:id', async (req, res) => {
   try {
     const adminUsername = req.headers['admin-username'];
-    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
-    }
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const targetUser = await User.findById(req.params.id);
-    if (targetUser && targetUser.isMasterController) {
-      return res.status(400).json({ success: false, message: 'Supreme Master Controllers cannot be deleted!' });
-    }
+    if (targetUser && targetUser.isMasterController) return res.status(400).json({ success: false, message: 'Supreme Master Controllers cannot be deleted!' });
 
     await User.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: 'Account deleted successfully!' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// EDIT PATIENT RECORD (MASTER CONTROLLERS ONLY)
-app.put('/api/patients/:id/edit-master', async (req, res) => {
-  try {
-    const { adminUsername, name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } = req.body;
-    
-    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
-    }
-
-    const patient = await Patient.findByIdAndUpdate(
-      req.params.id,
-      { $set: { name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } },
-      { new: true }
-    );
-    res.json({ success: true, message: "Patient record updated successfully!", data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
-});
-
-// STANDARD PATIENT ENDPOINTS
+// PATIENT ROUTES
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
     const prefix = (patientType === 'Out Patient') ? 'OP' : 'AD';
 
-    const counter = await Counter.findOneAndUpdate(
-      { id: prefix },
-      { $inc: { seq: 1 } },
-      { new: true, upsert: true }
-    );
-
+    const counter = await Counter.findOneAndUpdate({ id: prefix }, { $inc: { seq: 1 } }, { new: true, upsert: true });
     const formattedNum = String(counter.seq).padStart(4, '0');
     const patientId = `${prefix}-${formattedNum}`;
 
-    const patientData = { ...req.body, patientId };
-    const patient = new Patient(patientData);
+    const patient = new Patient({ ...req.body, patientId });
     await patient.save();
-
     res.status(201).json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.get('/api/patients', async (req, res) => {
   try {
     const patients = await Patient.find().sort({ createdAt: -1 });
     res.json({ success: true, data: patients });
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(500).json({ success: false, error: error.message }); }
+});
+
+app.put('/api/patients/:id/edit-master', async (req, res) => {
+  try {
+    const { adminUsername, name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } = req.body;
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
+
+    const patient = await Patient.findByIdAndUpdate(req.params.id, { $set: { name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } }, { new: true });
+    res.json({ success: true, message: "Patient record updated successfully!", data: patient });
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.put('/api/patients/:id/doctor-billing', async (req, res) => {
@@ -365,9 +240,7 @@ app.put('/api/patients/:id/doctor-billing', async (req, res) => {
     patient.billing.doctorFeeStatus = doctorFeeStatus;
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.put('/api/patients/:id/inpatient-billing', async (req, res) => {
@@ -378,9 +251,7 @@ app.put('/api/patients/:id/inpatient-billing', async (req, res) => {
     patient.billing.inpatientStatus = inpatientStatus;
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.put('/api/patients/:id/payment-status', async (req, res) => {
@@ -390,9 +261,7 @@ app.put('/api/patients/:id/payment-status', async (req, res) => {
     patient.billing[field] = status;
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.post('/api/patients/:id/daily-update', async (req, res) => {
@@ -401,9 +270,7 @@ app.post('/api/patients/:id/daily-update', async (req, res) => {
     patient.dailyUpdates.push(req.body);
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.post('/api/patients/:id/medication', async (req, res) => {
@@ -412,50 +279,33 @@ app.post('/api/patients/:id/medication', async (req, res) => {
     patient.medicationAdministration.push(req.body);
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
     const { doctorName, doctorRegNo, doctorDegree, symptoms, medicinesList, consultFee, consultStatus } = req.body;
     const patient = await Patient.findById(req.params.id);
-    
     patient.onlinePrescriptions.push({ doctorName, doctorRegNo, doctorDegree, symptoms, medicinesList });
     patient.billing.onlineConsultFee = consultFee;
     patient.billing.onlineConsultStatus = consultStatus;
-
     await patient.save();
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
-    const patient = await Patient.findByIdAndUpdate(
-      req.params.id,
-      {
-        dischargeSummary: { ...req.body, dischargeDate: new Date() },
-        status: 'Discharged'
-      },
-      { new: true }
-    );
+    const patient = await Patient.findByIdAndUpdate(req.params.id, { dischargeSummary: { ...req.body, dischargeDate: new Date() }, status: 'Discharged' }, { new: true });
     res.json({ success: true, data: patient });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 app.delete('/api/patients/:id', async (req, res) => {
   try {
     await Patient.findByIdAndDelete(req.params.id);
     res.json({ success: true, message: "Patient record deleted" });
-  } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
-  }
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
 
 const PORT = process.env.PORT || 10000;
