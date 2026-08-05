@@ -52,7 +52,7 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    /* INDIVIDUAL CUSTOMIZED WELCOME BOARD */
+    /* INDIVIDUAL WELCOME BOARD */
     .welcome-banner {
       background: linear-gradient(135deg, #0284c7, #0f172a);
       color: #ffffff;
@@ -169,6 +169,7 @@
         <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
         <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
         <button id="nav-admin" onclick="switchTab('admin')">Admin Master Portal</button>
+        <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8;">Account Management</button>
       </nav>
       <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
     </div>
@@ -426,7 +427,6 @@
             <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
           </div>
 
-          <!-- AUTOMATICALLY FIXED DOCTOR NAME & MANUAL ID NUMBER FIELD -->
           <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
             <div class="form-group">
               <label>Consulting Doctor Name (Fixed)</label>
@@ -555,9 +555,8 @@
       </div>
     </div>
 
-    <!-- 5. ADMIN MASTER DASHBOARD -->
+    <!-- 5. PORTAL 1: ADMIN MASTER PATIENTS & REVENUE -->
     <div id="admin" class="tab-content">
-      
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
         <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
@@ -565,39 +564,6 @@
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
-      <!-- ADD NEW USER MANAGEMENT (ONLY DRFELIXJOELRAJ & ARULSAMUEL) -->
-      <div class="card" id="addUserCard" style="display:none; border: 2px solid #0284c7;">
-        <h3>Staff Account Management (Authorized: DRFELIXJOELRAJ & ARULSAMUEL)</h3>
-        
-        <form id="addUserForm" style="margin-bottom:20px;">
-          <div class="section-title">Create New Staff Account</div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
-            <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
-            <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
-            <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
-            <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
-            <div class="form-group">
-              <label>Role</label>
-              <select id="newUserRole" required>
-                <option value="doctor">Doctor</option>
-                <option value="nurse">Nurse</option>
-                <option value="admin">Admin</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
-        </form>
-
-        <div class="section-title">Existing Accounts Directory</div>
-        <table id="usersDirectoryTable">
-          <thead>
-            <tr><th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type</th><th>Actions</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <!-- MASTER PATIENT HISTORY TABLE -->
       <div class="card">
         <h2>Admin Master Patient Record & Financial Control Center</h2>
         <div style="overflow-x: auto;">
@@ -624,11 +590,73 @@
       </div>
     </div>
 
+    <!-- 6. PORTAL 2: MASTER USER ACCOUNT & PASSWORD MANAGEMENT -->
+    <div id="usermanage" class="tab-content">
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h2>Master User Account & Password Management Portal</h2>
+        <p style="font-size:0.88rem; color:#64748b; margin-bottom:20px;">(Authorized Master Controllers: DRFELIXJOELRAJ & ARULSAMUEL)</p>
+
+        <!-- CREATE NEW USER -->
+        <form id="addUserForm" style="margin-bottom:30px;">
+          <div class="section-title">1. Create New Staff Account</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
+            <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
+            <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
+            <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="newUserRole" required>
+                <option value="doctor">Doctor</option>
+                <option value="nurse">Nurse</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
+        </form>
+
+        <!-- EDIT / UPDATE PASSWORDS OF EXISTING ACCOUNTS -->
+        <div class="section-title">2. Modify Existing Accounts & Update Passwords</div>
+        <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
+          <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group">
+              <label>Select User Account to Edit</label>
+              <select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select>
+            </div>
+            <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" required /></div>
+            <div class="form-group"><label>ID No / Reg No</label><input type="text" id="editRegNo" /></div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="editRole" required>
+                <option value="doctor">Doctor</option>
+                <option value="nurse">Nurse</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px;">Save Updated Account & Password</button>
+        </form>
+
+        <div class="section-title">3. Registered Accounts Directory</div>
+        <div style="overflow-x:auto;">
+          <table id="usersDirectoryTable">
+            <thead>
+              <tr><th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type / Protection</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </div>
 
 <script>
   const API_URL = "https://avs-hospital-server.onrender.com/api/patients";
   let allPatients = [];
+  let allSystemUsers = [];
   let currentUser = null;
 
   // LOGIN HANDLING
@@ -667,22 +695,22 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // WELCOME BANNER DISPLAY FIX
+    // CUSTOMIZED WELCOME BOARD MESSAGE FOR EVERY INDIVIDUAL
     const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
 
-    // AUTO-POPULATE & LOCK DOCTOR NAME + ID REG NUMBER
     const onlineDocNameInput = document.getElementById('onlineDocName');
     const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
     const docAssignedInput = document.getElementById('doctorAssigned');
 
+    // DOCTOR LOGIC: AUTO FIX DOCTOR NAME
     const isDoc = (currentUser.username && currentUser.username.toUpperCase().startsWith('DR')) || currentUser.role === 'doctor';
 
     if (isDoc) {
       if (onlineDocNameInput) {
         onlineDocNameInput.value = nameToShow;
-        onlineDocNameInput.readOnly = true; // LOCKS THE FIELD SO IT CANNOT BE EDITED
+        onlineDocNameInput.readOnly = true;
       }
       if (onlineDocRegNoInput && currentUser.defaultRegNo) {
         onlineDocRegNoInput.value = currentUser.defaultRegNo;
@@ -700,14 +728,14 @@
     const btnInpatient = document.getElementById('nav-inpatient');
     const btnOnline = document.getElementById('nav-online');
     const btnAdmin = document.getElementById('nav-admin');
+    const btnUserManage = document.getElementById('nav-usermanage');
 
-    // Show User Management for DRFELIXJOELRAJ & ARULSAMUEL
-    const addUserCard = document.getElementById('addUserCard');
+    // SHOW USER MANAGEMENT PORTAL BUTTON ONLY FOR MASTER CONTROLLERS (DRFELIXJOELRAJ & ARULSAMUEL)
     if (role === 'admin' && currentUser.canManageUsers) {
-      if (addUserCard) addUserCard.style.display = 'block';
+      btnUserManage.style.display = 'inline-block';
       loadUsersDirectory();
     } else {
-      if (addUserCard) addUserCard.style.display = 'none';
+      btnUserManage.style.display = 'none';
     }
 
     // Role-based Navigation Visibility
@@ -737,20 +765,30 @@
       const res = await fetch('/api/users');
       const data = await res.json();
       if (data.success) {
+        allSystemUsers = data.users || [];
+        
+        // Populate Directory Table
         const tbody = document.querySelector('#usersDirectoryTable tbody');
         if (tbody) {
-          tbody.innerHTML = data.users.map(u => `
+          tbody.innerHTML = allSystemUsers.map(u => `
             <tr>
               <td><b>${u.username}</b></td>
               <td>${u.displayName}</td>
               <td>${u.defaultRegNo || '-'}</td>
               <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
-              <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
+              <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Protected Permanent Admin</span>' : 'Standard Account'}</td>
               <td>
                 ${(!u.isConstantAdmin) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}
               </td>
             </tr>
           `).join('');
+        }
+
+        // Populate Edit User Dropdown
+        const editSelect = document.getElementById('editUserSelect');
+        if (editSelect) {
+          editSelect.innerHTML = '<option value="">Select User...</option>' + 
+            allSystemUsers.map(u => `<option value="${u._id}">${u.username} - ${u.displayName} (${u.role.toUpperCase()})</option>`).join('');
         }
       }
     } catch (err) {
@@ -758,8 +796,49 @@
     }
   }
 
+  function populateEditUserForm() {
+    const userId = document.getElementById('editUserSelect').value;
+    if (!userId) return;
+
+    const u = allSystemUsers.find(x => x._id === userId);
+    if (u) {
+      document.getElementById('editDisplayName').value = u.displayName || '';
+      document.getElementById('editRegNo').value = u.defaultRegNo || '';
+      document.getElementById('editRole').value = u.role || 'doctor';
+      document.getElementById('editNewPassword').value = '';
+    }
+  }
+
+  // Handle Edit User / Password Form
+  document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userId = document.getElementById('editUserSelect').value;
+    if (!userId) { alert("Please select a user to edit"); return; }
+
+    const displayName = document.getElementById('editDisplayName').value;
+    const defaultRegNo = document.getElementById('editRegNo').value;
+    const role = document.getElementById('editRole').value;
+    const newPassword = document.getElementById('editNewPassword').value;
+
+    try {
+      const res = await fetch(`/api/users/${userId}`, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, adminUsername: currentUser.username })
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (data.success) {
+        document.getElementById('editUserForm').reset();
+        loadUsersDirectory();
+      }
+    } catch (err) {
+      alert('Error updating user');
+    }
+  });
+
   async function deleteUser(id) {
-    if (confirm("Delete this user account?")) {
+    if (confirm("Delete this user account permanently?")) {
       const res = await fetch(`/api/users/${id}`, {
         method: 'DELETE',
         headers: { 'admin-username': currentUser.username }
@@ -769,6 +848,32 @@
       loadUsersDirectory();
     }
   }
+
+  // Add New User Form
+  document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const displayName = document.getElementById('newDisplayName').value;
+    const username = document.getElementById('newUserUsername').value;
+    const defaultRegNo = document.getElementById('newUserRegNo').value;
+    const password = document.getElementById('newUserPassword').value;
+    const role = document.getElementById('newUserRole').value;
+
+    try {
+      const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ displayName, username, defaultRegNo, password, role, adminUsername: currentUser.username })
+      });
+      const data = await res.json();
+      alert(data.message);
+      if (data.success) {
+        document.getElementById('addUserForm').reset();
+        loadUsersDirectory();
+      }
+    } catch (err) {
+      alert('Error creating user');
+    }
+  });
 
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
@@ -1269,3 +1374,5 @@
 
   loadPatients();
 </script>
+</body>
+</html>

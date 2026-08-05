@@ -31,11 +31,11 @@ const userSchema = new mongoose.Schema({
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Initial Accounts
+// Seed Protected Permanent Accounts & Default Users
 async function seedUsers() {
   try {
     const seedList = [
-      // 4 Constant Admins
+      // 4 Protected Permanent Admins
       { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', canManageUsers: true, isConstantAdmin: true },
       { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', canManageUsers: false, isConstantAdmin: true },
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', canManageUsers: false, isConstantAdmin: true },
@@ -63,13 +63,17 @@ async function seedUsers() {
           displayName: u.displayName,
           defaultRegNo: u.defaultRegNo,
           canManageUsers: u.canManageUsers,
-          isConstantAdmin: u.isConstantAdmin
+          isConstantAdmin: true
         }).save();
       } else {
-        await User.updateOne({ username: u.username }, { $set: { defaultRegNo: u.defaultRegNo, displayName: u.displayName } });
+        // Enforce protection flag for constant admins
+        await User.updateOne(
+          { username: u.username }, 
+          { $set: { isConstantAdmin: u.isConstantAdmin, canManageUsers: u.canManageUsers } }
+        );
       }
     }
-    console.log('User directory seeded and updated successfully!');
+    console.log('Protected admin directory seeded successfully!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -210,13 +214,13 @@ app.get('/api/users', async (req, res) => {
   }
 });
 
-// ADD NEW USER
+// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
 app.post('/api/users', async (req, res) => {
   try {
     const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
     
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can create new accounts.' });
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can create accounts.' });
     }
 
     const cleanUsername = username.trim().toUpperCase();
@@ -237,7 +241,33 @@ app.post('/api/users', async (req, res) => {
     });
     await newUser.save();
 
-    res.status(201).json({ success: true, message: `Account created successfully for ${displayName} (${role.toUpperCase()})!` });
+    res.status(201).json({ success: true, message: `Account created for ${displayName} (${role.toUpperCase()})!` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// EDIT USER DETAILS / UPDATE PASSWORD (Master Controllers)
+app.put('/api/users/:id', async (req, res) => {
+  try {
+    const { displayName, defaultRegNo, role, newPassword, adminUsername } = req.body;
+    
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can edit accounts.' });
+    }
+
+    const updateData = {};
+    if (displayName) updateData.displayName = displayName.trim().toUpperCase();
+    if (defaultRegNo !== undefined) updateData.defaultRegNo = defaultRegNo.trim();
+    if (role) updateData.role = role;
+
+    // Hash and update password if provided
+    if (newPassword && newPassword.trim().length > 0) {
+      updateData.password = await bcrypt.hash(newPassword.trim(), 10);
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(req.params.id, { $set: updateData }, { new: true });
+    res.json({ success: true, message: `Updated credentials for ${updatedUser.displayName}!`, user: updatedUser });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -248,16 +278,16 @@ app.delete('/api/users/:id', async (req, res) => {
   try {
     const adminUsername = req.headers['admin-username'];
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can delete accounts.' });
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can delete accounts.' });
     }
 
     const targetUser = await User.findById(req.params.id);
     if (targetUser && targetUser.isConstantAdmin) {
-      return res.status(400).json({ success: false, message: 'Cannot delete Constant Admin accounts!' });
+      return res.status(400).json({ success: false, message: 'Protected Permanent Admin accounts cannot be deleted!' });
     }
 
     await User.findByIdAndDelete(req.params.id);
-    res.json({ success: true, message: 'User account deleted successfully!' });
+    res.json({ success: true, message: 'Account deleted successfully!' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
