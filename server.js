@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   passwordPlain: { type: String, required: true },
-  role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
+  role: { type: String, enum: ['nurse', 'doctor', 'admin', 'lab'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
   isMasterController: { type: Boolean, default: false }
@@ -40,11 +40,8 @@ async function seedUsers() {
       { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false },
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
       { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false },
       { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', isMasterController: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', isMasterController: false }
+      { username: 'LABTECH1', passwordRaw: 'LAB111', role: 'lab', displayName: 'LAB TECH 1', defaultRegNo: '', isMasterController: false }
     ];
 
     for (let u of seedList) {
@@ -70,7 +67,7 @@ async function seedUsers() {
 const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema (Restored to original structure)
+// Patient Schema with Lab Orders Array
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
@@ -103,8 +100,20 @@ const patientSchema = new mongoose.Schema({
     inpatientCharges: { type: Number, default: 0 },
     inpatientStatus: { type: String, default: 'Pending' },
     onlineConsultFee: { type: Number, default: 0 },
-    onlineConsultStatus: { type: String, default: 'Pending' }
+    onlineConsultStatus: { type: String, default: 'Pending' },
+    labTotalFee: { type: Number, default: 0 },
+    labFeeStatus: { type: String, default: 'Pending' }
   },
+
+  labOrders: [{
+    testName: String,
+    cost: Number,
+    orderedBy: String,
+    orderDate: { type: Date, default: Date.now },
+    status: { type: String, default: 'Pending' },
+    resultNotes: { type: String, default: '' },
+    completedBy: String
+  }],
 
   dailyUpdates: [{ date: { type: Date, default: Date.now }, notes: String, vitalsUpdate: String, loggedBy: String }],
   medicationAdministration: [{ timestamp: { type: Date, default: Date.now }, medicineName: String, dosage: String, givenBy: String }],
@@ -197,7 +206,38 @@ app.delete('/api/users/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// PATIENT ROUTES
+// DIAGNOSTICS & LAB ENDPOINTS
+app.post('/api/patients/:id/lab-order', async (req, res) => {
+  try {
+    const { testName, cost, orderedBy } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    
+    patient.labOrders.push({ testName, cost: parseFloat(cost) || 0, orderedBy });
+    patient.billing.labTotalFee = (patient.billing.labTotalFee || 0) + (parseFloat(cost) || 0);
+
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
+});
+
+app.put('/api/patients/:id/lab-result/:orderId', async (req, res) => {
+  try {
+    const { resultNotes, completedBy } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    
+    const order = patient.labOrders.id(req.params.orderId);
+    if (order) {
+      order.status = 'Completed';
+      order.resultNotes = resultNotes;
+      order.completedBy = completedBy;
+    }
+
+    await patient.save();
+    res.json({ success: true, data: patient });
+  } catch (error) { res.status(400).json({ success: false, error: error.message }); }
+});
+
+// STANDARD PATIENT ENDPOINTS
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
