@@ -5,7 +5,6 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const app = express();
-// High limit to handle Base64 signature image uploads safely
 app.use(express.json({ limit: '10mb' }));
 app.use(cors());
 app.use(express.static('.'));
@@ -20,7 +19,7 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema with signatureImage field
+// User Schema with signatureImage & logoImage fields
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -28,7 +27,8 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['nurse', 'doctor', 'admin', 'lab'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
-  signatureImage: { type: String, default: '' }, // Stores Base64 signature image string
+  signatureImage: { type: String, default: '' },
+  logoImage: { type: String, default: '' }, // Watermark Logo Image String
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
@@ -146,10 +146,10 @@ app.post('/api/login', async (req, res) => {
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', isDoctor, isMasterController }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', isDoctor, isMasterController }, 
       JWT_SECRET, { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', isDoctor, isMasterController });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
@@ -165,7 +165,7 @@ app.get('/api/users', async (req, res) => {
 
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, displayName, defaultRegNo, signatureImage, adminUsername } = req.body;
+    const { username, password, role, displayName, defaultRegNo, signatureImage, logoImage, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const cleanUsername = username.trim().toUpperCase();
@@ -181,6 +181,7 @@ app.post('/api/users', async (req, res) => {
       displayName: displayName.trim().toUpperCase(),
       defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
       signatureImage: signatureImage || '',
+      logoImage: logoImage || '',
       isMasterController: false
     }).save();
     res.status(201).json({ success: true, message: `Account created for ${displayName}!` });
@@ -189,7 +190,7 @@ app.post('/api/users', async (req, res) => {
 
 app.put('/api/users/:id', async (req, res) => {
   try {
-    const { displayName, defaultRegNo, role, newPassword, signatureImage, adminUsername } = req.body;
+    const { displayName, defaultRegNo, role, newPassword, signatureImage, logoImage, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const updateData = {};
@@ -197,6 +198,7 @@ app.put('/api/users/:id', async (req, res) => {
     if (defaultRegNo !== undefined) updateData.defaultRegNo = defaultRegNo.trim();
     if (role) updateData.role = role;
     if (signatureImage !== undefined) updateData.signatureImage = signatureImage;
+    if (logoImage !== undefined) updateData.logoImage = logoImage;
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
       updateData.passwordPlain = newPassword.trim();

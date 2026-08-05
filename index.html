@@ -38,7 +38,43 @@
     #loginOverlay, #editPatientModal, #labUploadModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
-    .print-page { background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always; }
+    /* PRINTABLE PRESCRIPTION CONTAINER WITH WATERMARK OVERLAY */
+    .print-page { 
+      background: white; 
+      width: 210mm; 
+      min-height: 297mm; 
+      padding: 15mm; 
+      margin: 20px auto; 
+      border: 1px solid #cbd5e1; 
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+      box-sizing: border-box; 
+      font-family: Arial, sans-serif; 
+      color: #1e293b; 
+      page-break-after: always;
+      position: relative; /* Enables absolute positioning for watermark overlay */
+    }
+
+    /* SUBTLE WATERMARK LOGO SPECIFICATIONS */
+    .prescription-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      height: 320px;
+      opacity: 0.08; /* Extremely faint & subtle so text remains 100% legible */
+      pointer-events: none;
+      z-index: 0;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
+
+    .rx-header, .rx-meta-box, .rx-table, .rx-footer, h3, p {
+      position: relative;
+      z-index: 1; /* Ensures clinical details render clearly above watermark */
+    }
+
     .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
     .rx-clinic-title { font-size: 1.2rem; font-weight: bold; color: #0f172a; margin: 0; }
     .rx-clinic-address { font-size: 0.8rem; color: #475569; margin-top: 4px; line-height: 1.3; }
@@ -56,6 +92,7 @@
       #printableArea, #printableArea * { visibility: visible; }
       #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
       .print-page { border: none; box-shadow: none; margin: 0; padding: 10mm; width: 100%; min-height: 100vh; }
+      .prescription-watermark { opacity: 0.08 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       nav, header, .card, button { display: none !important; }
     }
   </style>
@@ -150,7 +187,7 @@
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: ACCOUNT MANAGEMENT & SIGNATURE UPLOADS -->
+    <!-- PORTAL 1: ACCOUNT MANAGEMENT & SIGNATURE/WATERMARK UPLOADS -->
     <div id="usermanage" class="tab-content">
       <div class="card" style="border: 2px solid #0284c7;">
         <h2>Portal 1: Staff Account Directory & Password Control</h2>
@@ -176,7 +213,7 @@
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
 
-          <div class="section-title">2. Edit Staff Credentials & Upload Doctor Signature</div>
+          <div class="section-title">2. Edit Staff Credentials, Signature & Prescription Watermark Logo</div>
           <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
             <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
               <div class="form-group">
@@ -195,18 +232,22 @@
                 </select>
               </div>
             </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
               <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
               <div class="form-group">
                 <label>Upload Doctor Signature Image (PNG/JPG)</label>
                 <input type="file" id="editSignatureFile" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label>Upload Mild Watermark Logo (PNG/JPG)</label>
+                <input type="file" id="editLogoFile" accept="image/*" />
               </div>
             </div>
             <div id="signaturePreviewBox" style="margin-top:8px; display:none;">
               <small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br>
               <img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" />
             </div>
-            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account & Signature</button>
+            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account, Signature & Logo</button>
           </form>
         </div>
 
@@ -607,6 +648,7 @@
 
         <div id="printableArea">
           <div class="print-page">
+            <div class="prescription-watermark" id="p1Watermark"></div>
             <div class="rx-header">
               <div>
                 <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
@@ -623,6 +665,7 @@
           </div>
 
           <div class="print-page">
+            <div class="prescription-watermark" id="p2Watermark"></div>
             <div class="rx-header">
               <div>
                 <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
@@ -654,7 +697,6 @@
 
             <div class="rx-footer">
               <div>
-                <!-- RENDERS SIGNATURE IMAGE DYNAMICALLY OR FALLBACK TEXT -->
                 <div style="min-height: 55px; display:flex; align-items:flex-end; margin-bottom: 5px;" id="p2SigContainer">
                   <div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;" id="p2SigName">DR. FELIX JOEL RAJ</div>
                 </div>
@@ -875,8 +917,10 @@
     const role = document.getElementById('editRole').value;
     const newPassword = document.getElementById('editNewPassword').value;
     const sigFileInput = document.getElementById('editSignatureFile');
+    const logoFileInput = document.getElementById('editLogoFile');
 
     let signatureImageBase64 = undefined;
+    let logoImageBase64 = undefined;
 
     if (sigFileInput.files.length > 0) {
       const file = sigFileInput.files[0];
@@ -887,11 +931,20 @@
       });
     }
 
+    if (logoFileInput && logoFileInput.files.length > 0) {
+      const file = logoFileInput.files[0];
+      logoImageBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
     try {
       const res = await fetch(`/api/users/${userId}`, {
         method: 'PUT',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, signatureImage: signatureImageBase64, adminUsername: currentUser.username })
+        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, signatureImage: signatureImageBase64, logoImage: logoImageBase64, adminUsername: currentUser.username })
       });
       const data = await res.json();
       alert(data.message);
@@ -899,8 +952,9 @@
         document.getElementById('editUserForm').reset();
         document.getElementById('signaturePreviewBox').style.display = 'none';
         
-        if (currentUser.userId === userId && signatureImageBase64) {
-          currentUser.signatureImage = signatureImageBase64;
+        if (currentUser.userId === userId) {
+          if (signatureImageBase64) currentUser.signatureImage = signatureImageBase64;
+          if (logoImageBase64) currentUser.logoImage = logoImageBase64;
           localStorage.setItem('avs_user', JSON.stringify(currentUser));
         }
         loadUsersDirectory();
@@ -1458,7 +1512,7 @@
     renderInpatientDetails();
   });
 
-  // ONLINE PRESCRIPTION SUBMISSION - REPLACES TEXT WITH SIGNATURE IMAGE DYNAMICALLY
+  // ONLINE PRESCRIPTION GENERATION WITH MILD WATERMARK LOGO & SIGNATURE ATTACHMENT
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
@@ -1500,10 +1554,31 @@
     document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
 
-    // RENDERS UPLOADING SIGNATURE IMAGE IN PLACE OF TEXT LINE
+    // FETCH LATEST DOCTOR DATA TO RENDER DYNAMIC WATERMARK LOGO & SIGNATURE
+    let activeSig = currentUser ? currentUser.signatureImage : '';
+    let activeLogo = currentUser ? currentUser.logoImage : '';
+    const activeUserAccount = allSystemUsers.find(u => u.username === currentUser.username);
+    if (activeUserAccount) {
+      if (activeUserAccount.signatureImage) activeSig = activeUserAccount.signatureImage;
+      if (activeUserAccount.logoImage) activeLogo = activeUserAccount.logoImage;
+    }
+
+    // INJECT SUBTLE WATERMARK LOGO
+    const p1wm = document.getElementById('p1Watermark');
+    const p2wm = document.getElementById('p2Watermark');
+    if (activeLogo) {
+      const bgStyle = `url("${activeLogo}")`;
+      p1wm.style.backgroundImage = bgStyle;
+      p2wm.style.backgroundImage = bgStyle;
+    } else {
+      p1wm.style.backgroundImage = 'none';
+      p2wm.style.backgroundImage = 'none';
+    }
+
+    // INJECT SIGNATURE
     const sigContainer = document.getElementById('p2SigContainer');
-    if (currentUser && currentUser.signatureImage) {
-      sigContainer.innerHTML = `<img src="${currentUser.signatureImage}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
+    if (activeSig) {
+      sigContainer.innerHTML = `<img src="${activeSig}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
     } else {
       sigContainer.innerHTML = `<div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem; margin-bottom: 4px;">${docName}</div>`;
     }
