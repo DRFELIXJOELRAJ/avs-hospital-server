@@ -38,7 +38,6 @@
     #loginOverlay, #editPatientModal, #labUploadModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
-    /* PRINTABLE PRESCRIPTION CONTAINER WITH WATERMARK OVERLAY */
     .print-page { 
       background: white; 
       width: 210mm; 
@@ -51,10 +50,9 @@
       font-family: Arial, sans-serif; 
       color: #1e293b; 
       page-break-after: always;
-      position: relative; /* Enables absolute positioning for watermark overlay */
+      position: relative;
     }
 
-    /* SUBTLE WATERMARK LOGO SPECIFICATIONS */
     .prescription-watermark {
       position: absolute;
       top: 50%;
@@ -62,7 +60,7 @@
       transform: translate(-50%, -50%);
       width: 320px;
       height: 320px;
-      opacity: 0.08; /* Extremely faint & subtle so text remains 100% legible */
+      opacity: 0.08;
       pointer-events: none;
       z-index: 0;
       background-repeat: no-repeat;
@@ -72,7 +70,7 @@
 
     .rx-header, .rx-meta-box, .rx-table, .rx-footer, h3, p {
       position: relative;
-      z-index: 1; /* Ensures clinical details render clearly above watermark */
+      z-index: 1;
     }
 
     .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
@@ -119,8 +117,8 @@
     </div>
   </div>
 
-  <!-- EDIT PATIENT MODAL (MASTER CONTROLLERS ONLY) -->
-  <div id="editPatientModal">
+  <!-- EDIT PATIENT MODAL -->
+  <div id="editPatientModal" style="display:none;">
     <div class="login-box" style="max-width: 500px; text-align:left;">
       <h3 style="margin-top:0; color:#0284c7;">Edit Patient Master Record</h3>
       <form id="masterEditPatientForm">
@@ -187,7 +185,7 @@
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: ACCOUNT MANAGEMENT & SIGNATURE/WATERMARK UPLOADS -->
+    <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
     <div id="usermanage" class="tab-content">
       <div class="card" style="border: 2px solid #0284c7;">
         <h2>Portal 1: Staff Account Directory & Password Control</h2>
@@ -213,7 +211,7 @@
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
 
-          <div class="section-title">2. Edit Staff Credentials, Signature & Prescription Watermark Logo</div>
+          <div class="section-title">2. Edit Staff Credentials, Signature & Watermark Logo</div>
           <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
             <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
               <div class="form-group">
@@ -639,7 +637,7 @@
         </form>
       </div>
 
-      <!-- PRINT PREVIEW AREA -->
+      <!-- PRINT PREVIEW AREA WITH LOCAL LOGO HEADER INTEGRATION -->
       <div class="card" id="prescriptionPreviewCard" style="display:none;">
         <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:15px;">
           <h2>Generated Prescription Preview (2 Pages)</h2>
@@ -647,12 +645,16 @@
         </div>
 
         <div id="printableArea">
+          <!-- PAGE 1 -->
           <div class="print-page">
             <div class="prescription-watermark" id="p1Watermark"></div>
             <div class="rx-header">
-              <div>
-                <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
-                <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" />
+                <div>
+                  <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
+                  <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
+                </div>
               </div>
               <div class="rx-doctor-info">
                 <p class="rx-doctor-name" id="p1DocName">DR. FELIX JOEL RAJ</p>
@@ -664,12 +666,16 @@
             <div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div>
           </div>
 
+          <!-- PAGE 2 -->
           <div class="print-page">
             <div class="prescription-watermark" id="p2Watermark"></div>
             <div class="rx-header">
-              <div>
-                <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
-                <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" />
+                <div>
+                  <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
+                  <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
+                </div>
               </div>
               <div class="rx-doctor-info">
                 <p class="rx-doctor-name" id="p2DocName">DR. FELIX JOEL RAJ</p>
@@ -1512,7 +1518,7 @@
     renderInpatientDetails();
   });
 
-  // ONLINE PRESCRIPTION GENERATION WITH MILD WATERMARK LOGO & SIGNATURE ATTACHMENT
+  // ONLINE PRESCRIPTION GENERATION WITH LOGO & SIGNATURE
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
@@ -1554,7 +1560,6 @@
     document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
 
-    // FETCH LATEST DOCTOR DATA TO RENDER DYNAMIC WATERMARK LOGO & SIGNATURE
     let activeSig = currentUser ? currentUser.signatureImage : '';
     let activeLogo = currentUser ? currentUser.logoImage : '';
     const activeUserAccount = allSystemUsers.find(u => u.username === currentUser.username);
@@ -1563,7 +1568,6 @@
       if (activeUserAccount.logoImage) activeLogo = activeUserAccount.logoImage;
     }
 
-    // INJECT SUBTLE WATERMARK LOGO
     const p1wm = document.getElementById('p1Watermark');
     const p2wm = document.getElementById('p2Watermark');
     if (activeLogo) {
@@ -1575,7 +1579,6 @@
       p2wm.style.backgroundImage = 'none';
     }
 
-    // INJECT SIGNATURE
     const sigContainer = document.getElementById('p2SigContainer');
     if (activeSig) {
       sigContainer.innerHTML = `<img src="${activeSig}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
