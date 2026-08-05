@@ -1,25 +1,59 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 
 const app = express();
 app.use(express.json());
 app.use(cors());
-
 app.use(express.static('.'));
 
+const JWT_SECRET = "avs_hospital_super_secret_key_2026";
 const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
-  .then(() => console.log('Successfully connected to MongoDB Atlas!'))
+  .then(() => {
+    console.log('Successfully connected to MongoDB Atlas!');
+    seedInitialUsers();
+  })
   .catch((err) => console.error('MongoDB connection error:', err));
 
+// User Schema for Authentication
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
+  name: { type: String, required: true }
+});
+const User = mongoose.model('User', userSchema);
+
+// Seed Default System Accounts
+async function seedInitialUsers() {
+  try {
+    const count = await User.countDocuments();
+    if (count === 0) {
+      const defaultUsers = [
+        { username: 'admin', password: await bcrypt.hash('admin123', 10), role: 'admin', name: 'System Admin' },
+        { username: 'doctor', password: await bcrypt.hash('doc123', 10), role: 'doctor', name: 'DR. FELIX JOEL RAJ' },
+        { username: 'nurse', password: await bcrypt.hash('nurse123', 10), role: 'nurse', name: 'Nurse Station' }
+      ];
+      await User.insertMany(defaultUsers);
+      console.log('Default accounts created (admin/admin123, doctor/doc123, nurse/nurse123)');
+    }
+  } catch (err) {
+    console.error('User seeding error:', err);
+  }
+}
+
+// Counter Schema
 const counterSchema = new mongoose.Schema({
   id: { type: String, required: true },
   seq: { type: Number, default: 0 }
 });
 const Counter = mongoose.model('Counter', counterSchema);
 
+// Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
@@ -108,6 +142,28 @@ app.get('/', (req, res) => {
   res.sendFile(__dirname + '/index.html');
 });
 
+// LOGIN ENDPOINT
+app.post('/api/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const user = await User.findOne({ username });
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid username or password' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Invalid username or password' });
+    }
+
+    const token = jwt.sign({ userId: user._id, role: user.role, name: user.name }, JWT_SECRET, { expiresIn: '12h' });
+    res.json({ success: true, token, role: user.role, name: user.name });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// PATIENT ROUTES
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;

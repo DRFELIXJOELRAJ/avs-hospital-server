@@ -86,34 +86,29 @@
     
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
 
-    /* PRINTABLE PRESCRIPTION LAYOUT */
-    .print-page {
-      background: white;
-      width: 210mm;
-      min-height: 297mm;
-      padding: 15mm;
-      margin: 20px auto;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-      color: #1e293b;
-      page-break-after: always;
+    /* LOGIN MODAL OVERLAY */
+    #loginOverlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(15, 23, 42, 0.92); display: flex; align-items: center; justify-content: center; z-index: 9999;
+    }
+    .login-box {
+      background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center;
     }
 
+    /* PRINTABLE PRESCRIPTION LAYOUT */
+    .print-page {
+      background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always;
+    }
     .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
     .rx-clinic-title { font-size: 1.2rem; font-weight: bold; color: #0f172a; margin: 0; }
     .rx-clinic-address { font-size: 0.8rem; color: #475569; margin-top: 4px; line-height: 1.3; }
     .rx-doctor-info { text-align: right; }
     .rx-doctor-name { font-size: 1.05rem; font-weight: bold; margin: 0; }
     .rx-doctor-deg { font-size: 0.85rem; color: #475569; margin: 0; }
-
     .rx-meta-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.88rem; background: #fafafa; margin-bottom: 15px; }
-    
     .rx-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     .rx-table th, .rx-table td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 0.85rem; }
     .rx-table th { background-color: #ffffff; color: #000; font-weight: bold; }
-
     .rx-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
     
     @media print {
@@ -127,18 +122,42 @@
 </head>
 <body>
 
+  <!-- LOGIN OVERLAY -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h2 style="margin-top:0; color:#0284c7;">AVS HOSPITALS</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Staff Role-Based Authentication</p>
+      <form id="loginForm">
+        <div class="form-group" style="text-align:left;">
+          <label>Username</label>
+          <input type="text" id="loginUsername" placeholder="e.g. admin, doctor, nurse" required />
+        </div>
+        <div class="form-group" style="text-align:left;">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <p id="loginError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
+        <button type="submit" class="btn-submit" style="background:#0284c7;">Log In</button>
+      </form>
+    </div>
+  </div>
+
   <header>
     <h1>AVS HOSPITALS Management System</h1>
-    <nav>
-      <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
-      <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
-      <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
-      <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
-      <button id="nav-admin" onclick="switchTab('admin')">Admin Master Portal</button>
-    </nav>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span id="userInfo" style="font-size:0.88rem; color:#38bdf8;"></span>
+      <nav id="mainNav">
+        <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
+        <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
+        <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
+        <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
+        <button id="nav-admin" onclick="switchTab('admin')">Admin Master Portal</button>
+      </nav>
+      <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
+    </div>
   </header>
 
-  <div class="container">
+  <div class="container" id="appContainer" style="display:none;">
     
     <!-- 1. NURSE INTAKE TAB -->
     <div id="reception" class="tab-content active">
@@ -501,10 +520,8 @@
       </div>
     </div>
 
-    <!-- 5. ADMIN MASTER DASHBOARD (FINANCIAL SUMMARY AT TOP + MASTER PATIENT HISTORY PRIORITY) -->
+    <!-- 5. ADMIN MASTER DASHBOARD -->
     <div id="admin" class="tab-content">
-      
-      <!-- TOP FINANCIAL REVENUE METRICS CARDS -->
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
         <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
@@ -512,7 +529,6 @@
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
-      <!-- MASTER PATIENT HISTORY TABLE (PRIORITY CONTENT) -->
       <div class="card">
         <h2>Admin Master Patient Record & Financial Control Center</h2>
         <div style="overflow-x: auto;">
@@ -544,6 +560,80 @@
 <script>
   const API_URL = "https://avs-hospital-server.onrender.com/api/patients";
   let allPatients = [];
+  let currentUser = null;
+
+  // LOGIN HANDLING
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value;
+    const err = document.getElementById('loginError');
+
+    try {
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ username: u, password: p })
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        currentUser = data;
+        localStorage.setItem('avs_user', JSON.stringify(data));
+        applyUserRoleUI();
+      } else {
+        err.innerText = data.message || 'Login failed';
+        err.style.display = 'block';
+      }
+    } catch (error) {
+      err.innerText = 'Server connection error';
+      err.style.display = 'block';
+    }
+  });
+
+  function applyUserRoleUI() {
+    if (!currentUser) return;
+
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'block';
+    document.getElementById('btnLogout').style.display = 'inline-block';
+    document.getElementById('userInfo').innerText = `${currentUser.name} (${currentUser.role.toUpperCase()})`;
+
+    const role = currentUser.role;
+    const btnReception = document.getElementById('nav-reception');
+    const btnDoctor = document.getElementById('nav-doctor');
+    const btnInpatient = document.getElementById('nav-inpatient');
+    const btnOnline = document.getElementById('nav-online');
+    const btnAdmin = document.getElementById('nav-admin');
+
+    // Hide tabs based on role
+    btnReception.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
+    btnInpatient.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
+    btnDoctor.style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
+    btnOnline.style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
+    btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
+
+    // Switch to first permitted tab
+    if (role === 'nurse') switchTab('reception');
+    else if (role === 'doctor') switchTab('doctor');
+    else if (role === 'admin') switchTab('admin');
+  }
+
+  function logout() {
+    localStorage.removeItem('avs_user');
+    currentUser = null;
+    document.getElementById('loginOverlay').style.display = 'flex';
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('btnLogout').style.display = 'none';
+    document.getElementById('loginForm').reset();
+  }
+
+  // Check stored session
+  const storedUser = localStorage.getItem('avs_user');
+  if (storedUser) {
+    currentUser = JSON.parse(storedUser);
+    applyUserRoleUI();
+  }
 
   function formatDosageInput(input) {
     let digits = input.value.replace(/[^0-2]/g, '');
@@ -708,7 +798,6 @@
       allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.contact})</option>`).join('');
   }
 
-  // RENDER ADMIN DASHBOARD (PRIORITY PATIENT CLINICAL HISTORY + TOP REVENUE METRICS)
   function renderAdminDashboard() {
     let collectedRevenue = 0;
     let pendingRevenue = 0;
