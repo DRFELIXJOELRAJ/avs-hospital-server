@@ -654,8 +654,8 @@
 
             <div class="rx-footer">
               <div>
-                <!-- RENDERS SIGNATURE IMAGE OR FALLBACK TEXT -->
-                <div style="min-height: 50px; display:flex; align-items:flex-end; margin-bottom: 5px;" id="p2SigContainer">
+                <!-- RENDERS SIGNATURE IMAGE DYNAMICALLY OR FALLBACK TEXT -->
+                <div style="min-height: 55px; display:flex; align-items:flex-end; margin-bottom: 5px;" id="p2SigContainer">
                   <div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;" id="p2SigName">DR. FELIX JOEL RAJ</div>
                 </div>
                 <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p>
@@ -865,7 +865,6 @@
     }
   }
 
-  // EDIT USER WITH SIGNATURE FILE UPLOAD
   document.getElementById('editUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const userId = document.getElementById('editUserSelect').value;
@@ -900,7 +899,6 @@
         document.getElementById('editUserForm').reset();
         document.getElementById('signaturePreviewBox').style.display = 'none';
         
-        // If editing current logged-in user, update token signature state
         if (currentUser.userId === userId && signatureImageBase64) {
           currentUser.signatureImage = signatureImageBase64;
           localStorage.setItem('avs_user', JSON.stringify(currentUser));
@@ -1460,7 +1458,7 @@
     renderInpatientDetails();
   });
 
-  // ONLINE PRESCRIPTION SUBMISSION WITH DYNAMIC DOCTOR SIGNATURE RENDERING
+  // ONLINE PRESCRIPTION SUBMISSION - REPLACES TEXT WITH SIGNATURE IMAGE DYNAMICALLY
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('onlinePatientSelect').value;
@@ -1502,12 +1500,12 @@
     document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
 
-    // INJECT SAVED DOCTOR SIGNATURE OR TEXT FALLBACK
+    // RENDERS UPLOADING SIGNATURE IMAGE IN PLACE OF TEXT LINE
     const sigContainer = document.getElementById('p2SigContainer');
     if (currentUser && currentUser.signatureImage) {
-      sigContainer.innerHTML = `<img src="${currentUser.signatureImage}" style="max-height: 55px; max-width: 180px; object-fit: contain; border-bottom: 2px solid #0f172a;" />`;
+      sigContainer.innerHTML = `<img src="${currentUser.signatureImage}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
     } else {
-      sigContainer.innerHTML = `<div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;">${docName}</div>`;
+      sigContainer.innerHTML = `<div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem; margin-bottom: 4px;">${docName}</div>`;
     }
 
     const metaHTML = `
