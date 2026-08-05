@@ -15,7 +15,7 @@ const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001
 mongoose.connect(MONGO_URI)
   .then(() => {
     console.log('Successfully connected to MongoDB Atlas!');
-    seedInitialUsers();
+    seedUsers();
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
@@ -24,25 +24,48 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
-  name: { type: String, required: true }
+  name: { type: String, required: true },
+  canAddUsers: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Default System Accounts
-async function seedInitialUsers() {
+// Seed Default Accounts Required By User
+async function seedUsers() {
   try {
-    const count = await User.countDocuments();
-    if (count === 0) {
-      const defaultUsers = [
-        { username: 'admin', password: await bcrypt.hash('admin123', 10), role: 'admin', name: 'System Admin' },
-        { username: 'doctor', password: await bcrypt.hash('doc123', 10), role: 'doctor', name: 'DR. FELIX JOEL RAJ' },
-        { username: 'nurse', password: await bcrypt.hash('nurse123', 10), role: 'nurse', name: 'Nurse Station' }
-      ];
-      await User.insertMany(defaultUsers);
-      console.log('Default accounts created (admin/admin123, doctor/doc123, nurse/nurse123)');
+    const seedList = [
+      // 4 Admins
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', name: 'ARULSAMUEL', canAddUsers: true },
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', name: 'HETHZISAHILA', canAddUsers: false },
+      { username: 'DR.VINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', name: 'DR.VINITHSHALINRAJ', canAddUsers: false },
+      { username: 'DR.FELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', name: 'DR.FELIXJOELRAJ', canAddUsers: true },
+      
+      // 3 Doctors
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', name: 'DOCTOR 1', canAddUsers: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', name: 'DOCTOR 2', canAddUsers: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', name: 'DOCTOR 3', canAddUsers: false },
+
+      // 3 Nurses
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', name: 'NURSE 1', canAddUsers: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', name: 'NURSE 2', canAddUsers: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', name: 'NURSE 3', canAddUsers: false }
+    ];
+
+    for (let u of seedList) {
+      const exists = await User.findOne({ username: u.username });
+      if (!exists) {
+        const hashedPassword = await bcrypt.hash(u.passwordRaw, 10);
+        await new User({
+          username: u.username,
+          password: hashedPassword,
+          role: u.role,
+          name: u.name,
+          canAddUsers: u.canAddUsers
+        }).save();
+      }
     }
+    console.log('User credentials successfully seeded into Atlas!');
   } catch (err) {
-    console.error('User seeding error:', err);
+    console.error('Seeding error:', err);
   }
 }
 
@@ -146,18 +169,53 @@ app.get('/', (req, res) => {
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
-    const user = await User.findOne({ username });
+    const user = await User.findOne({ username: username.trim() });
     if (!user) {
-      return res.status(401).json({ success: false, message: 'Invalid username or password' });
+      return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid username or password' });
+      return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
     }
 
-    const token = jwt.sign({ userId: user._id, role: user.role, name: user.name }, JWT_SECRET, { expiresIn: '12h' });
-    res.json({ success: true, token, role: user.role, name: user.name });
+    const token = jwt.sign(
+      { userId: user._id, role: user.role, name: user.name, canAddUsers: user.canAddUsers }, 
+      JWT_SECRET, 
+      { expiresIn: '24h' }
+    );
+    res.json({ success: true, token, role: user.role, name: user.name, canAddUsers: user.canAddUsers });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ADD NEW USER ENDPOINT (Restricted to DR.FELIXJOELRAJ & ARULSAMUEL)
+app.post('/api/users', async (req, res) => {
+  try {
+    const { username, password, role, name, adminUsername } = req.body;
+    
+    // Permission check
+    if (adminUsername !== 'DR.FELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only DR.FELIXJOELRAJ and ARULSAMUEL can create accounts.' });
+    }
+
+    const exists = await User.findOne({ username: username.trim() });
+    if (exists) {
+      return res.status(400).json({ success: false, message: 'User ID already exists!' });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const newUser = new User({
+      username: username.trim(),
+      password: hashedPassword,
+      role: role,
+      name: name.trim(),
+      canAddUsers: false
+    });
+    await newUser.save();
+
+    res.status(201).json({ success: true, message: `User ${name} (${role.toUpperCase()}) created successfully!` });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
