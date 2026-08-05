@@ -5,7 +5,8 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
 const app = express();
-app.use(express.json());
+// Increase payload limit to handle base64 image/file uploads
+app.use(express.json({ limit: '10mb' }));
 app.use(cors());
 app.use(express.static('.'));
 
@@ -67,7 +68,7 @@ async function seedUsers() {
 const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema with Lab Orders Array
+// Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
@@ -112,6 +113,8 @@ const patientSchema = new mongoose.Schema({
     orderDate: { type: Date, default: Date.now },
     status: { type: String, default: 'Pending' },
     resultNotes: { type: String, default: '' },
+    attachedFile: { type: String, default: '' }, // Stores Base64 Image/X-Ray
+    attachedFileName: { type: String, default: '' },
     completedBy: String
   }],
 
@@ -206,7 +209,7 @@ app.delete('/api/users/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
-// DIAGNOSTICS & LAB ENDPOINTS
+// LAB / DIAGNOSTICS ENDPOINTS WITH FILE ATTACHMENTS
 app.post('/api/patients/:id/lab-order', async (req, res) => {
   try {
     const { testName, cost, orderedBy } = req.body;
@@ -222,13 +225,17 @@ app.post('/api/patients/:id/lab-order', async (req, res) => {
 
 app.put('/api/patients/:id/lab-result/:orderId', async (req, res) => {
   try {
-    const { resultNotes, completedBy } = req.body;
+    const { resultNotes, attachedFile, attachedFileName, completedBy } = req.body;
     const patient = await Patient.findById(req.params.id);
     
     const order = patient.labOrders.id(req.params.orderId);
     if (order) {
       order.status = 'Completed';
-      order.resultNotes = resultNotes;
+      order.resultNotes = resultNotes || 'Attached Report File';
+      if (attachedFile) {
+        order.attachedFile = attachedFile;
+        order.attachedFileName = attachedFileName || 'Diagnostic_Document';
+      }
       order.completedBy = completedBy;
     }
 

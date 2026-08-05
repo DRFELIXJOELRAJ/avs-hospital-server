@@ -35,7 +35,7 @@
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
-    #loginOverlay, #editPatientModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    #loginOverlay, #editPatientModal, #labUploadModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .print-page { background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always; }
@@ -99,6 +99,29 @@
         <div style="display:flex; gap:10px; margin-top:15px;">
           <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:0;">Save Changes</button>
           <button type="button" onclick="closePatientModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPLOAD LAB DOCUMENT MODAL -->
+  <div id="labUploadModal" style="display:none;">
+    <div class="login-box" style="max-width: 500px; text-align:left;">
+      <h3 style="margin-top:0; color:#0284c7;">Attach Diagnostic Document / X-Ray</h3>
+      <form id="labUploadForm">
+        <input type="hidden" id="labUploadPatientId" />
+        <input type="hidden" id="labUploadOrderId" />
+        <div class="form-group">
+          <label>Result Notes / Clinical Summary</label>
+          <input type="text" id="labUploadNotes" placeholder="e.g. Clear lungs, fracture present..." required />
+        </div>
+        <div class="form-group">
+          <label>Upload Document / Image (JPG, PNG, PDF)</label>
+          <input type="file" id="labUploadFile" accept="image/*,.pdf" />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:0;">Submit Results & Upload</button>
+          <button type="button" onclick="closeLabModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
         </div>
       </form>
     </div>
@@ -223,10 +246,10 @@
       </div>
     </div>
 
-    <!-- 3. NURSE INTAKE TAB (Original Complete Format) -->
+    <!-- 3. NURSE INTAKE TAB (Purely Registration Fee - Doctor Fee Removed) -->
     <div id="reception" class="tab-content active">
       <div class="card">
-        <h2>Patient Intake & Intake Payment (Nurse Station)</h2>
+        <h2>Patient Intake & Registration Payment Station (Nurse Station)</h2>
         <form id="patientForm">
           <div class="section-title">1. Registration Category & Basic Demographics</div>
           <div class="form-group">
@@ -457,12 +480,12 @@
       </div>
     </div>
 
-    <!-- NEW PORTAL: DIAGNOSTICS & LAB -->
+    <!-- DIAGNOSTICS & LAB PORTAL WITH FILE ATTACHMENTS -->
     <div id="lab" class="tab-content">
       <div class="card">
         <h2>Diagnostics & Laboratory Portal</h2>
         <form id="labOrderForm" style="margin-bottom:20px;">
-          <div class="section-title">Order Laboratory Test</div>
+          <div class="section-title">Order Laboratory / X-Ray Test</div>
           <div style="display:grid; grid-template-columns: 2fr 2fr 1fr 1fr; gap:10px;">
             <div class="form-group"><label>Select Patient</label><select id="labPatientSelect" required><option value="">Select Patient...</option></select></div>
             <div class="form-group"><label>Test Name</label><input type="text" id="labTestName" placeholder="e.g. Complete Blood Count, Chest X-Ray" required /></div>
@@ -474,13 +497,13 @@
 
         <div class="section-title">Pending & Completed Lab Test Directory</div>
         <table id="labTestsTable">
-          <thead><tr><th>Patient ID & Name</th><th>Test Name</th><th>Cost</th><th>Status</th><th>Results / Clinical Findings</th><th>Action</th></tr></thead>
+          <thead><tr><th>Patient ID & Name</th><th>Test Name</th><th>Cost</th><th>Status</th><th>Report / X-Ray File</th><th>Action</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
 
-    <!-- 6. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL (Original Complete Format) -->
+    <!-- 6. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL -->
     <div id="online" class="tab-content">
       <div class="card">
         <h2>Online Consultation & Tele-Prescription Generator</h2>
@@ -1079,6 +1102,7 @@
     }
   }
 
+  // FIXED SINGLE-RENDER LAB PORTAL WITH FILE ATTACHMENTS
   function renderLabPortal() {
     const select = document.getElementById('labPatientSelect');
     if (select) select.innerHTML = '<option value="">Select Patient...</option>' + allPatients.map(p => `<option value="${p._id}">${p.patientId} - ${p.name}</option>`).join('');
@@ -1089,15 +1113,20 @@
     let rows = [];
     allPatients.forEach(p => {
       (p.labOrders || []).forEach(o => {
+        let fileDisplay = '<i>No File Attached</i>';
+        if (o.attachedFile) {
+          fileDisplay = `<a href="${o.attachedFile}" download="${o.attachedFileName || 'LabReport'}" style="color:#0284c7; font-weight:bold; text-decoration:underline;">📥 View/Download File</a>`;
+        }
+
         rows.push(`
           <tr>
             <td><b>${p.name}</b> (${p.patientId})</td>
             <td>${o.testName}</td>
             <td>₹${o.cost}</td>
             <td><span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span></td>
-            <td>${o.resultNotes || '<i>Awaiting Test Results</i>'}</td>
+            <td>${o.resultNotes || '-'}<br>${fileDisplay}</td>
             <td>
-              ${o.status === 'Pending' ? `<button onclick="completeLabResult('${p._id}', '${o._id}')" style="background:#0284c7; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Enter Results</button>` : '<small style="color:#16a34a; font-weight:bold;">Done</small>'}
+              ${o.status === 'Pending' ? `<button onclick="openLabModal('${p._id}', '${o._id}')" style="background:#0284c7; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Upload Report</button>` : '<small style="color:#16a34a; font-weight:bold;">Completed</small>'}
             </td>
           </tr>
         `);
@@ -1106,27 +1135,50 @@
     tbody.innerHTML = rows.join('') || '<tr><td colspan="6">No lab orders placed yet.</td></tr>';
   }
 
-  async function completeLabResult(patientId, orderId) {
-    const notes = prompt("Enter Lab Test Findings / Medical Results:");
-    if (notes) {
-      await fetch(`/api/patients/${patientId}/lab-result/${orderId}`, {
-        method: 'PUT',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ resultNotes: notes, completedBy: currentUser.displayName })
-      });
-      loadPatients();
-    }
+  function openLabModal(patientId, orderId) {
+    document.getElementById('labUploadPatientId').value = patientId;
+    document.getElementById('labUploadOrderId').value = orderId;
+    document.getElementById('labUploadNotes').value = '';
+    document.getElementById('labUploadFile').value = '';
+    document.getElementById('labUploadModal').style.display = 'flex';
   }
 
-  document.getElementById('labOrderForm').addEventListener('submit', async (e) => {
+  function closeLabModal() {
+    document.getElementById('labUploadModal').style.display = 'none';
+  }
+
+  document.getElementById('labUploadForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const pid = document.getElementById('labPatientSelect').value;
-    await fetch(`/api/patients/${pid}/lab-order`, {
-      method: 'POST',
+    const pid = document.getElementById('labUploadPatientId').value;
+    const oid = document.getElementById('labUploadOrderId').value;
+    const notes = document.getElementById('labUploadNotes').value;
+    const fileInput = document.getElementById('labUploadFile');
+
+    let base64File = '';
+    let fileName = '';
+
+    if (fileInput.files.length > 0) {
+      const file = fileInput.files[0];
+      fileName = file.name;
+      base64File = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    await fetch(`/api/patients/${pid}/lab-result/${oid}`, {
+      method: 'PUT',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ testName: document.getElementById('labTestName').value, cost: document.getElementById('labTestCost').value, orderedBy: document.getElementById('labOrderedBy').value })
+      body: JSON.stringify({
+        resultNotes: notes,
+        attachedFile: base64File,
+        attachedFileName: fileName,
+        completedBy: currentUser.displayName
+      })
     });
-    document.getElementById('labOrderForm').reset();
+
+    closeLabModal();
     loadPatients();
   });
 
