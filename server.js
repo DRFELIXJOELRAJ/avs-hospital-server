@@ -19,37 +19,37 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema with Doctor Reg Number
+// User Schema
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
   displayName: { type: String, required: true },
-  regNo: { type: String, default: '' },
+  defaultRegNo: { type: String, default: '' },
   canManageUsers: { type: Boolean, default: false },
   isConstantAdmin: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Initial Accounts with Specific Credentials & Reg Numbers
+// Seed Accounts Required By System
 async function seedUsers() {
   try {
     const seedList = [
       // 4 Constant Admins
-      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', regNo: '', canManageUsers: true, isConstantAdmin: true },
-      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', regNo: '', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', regNo: '100898', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', regNo: '221001', canManageUsers: true, isConstantAdmin: true },
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', canManageUsers: true, isConstantAdmin: true },
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', canManageUsers: true, isConstantAdmin: true },
       
       // Default Doctors
-      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', regNo: '100001', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', regNo: '100002', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', regNo: '100003', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', canManageUsers: false, isConstantAdmin: false },
 
       // Default Nurses
-      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', regNo: '', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', regNo: '', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', regNo: '', canManageUsers: false, isConstantAdmin: false }
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false }
     ];
 
     for (let u of seedList) {
@@ -61,16 +61,15 @@ async function seedUsers() {
           password: hashedPassword,
           role: u.role,
           displayName: u.displayName,
-          regNo: u.regNo,
+          defaultRegNo: u.defaultRegNo,
           canManageUsers: u.canManageUsers,
           isConstantAdmin: u.isConstantAdmin
         }).save();
       } else {
-        // Ensure regNo is updated for existing accounts
-        await User.updateOne({ username: u.username }, { $set: { regNo: u.regNo, displayName: u.displayName } });
+        await User.updateOne({ username: u.username }, { $set: { defaultRegNo: u.defaultRegNo, displayName: u.displayName } });
       }
     }
-    console.log('User directory seeded and updated successfully!');
+    console.log('Individual staff credentials seeded into MongoDB Atlas!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -149,6 +148,7 @@ const patientSchema = new mongoose.Schema({
   onlinePrescriptions: [{
     consultationDate: { type: Date, default: Date.now },
     doctorName: String,
+    doctorRegNo: String,
     doctorDegree: String,
     symptoms: String,
     medicinesList: [{
@@ -187,18 +187,20 @@ app.post('/api/login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
     }
 
+    const isDoctor = cleanUsername.startsWith('DR') || user.role === 'doctor';
+
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, regNo: user.regNo, canManageUsers: user.canManageUsers }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, canManageUsers: user.canManageUsers }, 
       JWT_SECRET, 
       { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, regNo: user.regNo, canManageUsers: user.canManageUsers });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, canManageUsers: user.canManageUsers });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// GET USERS
+// GET ALL USERS
 app.get('/api/users', async (req, res) => {
   try {
     const users = await User.find({}, '-password').sort({ role: 1 });
@@ -208,10 +210,10 @@ app.get('/api/users', async (req, res) => {
   }
 });
 
-// ADD USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, displayName, regNo, adminUsername } = req.body;
+    const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
     
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
       return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can create new accounts.' });
@@ -229,7 +231,7 @@ app.post('/api/users', async (req, res) => {
       password: hashedPassword,
       role: role,
       displayName: displayName.trim().toUpperCase(),
-      regNo: regNo ? regNo.trim() : '',
+      defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
       canManageUsers: false,
       isConstantAdmin: false
     });
@@ -359,10 +361,10 @@ app.post('/api/patients/:id/medication', async (req, res) => {
 
 app.post('/api/patients/:id/online-prescription', async (req, res) => {
   try {
-    const { doctorName, doctorDegree, symptoms, medicinesList, consultFee, consultStatus } = req.body;
+    const { doctorName, doctorRegNo, doctorDegree, symptoms, medicinesList, consultFee, consultStatus } = req.body;
     const patient = await Patient.findById(req.params.id);
     
-    patient.onlinePrescriptions.push({ doctorName, doctorDegree, symptoms, medicinesList });
+    patient.onlinePrescriptions.push({ doctorName, doctorRegNo, doctorDegree, symptoms, medicinesList });
     patient.billing.onlineConsultFee = consultFee;
     patient.billing.onlineConsultStatus = consultStatus;
 

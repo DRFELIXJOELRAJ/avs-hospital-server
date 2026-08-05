@@ -52,18 +52,20 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
+    /* INDIVIDUAL CUSTOMIZED WELCOME BOARD */
     .welcome-banner {
       background: linear-gradient(135deg, #0284c7, #0f172a);
-      color: white;
-      padding: 16px 24px;
+      color: #ffffff;
+      padding: 18px 24px;
       border-radius: 8px;
-      font-size: 1.25rem;
-      font-weight: bold;
-      margin-bottom: 20px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+      letter-spacing: 0.5px;
     }
 
     .section-title {
@@ -80,6 +82,8 @@
     input, select, textarea {
       width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box;
     }
+    input[readonly] { background-color: #e2e8f0; color: #334155; cursor: not-allowed; font-weight: bold; }
+    
     .sub-field { margin-top: 8px; margin-left: 12px; border-left: 3px solid #38bdf8; padding-left: 12px; display: none; }
     .btn-submit {
       background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem;
@@ -172,9 +176,9 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
-    <!-- PERSONALIZED WELCOME BANNER PANEL -->
+    <!-- PERSONALIZED WELCOME BANNER BOARD -->
     <div class="welcome-banner">
-      <span id="welcomeMessage">WELCOME!</span>
+      <span id="welcomeBoardText">WELCOME BOARD</span>
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
@@ -421,16 +425,28 @@
             <label>Select Patient</label>
             <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
           </div>
-          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" value="DR. FELIX JOEL RAJ" required /></div>
-          <div class="form-group">
-            <label>Doctor Qualifications / Degree</label>
-            <select id="onlineDocDegree" required>
-              <option value="MBBS">MBBS</option>
-              <option value="MD">MD</option>
-              <option value="MS">MS</option>
-              <option value="DM">DM</option>
-            </select>
+
+          <!-- AUTOMATICALLY FIXED DOCTOR NAME & MANUAL ID NUMBER FIELD -->
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Consulting Doctor Name (Fixed to Logged In Doctor)</label>
+              <input type="text" id="onlineDocName" required />
+            </div>
+            <div class="form-group">
+              <label>ID NUMBER / Reg No.</label>
+              <input type="text" id="onlineDocRegNo" placeholder="e.g. 221001, 100898" required />
+            </div>
+            <div class="form-group">
+              <label>Doctor Degree</label>
+              <select id="onlineDocDegree" required>
+                <option value="MBBS">MBBS</option>
+                <option value="MD">MD</option>
+                <option value="MS">MS</option>
+                <option value="DM">DM</option>
+              </select>
+            </div>
           </div>
+
           <div class="form-group"><label>Symptoms / Diagnosis Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Cut Injury (1 Days)" required /></div>
 
           <div class="section-title">Online Consultation Billing</div>
@@ -542,7 +558,6 @@
     <!-- 5. ADMIN MASTER DASHBOARD -->
     <div id="admin" class="tab-content">
       
-      <!-- TOP FINANCIAL REVENUE METRICS CARDS -->
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
         <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
@@ -550,7 +565,7 @@
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
-      <!-- ADD NEW STAFF & USER MANAGEMENT CONTROL (RESTRICTED TO DRFELIXJOELRAJ & ARULSAMUEL) -->
+      <!-- ADD NEW USER MANAGEMENT (ONLY DRFELIXJOELRAJ & ARULSAMUEL) -->
       <div class="card" id="addUserCard" style="display:none; border: 2px solid #0284c7;">
         <h3>Staff Account Management (Authorized: DRFELIXJOELRAJ & ARULSAMUEL)</h3>
         
@@ -559,7 +574,7 @@
           <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
             <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
             <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
-            <div class="form-group"><label>Reg No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
+            <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
             <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
             <div class="form-group">
               <label>Role</label>
@@ -576,7 +591,7 @@
         <div class="section-title">Existing Accounts Directory</div>
         <table id="usersDirectoryTable">
           <thead>
-            <tr><th>User ID</th><th>Display Name</th><th>Reg No</th><th>Role</th><th>Type</th><th>Actions</th></tr>
+            <tr><th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type</th><th>Actions</th></tr>
           </thead>
           <tbody></tbody>
         </table>
@@ -652,20 +667,20 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // EXACT WELCOME MESSAGE FORMAT
-    document.getElementById('welcomeMessage').innerText = `WELCOME ${currentUser.displayName}!`;
+    // CUSTOMIZED WELCOME BOARD MESSAGE FOR EVERY INDIVIDUAL
+    document.getElementById('welcomeBoardText').innerText = `WELCOME ${currentUser.displayName}!`;
     document.getElementById('welcomeRoleBadge').innerText = currentUser.role.toUpperCase();
 
-    // AUTO-POPULATE DOCTOR NAME IF LOGGED IN USER IS A DOCTOR OR DOCTOR-ADMIN (STARTS WITH 'DR' OR IS DOCTOR ROLE)
-    const isDoc = currentUser.username.startsWith('DR') || currentUser.role === 'doctor';
-    if (isDoc) {
-      const docFullName = currentUser.displayName + (currentUser.regNo ? ` (Reg No: ${currentUser.regNo})` : '');
-      
-      const docAssignedInput = document.getElementById('doctorAssigned');
-      if (docAssignedInput) docAssignedInput.value = docFullName;
+    const onlineDocNameInput = document.getElementById('onlineDocName');
+    const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
 
-      const onlineDocNameInput = document.getElementById('onlineDocName');
-      if (onlineDocNameInput) onlineDocNameInput.value = docFullName;
+    // DOCTOR LOGIC: FIX DOCTOR NAME AUTOMATICALLY IF USER IS A DOCTOR
+    if (currentUser.isDoctor) {
+      onlineDocNameInput.value = currentUser.displayName;
+      onlineDocNameInput.readOnly = true; // Lock field so they cannot alter other doctor names
+      if (currentUser.defaultRegNo) onlineDocRegNoInput.value = currentUser.defaultRegNo;
+    } else {
+      onlineDocNameInput.readOnly = false; // Allow manual entry for non-doctor accounts if needed
     }
 
     const role = currentUser.role;
@@ -675,7 +690,7 @@
     const btnOnline = document.getElementById('nav-online');
     const btnAdmin = document.getElementById('nav-admin');
 
-    // Show User Management for DRFELIXJOELRAJ & ARULSAMUEL
+    // Show Account Control for DRFELIXJOELRAJ & ARULSAMUEL
     const addUserCard = document.getElementById('addUserCard');
     if (role === 'admin' && currentUser.canManageUsers) {
       addUserCard.style.display = 'block';
@@ -705,7 +720,6 @@
     document.getElementById('loginForm').reset();
   }
 
-  // Load Users Directory
   async function loadUsersDirectory() {
     try {
       const res = await fetch('/api/users');
@@ -716,7 +730,7 @@
           <tr>
             <td><b>${u.username}</b></td>
             <td>${u.displayName}</td>
-            <td>${u.regNo || '-'}</td>
+            <td>${u.defaultRegNo || '-'}</td>
             <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
             <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
             <td>
@@ -742,12 +756,11 @@
     }
   }
 
-  // Handle Add User Form Submission
   document.getElementById('addUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const displayName = document.getElementById('newDisplayName').value;
     const username = document.getElementById('newUserUsername').value;
-    const regNo = document.getElementById('newUserRegNo').value;
+    const defaultRegNo = document.getElementById('newUserRegNo').value;
     const password = document.getElementById('newUserPassword').value;
     const role = document.getElementById('newUserRole').value;
 
@@ -755,7 +768,7 @@
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, username, regNo, password, role, adminUsername: currentUser.username })
+        body: JSON.stringify({ displayName, username, defaultRegNo, password, role, adminUsername: currentUser.username })
       });
       const data = await res.json();
       alert(data.message);
@@ -768,7 +781,6 @@
     }
   });
 
-  // Check stored session
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
     currentUser = JSON.parse(storedUser);
@@ -1111,6 +1123,7 @@
     const patient = allPatients.find(p => p._id === id);
 
     const docName = document.getElementById('onlineDocName').value;
+    const docRegNo = document.getElementById('onlineDocRegNo').value;
     const docDegree = document.getElementById('onlineDocDegree').value;
     const symptoms = document.getElementById('onlineSymptoms').value;
     const consultFee = parseFloat(document.getElementById('onlineFee').value) || 0;
@@ -1132,16 +1145,18 @@
     await fetch(`${API_URL}/${id}/online-prescription`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ doctorName: docName, doctorDegree: docDegree, symptoms, medicinesList, consultFee, consultStatus })
+      body: JSON.stringify({ doctorName: docName, doctorRegNo: docRegNo, doctorDegree: docDegree, symptoms, medicinesList, consultFee, consultStatus })
     });
 
     const nowStr = new Date().toLocaleString();
 
-    document.getElementById('p1DocName').innerText = docName;
+    // Populate Print Headers
+    const docDisplayWithReg = docName + (docRegNo ? ` (Reg No: ${docRegNo})` : '');
+    document.getElementById('p1DocName').innerText = docDisplayWithReg;
     document.getElementById('p1DocDeg').innerText = docDegree;
-    document.getElementById('p2DocName').innerText = docName;
+    document.getElementById('p2DocName').innerText = docDisplayWithReg;
     document.getElementById('p2DocDeg').innerText = docDegree;
-    document.getElementById('p2FooterDocName').innerText = docName;
+    document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
     document.getElementById('p2SigName').innerText = docName;
 
