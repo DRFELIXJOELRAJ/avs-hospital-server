@@ -19,13 +19,14 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema for Authentication
+// User Schema for Credentials and Management
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
-  name: { type: String, required: true },
-  canAddUsers: { type: Boolean, default: false }
+  displayName: { type: String, required: true },
+  canManageUsers: { type: Boolean, default: false },
+  isConstantAdmin: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
@@ -33,21 +34,21 @@ const User = mongoose.model('User', userSchema);
 async function seedUsers() {
   try {
     const seedList = [
-      // 4 Admins
-      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', name: 'ARULSAMUEL', canAddUsers: true },
-      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', name: 'HETHZISAHILA', canAddUsers: false },
-      { username: 'DR.VINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', name: 'DR.VINITHSHALINRAJ', canAddUsers: false },
-      { username: 'DR.FELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', name: 'DR.FELIXJOELRAJ', canAddUsers: true },
+      // 4 Constant Admins
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', canManageUsers: true, isConstantAdmin: true },
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', canManageUsers: false, isConstantAdmin: true },
+      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', canManageUsers: true, isConstantAdmin: true },
       
-      // 3 Doctors
-      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', name: 'DOCTOR 1', canAddUsers: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', name: 'DOCTOR 2', canAddUsers: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', name: 'DOCTOR 3', canAddUsers: false },
+      // 3 Default Doctors
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DOCTOR 1', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DOCTOR 2', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DOCTOR 3', canManageUsers: false, isConstantAdmin: false },
 
-      // 3 Nurses
-      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', name: 'NURSE 1', canAddUsers: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', name: 'NURSE 2', canAddUsers: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', name: 'NURSE 3', canAddUsers: false }
+      // 3 Default Nurses
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', canManageUsers: false, isConstantAdmin: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', canManageUsers: false, isConstantAdmin: false }
     ];
 
     for (let u of seedList) {
@@ -58,12 +59,13 @@ async function seedUsers() {
           username: u.username,
           password: hashedPassword,
           role: u.role,
-          name: u.name,
-          canAddUsers: u.canAddUsers
+          displayName: u.displayName,
+          canManageUsers: u.canManageUsers,
+          isConstantAdmin: u.isConstantAdmin
         }).save();
       }
     }
-    console.log('User credentials successfully seeded into Atlas!');
+    console.log('All individual credentials successfully seeded into Atlas!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -169,53 +171,85 @@ app.get('/', (req, res) => {
 app.post('/api/login', async (req, res) => {
   try {
     const { username, password } = req.body;
-    const user = await User.findOne({ username: username.trim() });
+    const cleanUsername = username.trim().toUpperCase();
+    const user = await User.findOne({ username: cleanUsername });
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(password.trim(), user.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
     }
 
     const token = jwt.sign(
-      { userId: user._id, role: user.role, name: user.name, canAddUsers: user.canAddUsers }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, canManageUsers: user.canManageUsers }, 
       JWT_SECRET, 
       { expiresIn: '24h' }
     );
-    res.json({ success: true, token, role: user.role, name: user.name, canAddUsers: user.canAddUsers });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, canManageUsers: user.canManageUsers });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// ADD NEW USER ENDPOINT (Restricted to DR.FELIXJOELRAJ & ARULSAMUEL)
+// GET ALL USERS (FOR USER MANAGEMENT PANEL)
+app.get('/api/users', async (req, res) => {
+  try {
+    const users = await User.find({}, '-password').sort({ role: 1 });
+    res.json({ success: true, users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, name, adminUsername } = req.body;
+    const { username, password, role, displayName, adminUsername } = req.body;
     
-    // Permission check
-    if (adminUsername !== 'DR.FELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only DR.FELIXJOELRAJ and ARULSAMUEL can create accounts.' });
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can create new accounts.' });
     }
 
-    const exists = await User.findOne({ username: username.trim() });
+    const cleanUsername = username.trim().toUpperCase();
+    const exists = await User.findOne({ username: cleanUsername });
     if (exists) {
       return res.status(400).json({ success: false, message: 'User ID already exists!' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(password.trim(), 10);
     const newUser = new User({
-      username: username.trim(),
+      username: cleanUsername,
       password: hashedPassword,
       role: role,
-      name: name.trim(),
-      canAddUsers: false
+      displayName: displayName.trim().toUpperCase(),
+      canManageUsers: false,
+      isConstantAdmin: false
     });
     await newUser.save();
 
-    res.status(201).json({ success: true, message: `User ${name} (${role.toUpperCase()}) created successfully!` });
+    res.status(201).json({ success: true, message: `Account created successfully for ${displayName} (${role.toUpperCase()})!` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// DELETE USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+app.delete('/api/users/:id', async (req, res) => {
+  try {
+    const adminUsername = req.headers['admin-username'];
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
+      return res.status(403).json({ success: false, message: 'Permission Denied: Only DRFELIXJOELRAJ & ARULSAMUEL can delete accounts.' });
+    }
+
+    const targetUser = await User.findById(req.params.id);
+    if (targetUser && targetUser.isConstantAdmin) {
+      return res.status(400).json({ success: false, message: 'Cannot delete Constant Admin accounts!' });
+    }
+
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ success: true, message: 'User account deleted successfully!' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

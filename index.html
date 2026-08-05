@@ -55,14 +55,15 @@
     .welcome-banner {
       background: linear-gradient(135deg, #0284c7, #0f172a);
       color: white;
-      padding: 14px 20px;
+      padding: 16px 24px;
       border-radius: 8px;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: bold;
       margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
     }
 
     .section-title {
@@ -139,11 +140,11 @@
   <div id="loginOverlay">
     <div class="login-box">
       <h2 style="margin-top:0; color:#0284c7;">AVS HOSPITALS</h2>
-      <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Individual Staff Login Portal</p>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Staff Login Portal</p>
       <form id="loginForm">
         <div class="form-group" style="text-align:left;">
           <label>User ID / Username</label>
-          <input type="text" id="loginUsername" placeholder="e.g. DR.FELIXJOELRAJ, NURSE1" required />
+          <input type="text" id="loginUsername" placeholder="e.g. DRFELIXJOELRAJ, ARULSAMUEL" required />
         </div>
         <div class="form-group" style="text-align:left;">
           <label>Password</label>
@@ -171,10 +172,10 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
-    <!-- PERSONAL WELCOME BANNER -->
+    <!-- PERSONALIZED WELCOME BANNER (IN THE FORMAT YOU REQUESTED) -->
     <div class="welcome-banner">
-      <span id="welcomeMessage">Welcome!</span>
-      <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:4px;"></span>
+      <span id="welcomeMessage">WELCOME!</span>
+      <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
     <!-- 1. NURSE INTAKE TAB -->
@@ -283,7 +284,7 @@
           <div class="section-title">6. Chief Complaint & Assignment</div>
           <div class="form-group"><label>Chief Complaint</label><textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms..." required></textarea></div>
           <div class="form-group"><label>Duration of Symptoms (in days)</label><input type="number" id="symptomDurationDays" placeholder="e.g. 3" required /></div>
-          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="DR. FELIXJOELRAJ" required /></div>
+          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="DR. FELIX JOEL RAJ" required /></div>
 
           <button type="submit" class="btn-submit">Register Patient & Record Intake Fee</button>
         </form>
@@ -420,7 +421,7 @@
             <label>Select Patient</label>
             <select id="onlinePatientSelect" required><option value="">Select Patient...</option></select>
           </div>
-          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" value="DR. FELIXJOELRAJ" required /></div>
+          <div class="form-group"><label>Consulting Doctor Name</label><input type="text" id="onlineDocName" value="DR. FELIX JOEL RAJ" required /></div>
           <div class="form-group">
             <label>Doctor Qualifications / Degree</label>
             <select id="onlineDocDegree" required>
@@ -480,7 +481,7 @@
                 <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
               </div>
               <div class="rx-doctor-info">
-                <p class="rx-doctor-name" id="p1DocName">DR. FELIXJOELRAJ</p>
+                <p class="rx-doctor-name" id="p1DocName">DR. FELIX JOEL RAJ</p>
                 <p class="rx-doctor-deg" id="p1DocDeg">MBBS</p>
               </div>
             </div>
@@ -496,7 +497,7 @@
                 <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
               </div>
               <div class="rx-doctor-info">
-                <p class="rx-doctor-name" id="p2DocName">DR. FELIXJOELRAJ</p>
+                <p class="rx-doctor-name" id="p2DocName">DR. FELIX JOEL RAJ</p>
                 <p class="rx-doctor-deg" id="p2DocDeg">MBBS</p>
               </div>
             </div>
@@ -521,8 +522,8 @@
 
             <div class="rx-footer">
               <div>
-                <div style="border-bottom: 2px solid #0f172a; width: 180px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.1rem; line-height:50px;" id="p2SigName">DR. FELIXJOELRAJ</div>
-                <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIXJOELRAJ</p>
+                <div style="border-bottom: 2px solid #0f172a; width: 180px; height: 40px; margin-bottom: 5px; font-family: cursive; font-size: 1.1rem; line-height:50px;" id="p2SigName">DR. FELIX JOEL RAJ</div>
+                <p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p>
                 <p style="margin:0; font-size:0.8rem; color:#475569;" id="p2FooterDocDeg">MBBS</p>
               </div>
               <div style="display:flex; align-items:center; gap:10px;">
@@ -549,14 +550,15 @@
         <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
       </div>
 
-      <!-- ADD NEW STAFF CONTROL (ONLY FOR DR.FELIXJOELRAJ & ARULSAMUEL) -->
+      <!-- ADD NEW STAFF & USER MANAGEMENT CONTROL (RESTRICTED TO DRFELIXJOELRAJ & ARULSAMUEL) -->
       <div class="card" id="addUserCard" style="display:none; border: 2px solid #0284c7;">
-        <h3>Add New Doctor / Nurse / Staff User Credential</h3>
-        <p style="font-size:0.85rem; color:#64748b;">(Authorized: DR.FELIXJOELRAJ & ARULSAMUEL)</p>
-        <form id="addUserForm">
+        <h3>Staff Account Management (Authorized: DRFELIXJOELRAJ & ARULSAMUEL)</h3>
+        
+        <form id="addUserForm" style="margin-bottom:20px;">
+          <div class="section-title">Create New Staff Account</div>
           <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px;">
-            <div class="form-group"><label>Display Name</label><input type="text" id="newUserName" placeholder="Dr. Sarah / Nurse Mary" required /></div>
-            <div class="form-group"><label>User ID / Username</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
+            <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
+            <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. DOCTOR4, NURSE4" required /></div>
             <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
             <div class="form-group">
               <label>Role</label>
@@ -567,8 +569,16 @@
               </select>
             </div>
           </div>
-          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">Create User Credentials</button>
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
         </form>
+
+        <div class="section-title">Existing Accounts Directory</div>
+        <table id="usersDirectoryTable">
+          <thead>
+            <tr><th>User ID</th><th>Display Name</th><th>Role</th><th>Type</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
       </div>
 
       <!-- MASTER PATIENT HISTORY TABLE -->
@@ -641,8 +651,8 @@
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('btnLogout').style.display = 'inline-block';
     
-    // Personal Header Welcome Message
-    document.getElementById('welcomeMessage').innerText = `Welcome, ${currentUser.name}!`;
+    // EXACT WELCOME MESSAGE FORMAT
+    document.getElementById('welcomeMessage').innerText = `WELCOME ${currentUser.displayName}`;
     document.getElementById('welcomeRoleBadge').innerText = currentUser.role.toUpperCase();
 
     const role = currentUser.role;
@@ -652,15 +662,16 @@
     const btnOnline = document.getElementById('nav-online');
     const btnAdmin = document.getElementById('nav-admin');
 
-    // Show/Hide Add User card for DR.FELIXJOELRAJ & ARULSAMUEL
+    // Show User Management for DRFELIXJOELRAJ & ARULSAMUEL
     const addUserCard = document.getElementById('addUserCard');
-    if (role === 'admin' && currentUser.canAddUsers) {
+    if (role === 'admin' && currentUser.canManageUsers) {
       addUserCard.style.display = 'block';
+      loadUsersDirectory();
     } else {
       addUserCard.style.display = 'none';
     }
 
-    // Role-based Navigation
+    // Role-based Navigation Visibility
     btnReception.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
     btnInpatient.style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
     btnDoctor.style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
@@ -681,10 +692,46 @@
     document.getElementById('loginForm').reset();
   }
 
+  // Load Users Directory
+  async function loadUsersDirectory() {
+    try {
+      const res = await fetch('/api/users');
+      const data = await res.json();
+      if (data.success) {
+        const tbody = document.querySelector('#usersDirectoryTable tbody');
+        tbody.innerHTML = data.users.map(u => `
+          <tr>
+            <td><b>${u.username}</b></td>
+            <td>${u.displayName}</td>
+            <td><span class="badge-id">${u.role.toUpperCase()}</span></td>
+            <td>${u.isConstantAdmin ? '<span style="color:#16a34a; font-weight:bold;">Constant Admin</span>' : 'Standard Account'}</td>
+            <td>
+              ${(!u.isConstantAdmin) ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}
+            </td>
+          </tr>
+        `).join('');
+      }
+    } catch (err) {
+      console.error("Error loading users:", err);
+    }
+  }
+
+  async function deleteUser(id) {
+    if (confirm("Delete this user account?")) {
+      const res = await fetch(`/api/users/${id}`, {
+        method: 'DELETE',
+        headers: { 'admin-username': currentUser.username }
+      });
+      const data = await res.json();
+      alert(data.message);
+      loadUsersDirectory();
+    }
+  }
+
   // Handle Add User Form Submission
   document.getElementById('addUserForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = document.getElementById('newUserName').value;
+    const displayName = document.getElementById('newDisplayName').value;
     const username = document.getElementById('newUserUsername').value;
     const password = document.getElementById('newUserPassword').value;
     const role = document.getElementById('newUserRole').value;
@@ -693,11 +740,14 @@
       const res = await fetch('/api/users', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ name, username, password, role, adminUsername: currentUser.name })
+        body: JSON.stringify({ displayName, username, password, role, adminUsername: currentUser.username })
       });
       const data = await res.json();
       alert(data.message);
-      if (data.success) document.getElementById('addUserForm').reset();
+      if (data.success) {
+        document.getElementById('addUserForm').reset();
+        loadUsersDirectory();
+      }
     } catch (err) {
       alert('Error creating user');
     }
