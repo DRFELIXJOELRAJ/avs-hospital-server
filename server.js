@@ -19,37 +19,39 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema
+// User Schema with Master Controller Flag
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   role: { type: String, enum: ['nurse', 'doctor', 'admin'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
-  canManageUsers: { type: Boolean, default: false },
+  isMasterController: { type: Boolean, default: false },
   isConstantAdmin: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
 
-// Seed Protected Permanent Accounts & Default Users
+// Seed Accounts into MongoDB Atlas
 async function seedUsers() {
   try {
     const seedList = [
-      // 4 Protected Permanent Admins
-      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', canManageUsers: true, isConstantAdmin: true },
-      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', canManageUsers: false, isConstantAdmin: true },
-      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', canManageUsers: true, isConstantAdmin: true },
+      // Supreme Command / Master Controllers
+      { username: 'ARULSAMUEL', passwordRaw: '9965409903', role: 'admin', displayName: 'ARUL SAMUEL', defaultRegNo: '', isMasterController: true, isConstantAdmin: true },
+      { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', isMasterController: true, isConstantAdmin: true },
+      
+      // Permanent Protected Admins
+      { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false, isConstantAdmin: true },
+      { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false, isConstantAdmin: true },
       
       // Default Doctors
-      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', canManageUsers: false, isConstantAdmin: false },
-      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', canManageUsers: false, isConstantAdmin: false },
+      { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false, isConstantAdmin: false },
+      { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false, isConstantAdmin: false },
+      { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false, isConstantAdmin: false },
 
       // Default Nurses
-      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false },
-      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', canManageUsers: false, isConstantAdmin: false }
+      { username: 'NURSE1', passwordRaw: 'NURSE111', role: 'nurse', displayName: 'NURSE 1', defaultRegNo: '', isMasterController: false, isConstantAdmin: false },
+      { username: 'NURSE2', passwordRaw: 'NURSE222', role: 'nurse', displayName: 'NURSE 2', defaultRegNo: '', isMasterController: false, isConstantAdmin: false },
+      { username: 'NURSE3', passwordRaw: 'NURSE333', role: 'nurse', displayName: 'NURSE 3', defaultRegNo: '', isMasterController: false, isConstantAdmin: false }
     ];
 
     for (let u of seedList) {
@@ -62,18 +64,14 @@ async function seedUsers() {
           role: u.role,
           displayName: u.displayName,
           defaultRegNo: u.defaultRegNo,
-          canManageUsers: u.canManageUsers,
-          isConstantAdmin: true
+          isMasterController: u.isMasterController,
+          isConstantAdmin: u.isConstantAdmin
         }).save();
       } else {
-        // Enforce protection flag for constant admins
-        await User.updateOne(
-          { username: u.username }, 
-          { $set: { isConstantAdmin: u.isConstantAdmin, canManageUsers: u.canManageUsers } }
-        );
+        await User.updateOne({ username: u.username }, { $set: { isMasterController: u.isMasterController, isConstantAdmin: u.isConstantAdmin } });
       }
     }
-    console.log('Protected admin directory seeded successfully!');
+    console.log('Master controllers and staff seeded successfully!');
   } catch (err) {
     console.error('Seeding error:', err);
   }
@@ -192,19 +190,20 @@ app.post('/api/login', async (req, res) => {
     }
 
     const isDoctor = cleanUsername.startsWith('DR') || user.role === 'doctor';
+    const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, canManageUsers: user.canManageUsers }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, 
       JWT_SECRET, 
       { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, canManageUsers: user.canManageUsers });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// GET ALL USERS
+// GET ALL USER ACCOUNTS
 app.get('/api/users', async (req, res) => {
   try {
     const users = await User.find({}, '-password').sort({ role: 1 });
@@ -214,13 +213,13 @@ app.get('/api/users', async (req, res) => {
   }
 });
 
-// ADD NEW USER (Restricted to DRFELIXJOELRAJ & ARULSAMUEL)
+// CREATE NEW USER (MASTER CONTROLLERS ONLY)
 app.post('/api/users', async (req, res) => {
   try {
     const { username, password, role, displayName, defaultRegNo, adminUsername } = req.body;
     
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can create accounts.' });
+      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
     }
 
     const cleanUsername = username.trim().toUpperCase();
@@ -236,7 +235,7 @@ app.post('/api/users', async (req, res) => {
       role: role,
       displayName: displayName.trim().toUpperCase(),
       defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
-      canManageUsers: false,
+      isMasterController: false,
       isConstantAdmin: false
     });
     await newUser.save();
@@ -247,13 +246,13 @@ app.post('/api/users', async (req, res) => {
   }
 });
 
-// EDIT USER DETAILS / UPDATE PASSWORD (Master Controllers)
+// UPDATE USER DETAILS & PASSWORD (MASTER CONTROLLERS ONLY)
 app.put('/api/users/:id', async (req, res) => {
   try {
     const { displayName, defaultRegNo, role, newPassword, adminUsername } = req.body;
     
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can edit accounts.' });
+      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
     }
 
     const updateData = {};
@@ -261,7 +260,6 @@ app.put('/api/users/:id', async (req, res) => {
     if (defaultRegNo !== undefined) updateData.defaultRegNo = defaultRegNo.trim();
     if (role) updateData.role = role;
 
-    // Hash and update password if provided
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
     }
@@ -273,17 +271,17 @@ app.put('/api/users/:id', async (req, res) => {
   }
 });
 
-// DELETE USER
+// DELETE USER ACCOUNT
 app.delete('/api/users/:id', async (req, res) => {
   try {
     const adminUsername = req.headers['admin-username'];
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
-      return res.status(403).json({ success: false, message: 'Permission Denied: Only Master Controllers can delete accounts.' });
+      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
     }
 
     const targetUser = await User.findById(req.params.id);
     if (targetUser && targetUser.isConstantAdmin) {
-      return res.status(400).json({ success: false, message: 'Protected Permanent Admin accounts cannot be deleted!' });
+      return res.status(400).json({ success: false, message: 'Cannot delete protected accounts!' });
     }
 
     await User.findByIdAndDelete(req.params.id);
@@ -293,7 +291,27 @@ app.delete('/api/users/:id', async (req, res) => {
   }
 });
 
-// PATIENT ROUTES
+// UPDATE PATIENT DETAILS (MASTER CONTROLLERS ONLY)
+app.put('/api/patients/:id/edit-master', async (req, res) => {
+  try {
+    const { adminUsername, name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } = req.body;
+    
+    if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') {
+      return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
+    }
+
+    const patient = await Patient.findByIdAndUpdate(
+      req.params.id,
+      { $set: { name, age, contact, doctorAssigned, chiefComplaint, symptomDurationDays } },
+      { new: true }
+    );
+    res.json({ success: true, message: "Patient record updated successfully!", data: patient });
+  } catch (error) {
+    res.status(400).json({ success: false, error: error.message });
+  }
+});
+
+// STANDARD PATIENT ENDPOINTS
 app.post('/api/patients', async (req, res) => {
   try {
     const { patientType } = req.body;
