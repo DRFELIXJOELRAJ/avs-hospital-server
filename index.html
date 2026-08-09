@@ -552,7 +552,7 @@
           <div class="form-group"><label>Symptom Duration (Days)</label><input type="number" id="onNewDuration" placeholder="3" required /></div>
         </form>
 
-        <!-- PRESCRIPTION, DIAGNOSIS & LAB ORDER DETAILS FORM -->
+        <!-- PRESCRIPTION, DIAGNOSIS & MULTIPLE LAB TESTS ORDERING FORM -->
         <form id="onlinePrescriptionForm">
           <div class="section-title">Doctor Consultation & Diagnosis</div>
           <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
@@ -578,12 +578,15 @@
           <div class="form-group"><label>Clinical Diagnosis</label><textarea id="onlineDiagnosis" rows="2" placeholder="Enter formal clinical diagnosis..." required></textarea></div>
           <div class="form-group"><label>Symptoms Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Hyperglycemia, Fever..." required /></div>
 
-          <!-- LABORATORY INVESTIGATIONS ORDERING SECTION -->
-          <div class="section-title">Order Laboratory Investigations (Optional)</div>
-          <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px;">
-            <div class="form-group"><label>Test Name</label><input type="text" id="onlineLabTestName" placeholder="e.g. Complete Blood Count (CBC), Lipid Profile" /></div>
-            <div class="form-group"><label>Test Cost (₹)</label><input type="number" id="onlineLabTestCost" placeholder="500" value="0" /></div>
+          <!-- MULTIPLE LABORATORY INVESTIGATIONS ORDERING CONTAINER -->
+          <div class="section-title">Order Diagnostic / Laboratory Investigations</div>
+          <div id="labTestsContainer" style="margin-bottom:10px;">
+            <div class="lab-test-row" style="display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;">
+              <input type="text" class="lab-test-name" placeholder="Test Name (e.g. CBC, Lipid Profile, X-Ray)" />
+              <input type="number" class="lab-test-cost" placeholder="Cost (₹)" value="0" />
+            </div>
           </div>
+          <button type="button" onclick="addLabTestRow()" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-bottom:15px;">+ Add Another Lab Test</button>
 
           <div class="section-title">Online Consultation Billing</div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
@@ -668,7 +671,10 @@
             <div id="dynamicPage2Content">
               <p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Diagnosis: <span id="p2Diagnosis" style="font-weight:normal; color:#0284c7;"></span></p>
               <p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Symptoms: <span id="p2Symptoms" style="font-weight:normal;"></span></p>
-              <p id="p2LabInvestigations" style="font-size:0.95rem; font-weight:bold; margin: 10px 0; display:none;">Ordered Lab Investigation: <span id="p2LabTestName" style="font-weight:normal;"></span></p>
+              <div id="p2LabInvestigationsBox" style="margin: 10px 0; display:none;">
+                <p style="font-size:0.95rem; font-weight:bold; margin:0;">Ordered Lab Investigations:</p>
+                <ul id="p2LabTestsList" style="margin: 4px 0 0 20px; font-size:0.9rem;"></ul>
+              </div>
 
               <table class="rx-table" style="margin-top:15px;">
                 <thead>
@@ -860,7 +866,7 @@
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
 
-    // INSTANTLY DISPLAY LOGGED-IN DOCTOR PHOTO IN THE WELCOME BANNER
+    // RENDER LOGGED-IN DOCTOR PHOTO IN THE WELCOME BANNER INSTANTLY
     const bannerPhotoContainer = document.getElementById('welcomeBannerPhotoContainer');
     if (bannerPhotoContainer) {
       let activePhoto = currentUser.doctorPhoto || '';
@@ -946,10 +952,7 @@
         allSystemUsers = data.users || [];
         const isMaster = data.isMaster;
 
-        // Re-check banner photo container once system users are loaded
-        if (currentUser) {
-          applyUserRoleUI();
-        }
+        if (currentUser) applyUserRoleUI();
 
         const masterSection = document.getElementById('masterCreateUserSection');
         const trHeader = document.getElementById('trUserTableHeader');
@@ -1237,6 +1240,18 @@
       </select>
       <input type="text" class="rx-dur" placeholder="Duration" required />
       <input type="text" class="rx-total" placeholder="Total" />
+    `;
+    container.appendChild(div);
+  }
+
+  function addLabTestRow() {
+    const container = document.getElementById('labTestsContainer');
+    const div = document.createElement('div');
+    div.className = 'lab-test-row';
+    div.style = 'display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;';
+    div.innerHTML = `
+      <input type="text" class="lab-test-name" placeholder="Test Name (e.g. CBC, Lipid Profile, X-Ray)" />
+      <input type="number" class="lab-test-cost" placeholder="Cost (₹)" value="0" />
     `;
     container.appendChild(div);
   }
@@ -1699,7 +1714,7 @@
     renderInpatientDetails();
   });
 
-  // INDEPENDENT ONLINE PRESCRIPTION FORM SUBMISSION WITH DIAGNOSIS & LAB INVESTIGATIONS
+  // INDEPENDENT ONLINE PRESCRIPTION FORM SUBMISSION WITH MULTIPLE LAB INVESTIGATIONS
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const mode = document.getElementById('onlinePatientMode').value;
@@ -1758,18 +1773,24 @@
     const docDegree = document.getElementById('onlineDocDegree').value;
     const diagnosis = document.getElementById('onlineDiagnosis').value;
     const symptoms = document.getElementById('onlineSymptoms').value;
-    const labTestName = document.getElementById('onlineLabTestName').value;
-    const labTestCost = parseFloat(document.getElementById('onlineLabTestCost').value) || 0;
     const consultFee = parseFloat(document.getElementById('onlineFee').value) || 0;
     const consultStatus = document.getElementById('onlineFeeStatus').value;
 
-    // IF LAB TEST ORDERED, SEND TO LAB ENDPOINT
-    if (labTestName && labTestName.trim() !== '') {
-      await fetch(`${API_URL}/${patientIdToUse}/lab-order`, {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ testName: labTestName, cost: labTestCost, orderedBy: docName })
-      });
+    // COLLECT ALL LAB TESTS FROM THE DYNAMIC LAB ROWS
+    const labRows = document.querySelectorAll('.lab-test-row');
+    const labTestsList = [];
+    for (let r of labRows) {
+      const testName = r.querySelector('.lab-test-name').value.trim();
+      const cost = parseFloat(r.querySelector('.lab-test-cost').value) || 0;
+      if (testName) {
+        labTestsList.push({ testName, cost });
+        // Send to backend lab order endpoint
+        await fetch(`${API_URL}/${patientIdToUse}/lab-order`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ testName, cost, orderedBy: docName })
+        });
+      }
     }
 
     const rows = document.querySelectorAll('.rx-item-row');
@@ -1860,11 +1881,11 @@
     document.getElementById('p2Diagnosis').innerText = diagnosis;
     document.getElementById('p2Symptoms').innerText = symptoms;
 
-    if (labTestName && labTestName.trim() !== '') {
-      document.getElementById('p2LabTestName').innerText = labTestName + (labTestCost > 0 ? ` (₹${labTestCost})` : '');
-      document.getElementById('p2LabInvestigations').style.display = 'block';
+    if (labTestsList.length > 0) {
+      document.getElementById('p2LabTestsList').innerHTML = labTestsList.map(t => `<li><b>${t.testName}</b> ${t.cost > 0 ? `(₹${t.cost})` : ''}</li>`).join('');
+      document.getElementById('p2LabInvestigationsBox').style.display = 'block';
     } else {
-      document.getElementById('p2LabInvestigations').style.display = 'none';
+      document.getElementById('p2LabInvestigationsBox').style.display = 'none';
     }
 
     document.getElementById('p2RxTableBody').innerHTML = medicinesList.map(item => `
