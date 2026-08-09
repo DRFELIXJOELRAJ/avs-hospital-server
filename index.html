@@ -167,7 +167,7 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <button id="nav-reception" onclick="switchTab('reception')">Nurse Portal</button>
+        <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Portal</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
         <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
         <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient</button>
@@ -191,7 +191,7 @@
     </div>
 
     <!-- 1. NURSE PORTAL TAB -->
-    <div id="reception" class="tab-content">
+    <div id="reception" class="tab-content active">
       <div class="card">
         <h2>Patient Intake & Registration Station (Nurse Station)</h2>
         <form id="patientForm">
@@ -866,7 +866,6 @@
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
 
-    // RENDER LOGGED-IN DOCTOR PHOTO IN THE WELCOME BANNER INSTANTLY
     const bannerPhotoContainer = document.getElementById('welcomeBannerPhotoContainer');
     if (bannerPhotoContainer) {
       let activePhoto = currentUser.doctorPhoto || '';
@@ -926,7 +925,6 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    // FIX: Default landing tab without getting locked in management portal
     if (role === 'nurse') switchTab('reception');
     else if (role === 'doctor') switchTab('doctor');
     else if (role === 'lab') switchTab('lab');
@@ -1191,14 +1189,26 @@
   }
 
   function switchTab(tabName) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => {
+      t.style.display = 'none';
+      t.classList.remove('active');
+    });
+
+    document.querySelectorAll('nav button').forEach(b => {
+      b.classList.remove('active');
+    });
     
     const targetTab = document.getElementById(tabName);
     const targetBtn = document.getElementById(`nav-${tabName}`);
 
-    if (targetTab) targetTab.classList.add('active');
-    if (targetBtn) targetBtn.classList.add('active');
+    if (targetTab) {
+      targetTab.style.display = 'block';
+      targetTab.classList.add('active');
+    }
+    if (targetBtn) {
+      targetBtn.classList.add('active');
+    }
+    
     loadPatients();
   }
 
@@ -1779,7 +1789,6 @@
     const consultFee = parseFloat(document.getElementById('onlineFee').value) || 0;
     const consultStatus = document.getElementById('onlineFeeStatus').value;
 
-    // COLLECT ALL LAB TESTS FROM THE DYNAMIC LAB ROWS
     const labRows = document.querySelectorAll('.lab-test-row');
     const labTestsList = [];
     for (let r of labRows) {
@@ -1787,7 +1796,6 @@
       const cost = parseFloat(r.querySelector('.lab-test-cost').value) || 0;
       if (testName) {
         labTestsList.push({ testName, cost });
-        // Send to backend lab order endpoint
         await fetch(`${API_URL}/${patientIdToUse}/lab-order`, {
           method: 'POST',
           headers: {'Content-Type':'application/json'},
