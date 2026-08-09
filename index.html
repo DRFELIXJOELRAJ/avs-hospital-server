@@ -166,7 +166,6 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <!-- REORDERED NAVIGATION BUTTONS -->
         <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Portal</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
         <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
@@ -568,7 +567,7 @@
                   <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
                 </div>
               </div>
-              <div class="rx-doctor-info">
+              <div class="rx-doctor-info" id="p1DoctorInfoBox">
                 <p class="rx-doctor-name" id="p1DocName">DR. FELIX JOEL RAJ</p>
                 <p class="rx-doctor-deg" id="p1DocDeg">MBBS</p>
               </div>
@@ -589,7 +588,7 @@
                   <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
                 </div>
               </div>
-              <div class="rx-doctor-info">
+              <div class="rx-doctor-info" id="p2DoctorInfoBox">
                 <p class="rx-doctor-name" id="p2DocName">DR. FELIX JOEL RAJ</p>
                 <p class="rx-doctor-deg" id="p2DocDeg">MBBS</p>
               </div>
@@ -699,7 +698,7 @@
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
 
-          <div class="section-title">2. Edit Staff Credentials, Signature & Watermark Logo</div>
+          <div class="section-title">2. Edit Staff Credentials, Signature, Logo & Doctor Photo</div>
           <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
             <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
               <div class="form-group">
@@ -718,22 +717,17 @@
                 </select>
               </div>
             </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
-              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
-              <div class="form-group">
-                <label>Upload Doctor Signature Image (PNG/JPG)</label>
-                <input type="file" id="editSignatureFile" accept="image/*" />
-              </div>
-              <div class="form-group">
-                <label>Upload Mild Watermark Logo (PNG/JPG)</label>
-                <input type="file" id="editLogoFile" accept="image/*" />
-              </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank" /></div>
+              <div class="form-group"><label>Signature Image</label><input type="file" id="editSignatureFile" accept="image/*" /></div>
+              <div class="form-group"><label>Watermark Logo</label><input type="file" id="editLogoFile" accept="image/*" /></div>
+              <div class="form-group"><label>Doctor Profile Photo</label><input type="file" id="editDoctorPhotoFile" accept="image/*" /></div>
             </div>
             <div id="signaturePreviewBox" style="margin-top:8px; display:none;">
               <small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br>
               <img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" />
             </div>
-            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account, Signature & Logo</button>
+            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account Details</button>
           </form>
         </div>
 
@@ -840,7 +834,6 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    // Default landing tab based on role following the new sequence
     if (role === 'nurse') switchTab('reception');
     else if (role === 'doctor') switchTab('doctor');
     else if (role === 'lab') switchTab('lab');
@@ -950,25 +943,33 @@
     const newPassword = document.getElementById('editNewPassword').value;
     const sigFileInput = document.getElementById('editSignatureFile');
     const logoFileInput = document.getElementById('editLogoFile');
+    const doctorPhotoInput = document.getElementById('editDoctorPhotoFile');
 
     let signatureImageBase64 = undefined;
     let logoImageBase64 = undefined;
+    let doctorPhotoBase64 = undefined;
 
     if (sigFileInput.files.length > 0) {
-      const file = sigFileInput.files[0];
       signatureImageBase64 = await new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => resolve(e.target.result);
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(sigFileInput.files[0]);
       });
     }
 
     if (logoFileInput && logoFileInput.files.length > 0) {
-      const file = logoFileInput.files[0];
       logoImageBase64 = await new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (e) => resolve(e.target.result);
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(logoFileInput.files[0]);
+      });
+    }
+
+    if (doctorPhotoInput && doctorPhotoInput.files.length > 0) {
+      doctorPhotoBase64 = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.readAsDataURL(doctorPhotoInput.files[0]);
       });
     }
 
@@ -976,7 +977,13 @@
       const res = await fetch(`/api/users/${userId}`, {
         method: 'PUT',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ displayName, defaultRegNo, role, newPassword, signatureImage: signatureImageBase64, logoImage: logoImageBase64, adminUsername: currentUser.username })
+        body: JSON.stringify({ 
+          displayName, defaultRegNo, role, newPassword, 
+          signatureImage: signatureImageBase64, 
+          logoImage: logoImageBase64, 
+          doctorPhoto: doctorPhotoBase64, 
+          adminUsername: currentUser.username 
+        })
       });
       const data = await res.json();
       alert(data.message);
@@ -987,6 +994,7 @@
         if (currentUser.userId === userId) {
           if (signatureImageBase64) currentUser.signatureImage = signatureImageBase64;
           if (logoImageBase64) currentUser.logoImage = logoImageBase64;
+          if (doctorPhotoBase64) currentUser.doctorPhoto = doctorPhotoBase64;
           localStorage.setItem('avs_user', JSON.stringify(currentUser));
         }
         loadUsersDirectory();
@@ -1471,7 +1479,6 @@
     loadPatients();
   }
 
-  // MARK PATIENT AS DECEASED (D5 BUTTON)
   async function markPatientD5() {
     const id = document.getElementById('inpatientSelect').value;
     if (!id) { alert("Please select a patient first!"); return; }
@@ -1580,40 +1587,93 @@
     renderInpatientDetails();
   });
 
-  // AUTOMATED DISCHARGE SUMMARY GENERATION
+  // AUTOMATED DOCUMENT GENERATION (PRESCRIPTION & DISCHARGE SUMMARY) WITH DOCTOR PHOTO IN HEADER
+  document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    generateDocument('prescription');
+  });
+
   document.getElementById('dischargeForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const id = document.getElementById('inpatientSelect').value;
+    generateDocument('discharge');
+  });
+
+  async function generateDocument(type) {
+    const isRx = (type === 'prescription');
+    const id = isRx ? document.getElementById('onlinePatientSelect').value : document.getElementById('inpatientSelect').value;
     const patient = allPatients.find(p => p._id === id);
 
-    const treatmentGiven = document.getElementById('dsTreatment').value;
-    const conditionAtDischarge = document.getElementById('dsCondition').value;
-    const followUpInstructions = document.getElementById('dsFollowup').value;
+    const docName = document.getElementById('onlineDocName').value;
+    const docRegNo = document.getElementById('onlineDocRegNo').value;
+    const docDegree = document.getElementById('onlineDocDegree').value;
 
-    await fetch(`${API_URL}/${id}/discharge-summary`, {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ treatmentGiven, conditionAtDischarge, followUpInstructions })
-    });
+    let medicinesList = [];
+    if (isRx) {
+      const symptoms = document.getElementById('onlineSymptoms').value;
+      const consultFee = parseFloat(document.getElementById('onlineFee').value) || 0;
+      const consultStatus = document.getElementById('onlineFeeStatus').value;
+
+      const rows = document.querySelectorAll('.rx-item-row');
+      rows.forEach((row, index) => {
+        medicinesList.push({
+          rxNo: index + 1,
+          name: row.querySelector('.rx-name').value,
+          dosagePattern: row.querySelector('.rx-pattern').value,
+          routeRemark: row.querySelector('.rx-route').value,
+          duration: row.querySelector('.rx-dur').value,
+          total: row.querySelector('.rx-total').value
+        });
+      });
+
+      await fetch(`${API_URL}/${id}/online-prescription`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ doctorName: docName, doctorRegNo: docRegNo, doctorDegree: docDegree, symptoms, medicinesList, consultFee, consultStatus })
+      });
+    } else {
+      const treatmentGiven = document.getElementById('dsTreatment').value;
+      const conditionAtDischarge = document.getElementById('dsCondition').value;
+      const followUpInstructions = document.getElementById('dsFollowup').value;
+
+      await fetch(`${API_URL}/${id}/discharge-summary`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ treatmentGiven, conditionAtDischarge, followUpInstructions })
+      });
+    }
 
     const nowStr = new Date().toLocaleString();
+    const docDisplayWithReg = docName + (docRegNo ? ` (Reg No: ${docRegNo})` : '');
 
-    document.getElementById('docPage1Title').innerText = "PAGE 1: INPATIENT MEDICAL HISTORY & CLINICAL SUMMARY";
-    document.getElementById('p1DocName').innerText = patient.doctorAssigned || "DR. FELIX JOEL RAJ";
-    document.getElementById('p1DocDeg').innerText = "MBBS, MD";
-    document.getElementById('p2DocName').innerText = patient.doctorAssigned || "DR. FELIX JOEL RAJ";
-    document.getElementById('p2DocDeg').innerText = "MBBS, MD";
-    document.getElementById('p2FooterDocName').innerText = patient.doctorAssigned || "DR. FELIX JOEL RAJ";
-    document.getElementById('p2FooterDocDeg').innerText = "MBBS, MD";
-
+    // FETCH LATEST DOCTOR DATA (SIGNATURE, LOGO, PHOTO)
     let activeSig = currentUser ? currentUser.signatureImage : '';
     let activeLogo = currentUser ? currentUser.logoImage : '';
+    let activePhoto = currentUser ? currentUser.doctorPhoto : '';
+    
     const activeUserAccount = allSystemUsers.find(u => u.username === currentUser.username);
     if (activeUserAccount) {
       if (activeUserAccount.signatureImage) activeSig = activeUserAccount.signatureImage;
       if (activeUserAccount.logoImage) activeLogo = activeUserAccount.logoImage;
+      if (activeUserAccount.doctorPhoto) activePhoto = activeUserAccount.doctorPhoto;
     }
 
+    // RENDER HEADER WITH DOCTOR PROFILE PICTURE ON THE RIGHT
+    const headerDoctorHTML = `
+      <div style="display: flex; align-items: center; gap: 10px; justify-content: flex-end;">
+        <div style="text-align: right;">
+          <p class="rx-doctor-name">${docDisplayWithReg}</p>
+          <p class="rx-doctor-deg">${docDegree}</p>
+        </div>
+        ${activePhoto ? `<img src="${activePhoto}" alt="Doctor Photo" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid #0284c7;" />` : ''}
+      </div>
+    `;
+
+    document.getElementById('p1DoctorInfoBox').innerHTML = headerDoctorHTML;
+    document.getElementById('p2DoctorInfoBox').innerHTML = headerDoctorHTML;
+    document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
+    document.getElementById('p2FooterDocDeg').innerText = docDegree;
+
+    // WATERMARK LOGO
     const p1wm = document.getElementById('p1Watermark');
     const p2wm = document.getElementById('p2Watermark');
     if (activeLogo) {
@@ -1622,9 +1682,12 @@
       p2wm.style.backgroundImage = bgStyle;
     }
 
+    // SIGNATURE
     const sigContainer = document.getElementById('p2SigContainer');
     if (activeSig) {
       sigContainer.innerHTML = `<img src="${activeSig}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
+    } else {
+      sigContainer.innerHTML = `<div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem; margin-bottom: 4px;">${docName}</div>`;
     }
 
     const metaHTML = `
@@ -1634,7 +1697,7 @@
         <b>Patient ID:</b> ${patient.patientId}
       </div>
       <div style="text-align:right;">
-        <b>Discharge Date:</b> ${nowStr}<br>
+        <b>Date:</b> ${nowStr}<br>
         <b>Primary Phone:</b> ${patient.contact || '-'}<br>
         <b>Guardian Phone:</b> ${patient.guardianContact || '-'}
       </div>
@@ -1643,25 +1706,58 @@
     document.getElementById('p2MetaBox').innerHTML = metaHTML;
 
     document.getElementById('p1ClinicalHistory').innerHTML = `
-      <p><b>1. Admission Chief Complaint:</b> ${patient.chiefComplaint||'-'} (Duration: ${patient.symptomDurationDays||'-'} days)</p>
-      <p><b>2. Habits & History:</b> Smoking: ${patient.smoking}, Alcohol: ${patient.alcohol}, Other Drugs: ${patient.otherDrugs}, Cardiac: ${patient.cardiacHistory}</p>
-      <p><b>3. Initial Vital Signs:</b> BP: ${patient.vitals?.bp||'-'}, Temp: ${patient.vitals?.temperature||'-'}, BMI: ${patient.vitals?.bmi||'-'}, Sugar: ${patient.vitals?.sugar||'-'}</p>
+      <p><b>1. Basic Vitals:</b> Height: ${patient.vitals?.heightCm||'-'} cm | Weight: ${patient.vitals?.weightKg||'-'} kg | BMI: ${patient.vitals?.bmi||'-'}</p>
+      <p><b>2. Vital Signs:</b> Temp: ${patient.vitals?.temperature||'-'} | BP: ${patient.vitals?.bp||'-'} | Sugar: ${patient.vitals?.sugar||'-'} | HR: ${patient.vitals?.heartRate||'-'} | SpO2: ${patient.vitals?.o2Saturation||'-'} | Resp Rate: ${patient.vitals?.respiratoryRate||'-'}</p>
+      <p><b>3. Chief Complaints:</b> ${patient.chiefComplaint||'-'} (Duration: ${patient.symptomDurationDays||'-'} days)</p>
     `;
 
-    document.getElementById('dynamicPage2Content').innerHTML = `
-      <h3 style="color:#0f172a; border-bottom:1.5px solid #0284c7; padding-bottom:6px; margin-top:10px;">OFFICIAL HOSPITAL DISCHARGE SUMMARY</h3>
-      <div style="margin-top:15px; font-size:0.92rem; line-height:1.7;">
-        <p><b>Treatment Plan & Procedures Given:</b><br>${treatmentGiven}</p>
-        <p><b>Condition at Discharge / Outcome Type:</b><br><span style="color:#16a34a; font-weight:bold;">${conditionAtDischarge}</span></p>
-        <p><b>Follow-up Care & Medication Instructions:</b><br>${followUpInstructions}</p>
-      </div>
-    `;
+    if (isRx) {
+      document.getElementById('docPage1Title').innerText = "PAGE 1: PATIENT COMPREHENSIVE MEDICAL HISTORY";
+      document.getElementById('dynamicPage2Content').innerHTML = `
+        <p style="font-size:0.95rem; font-weight:bold; margin: 15px 0;">Symptoms: <span style="font-weight:normal;">${document.getElementById('onlineSymptoms').value}</span></p>
+        <table class="rx-table">
+          <thead>
+            <tr>
+              <th style="width:5%;">Rx</th>
+              <th style="width:35%;">Name</th>
+              <th style="width:20%;">Timing (M-A-N)</th>
+              <th style="width:15%;">Duration</th>
+              <th style="width:17%;">Remarks / Route</th>
+              <th style="width:8%;">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${medicinesList.map(item => `
+              <tr>
+                <td style="text-align:center;">${item.rxNo}</td>
+                <td><b>${item.name}</b></td>
+                <td><b>${item.dosagePattern}</b></td>
+                <td>${item.duration}</td>
+                <td>${item.routeRemark}</td>
+                <td>${item.total}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <p style="font-size:0.8rem; color:#475569; margin-top:20px;"><b>Note to Pharmacist:</b> Kindly substitute brands as needed</p>
+      `;
+    } else {
+      document.getElementById('docPage1Title').innerText = "PAGE 1: INPATIENT MEDICAL HISTORY & CLINICAL SUMMARY";
+      document.getElementById('dynamicPage2Content').innerHTML = `
+        <h3 style="color:#0f172a; border-bottom:1.5px solid #0284c7; padding-bottom:6px; margin-top:10px;">OFFICIAL HOSPITAL DISCHARGE SUMMARY</h3>
+        <div style="margin-top:15px; font-size:0.92rem; line-height:1.7;">
+          <p><b>Treatment Plan & Procedures Given:</b><br>${document.getElementById('dsTreatment').value}</p>
+          <p><b>Condition at Discharge / Outcome Type:</b><br><span style="color:#16a34a; font-weight:bold;">${document.getElementById('dsCondition').value}</span></p>
+          <p><b>Follow-up Care & Medication Instructions:</b><br>${document.getElementById('dsFollowup').value}</p>
+        </div>
+      `;
+      document.getElementById('inpatientCarePanel').style.display = 'none';
+    }
 
     document.getElementById('prescriptionPreviewCard').style.display = 'block';
     document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' });
     loadPatients();
-    document.getElementById('inpatientCarePanel').style.display = 'none';
-  });
+  }
 
   async function deletePatient(id) {
     if (confirm("Delete this patient record permanently?")) {

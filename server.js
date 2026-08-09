@@ -19,7 +19,7 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema
+// User Schema with doctorPhoto field
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema({
   defaultRegNo: { type: String, default: '' },
   signatureImage: { type: String, default: '' },
   logoImage: { type: String, default: '' },
+  doctorPhoto: { type: String, default: '' }, // Stores Base64 Doctor Profile Picture String
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
@@ -69,14 +70,14 @@ async function seedUsers() {
 const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema with Alt & Guardian contacts
+// Patient Schema
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
   name: String,
   contact: String,
-  altContact: { type: String, default: '' },      // Alternate Phone Number
-  guardianContact: { type: String, default: '' }, // Guardian Phone Number
+  altContact: { type: String, default: '' },
+  guardianContact: { type: String, default: '' },
   age: Number,
   gender: String,
   department: String,
@@ -125,7 +126,7 @@ const patientSchema = new mongoose.Schema({
   medicationAdministration: [{ timestamp: { type: Date, default: Date.now }, medicineName: String, dosage: String, givenBy: String }],
   dischargeSummary: { dischargeDate: Date, treatmentGiven: String, conditionAtDischarge: String, followUpInstructions: String },
   onlinePrescriptions: [{ consultationDate: { type: Date, default: Date.now }, doctorName: String, doctorRegNo: String, doctorDegree: String, symptoms: String, medicinesList: [] }],
-  status: { type: String, default: 'Admitted' }, // 'Admitted', 'Discharged', 'Self Discharge', 'Forcibly Discharged', 'D5 (Deceased)'
+  status: { type: String, default: 'Admitted' },
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -148,10 +149,10 @@ app.post('/api/login', async (req, res) => {
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
 
     const token = jwt.sign(
-      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', isDoctor, isMasterController }, 
+      { userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', doctorPhoto: user.doctorPhoto || '', isDoctor, isMasterController }, 
       JWT_SECRET, { expiresIn: '24h' }
     );
-    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', isDoctor, isMasterController });
+    res.json({ success: true, token, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, signatureImage: user.signatureImage || '', logoImage: user.logoImage || '', doctorPhoto: user.doctorPhoto || '', isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
@@ -167,7 +168,7 @@ app.get('/api/users', async (req, res) => {
 
 app.post('/api/users', async (req, res) => {
   try {
-    const { username, password, role, displayName, defaultRegNo, signatureImage, logoImage, adminUsername } = req.body;
+    const { username, password, role, displayName, defaultRegNo, signatureImage, logoImage, doctorPhoto, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const cleanUsername = username.trim().toUpperCase();
@@ -184,6 +185,7 @@ app.post('/api/users', async (req, res) => {
       defaultRegNo: defaultRegNo ? defaultRegNo.trim() : '',
       signatureImage: signatureImage || '',
       logoImage: logoImage || '',
+      doctorPhoto: doctorPhoto || '',
       isMasterController: false
     }).save();
     res.status(201).json({ success: true, message: `Account created for ${displayName}!` });
@@ -192,7 +194,7 @@ app.post('/api/users', async (req, res) => {
 
 app.put('/api/users/:id', async (req, res) => {
   try {
-    const { displayName, defaultRegNo, role, newPassword, signatureImage, logoImage, adminUsername } = req.body;
+    const { displayName, defaultRegNo, role, newPassword, signatureImage, logoImage, doctorPhoto, adminUsername } = req.body;
     if (adminUsername !== 'DRFELIXJOELRAJ' && adminUsername !== 'ARULSAMUEL') return res.status(403).json({ success: false, message: 'Master Controllers only.' });
 
     const updateData = {};
@@ -201,6 +203,7 @@ app.put('/api/users/:id', async (req, res) => {
     if (role) updateData.role = role;
     if (signatureImage !== undefined) updateData.signatureImage = signatureImage;
     if (logoImage !== undefined) updateData.logoImage = logoImage;
+    if (doctorPhoto !== undefined) updateData.doctorPhoto = doctorPhoto;
     if (newPassword && newPassword.trim().length > 0) {
       updateData.password = await bcrypt.hash(newPassword.trim(), 10);
       updateData.passwordPlain = newPassword.trim();
