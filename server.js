@@ -19,7 +19,7 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema with doctorPhoto field
+// User Schema
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
   defaultRegNo: { type: String, default: '' },
   signatureImage: { type: String, default: '' },
   logoImage: { type: String, default: '' },
-  doctorPhoto: { type: String, default: '' }, // Stores Base64 Doctor Profile Picture String
+  doctorPhoto: { type: String, default: '' },
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
