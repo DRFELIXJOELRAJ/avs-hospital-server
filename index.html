@@ -15,7 +15,7 @@
     .tab-content { display: none; }
     .tab-content.active { display: block; }
 
-    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 18px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
+    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
     .section-title { font-size: 1rem; font-weight: 700; color: #0284c7; margin: 18px 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
@@ -181,9 +181,13 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
+    <!-- WELCOME BANNER WITH USER PROFILE PICTURE -->
     <div class="welcome-banner">
       <span id="welcomeBoardText">WELCOME BOARD</span>
-      <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
+        <div id="welcomeBannerPhotoContainer"></div>
+      </div>
     </div>
 
     <!-- 1. NURSE PORTAL TAB -->
@@ -484,7 +488,7 @@
       </div>
     </div>
 
-    <!-- 5. INDEPENDENT ONLINE PRESCRIPTION TAB -->
+    <!-- 5. ONLINE PRESCRIPTION TAB -->
     <div id="online" class="tab-content">
       <div class="card">
         <h2>Independent Online Consultation & Tele-Prescription Portal</h2>
@@ -506,7 +510,7 @@
           <select id="onlineExistingPatientSelect"><option value="">Select Patient...</option></select>
         </div>
 
-        <!-- BRAND NEW PATIENT INTAKE FORM (MIRRORING NURSE PORTAL) -->
+        <!-- BRAND NEW PATIENT INTAKE FORM -->
         <form id="onlineNewPatientForm" style="display:none; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
           <div class="section-title" style="margin-top:0;">New Patient Intake Details</div>
           <div class="form-group">
@@ -845,6 +849,20 @@
     const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
     document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
     document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
+
+    // RENDER LOGGED-IN DOCTOR PHOTO IN THE WELCOME BANNER
+    const bannerPhotoContainer = document.getElementById('welcomeBannerPhotoContainer');
+    if (bannerPhotoContainer) {
+      let activePhoto = currentUser.doctorPhoto || '';
+      const activeAcc = allSystemUsers.find(u => u.username === currentUser.username);
+      if (activeAcc && activeAcc.doctorPhoto) activePhoto = activeAcc.doctorPhoto;
+
+      if (activePhoto) {
+        bannerPhotoContainer.innerHTML = `<img src="${activePhoto}" alt="User Photo" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.2);" />`;
+      } else {
+        bannerPhotoContainer.innerHTML = '';
+      }
+    }
 
     const onlineDocNameInput = document.getElementById('onlineDocName');
     const onlineDocRegNoInput = document.getElementById('onlineDocRegNo');
@@ -1426,7 +1444,6 @@
     loadPatients();
   });
 
-  // INDEPENDENT ONLINE PRESCRIPTION MODE TOGGLE
   function toggleOnlinePatientMode() {
     const mode = document.getElementById('onlinePatientMode').value;
     const existingGroup = document.getElementById('existingPatientGroup');
@@ -1678,7 +1695,6 @@
       patientIdToUse = document.getElementById('onlineExistingPatientSelect').value;
       if (!patientIdToUse) { alert("Please select an existing patient!"); return; }
     } else if (mode === 'newPatient') {
-      // Create new patient on the fly
       const newPatData = {
         patientType: document.getElementById('onNewType').value,
         name: document.getElementById('onNewName').value,
@@ -1800,7 +1816,8 @@
       <div style="text-align:right;">
         <b>Date:</b> ${nowStr}<br>
         <b>Primary Phone:</b> ${patient.contact || '-'}<br>
-        <b>Guardian Phone:</b> ${patient.guardianContact || '-'}
+        <b>Guardian Phone:</b> ${patient.guardianContact || '-'}<br>
+        <b>Alt Phone:</b> ${patient.altContact || '-'}
       </div>
     `;
     document.getElementById('p1MetaBox').innerHTML = metaHTML;
