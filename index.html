@@ -51,16 +51,18 @@
       color: #1e293b; 
       page-break-after: always;
       position: relative;
+      overflow: hidden;
     }
 
+    /* WATERMARK POSITIONED BELOW HEADER AND CENTERED PROPERLY */
     .prescription-watermark {
       position: absolute;
-      top: 50%;
+      top: 350px; 
       left: 50%;
-      transform: translate(-50%, -50%);
-      width: 1100px;
-      height: 1100px;
-      opacity: 0.40;
+      transform: translateX(-50%);
+      width: 500px;
+      height: 500px;
+      opacity: 0.35;
       pointer-events: none;
       z-index: 0;
       background-repeat: no-repeat;
@@ -90,7 +92,7 @@
       #printableArea, #printableArea * { visibility: visible; }
       #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
       .print-page { border: none; box-shadow: none; margin: 0; padding: 10mm; width: 100%; min-height: 100vh; }
-      .prescription-watermark { opacity: 0.40 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .prescription-watermark { opacity: 0.35 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       nav, header, .card, button { display: none !important; }
     }
   </style>
@@ -1587,7 +1589,7 @@
     renderInpatientDetails();
   });
 
-  // AUTOMATED DOCUMENT GENERATION (PRESCRIPTION & DISCHARGE SUMMARY) WITH DOCTOR PHOTO IN HEADER
+  // AUTOMATED DOCUMENT GENERATION (PRESCRIPTION & DISCHARGE SUMMARY) WITH ENLARGED DOCTOR PHOTO
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     generateDocument('prescription');
@@ -1645,7 +1647,6 @@
     const nowStr = new Date().toLocaleString();
     const docDisplayWithReg = docName + (docRegNo ? ` (Reg No: ${docRegNo})` : '');
 
-    // FETCH LATEST DOCTOR DATA (SIGNATURE, LOGO, PHOTO)
     let activeSig = currentUser ? currentUser.signatureImage : '';
     let activeLogo = currentUser ? currentUser.logoImage : '';
     let activePhoto = currentUser ? currentUser.doctorPhoto : '';
@@ -1657,14 +1658,14 @@
       if (activeUserAccount.doctorPhoto) activePhoto = activeUserAccount.doctorPhoto;
     }
 
-    // RENDER HEADER WITH DOCTOR PROFILE PICTURE ON THE RIGHT
+    // LARGER & CLEARER DOCTOR PHOTO IN HEADER (75px)
     const headerDoctorHTML = `
-      <div style="display: flex; align-items: center; gap: 10px; justify-content: flex-end;">
+      <div style="display: flex; align-items: center; gap: 12px; justify-content: flex-end;">
         <div style="text-align: right;">
           <p class="rx-doctor-name">${docDisplayWithReg}</p>
           <p class="rx-doctor-deg">${docDegree}</p>
         </div>
-        ${activePhoto ? `<img src="${activePhoto}" alt="Doctor Photo" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1.5px solid #0284c7;" />` : ''}
+        ${activePhoto ? `<img src="${activePhoto}" alt="Doctor Photo" style="width: 75px; height: 75px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />` : ''}
       </div>
     `;
 
@@ -1673,7 +1674,6 @@
     document.getElementById('p2FooterDocName').innerText = docDisplayWithReg;
     document.getElementById('p2FooterDocDeg').innerText = docDegree;
 
-    // WATERMARK LOGO
     const p1wm = document.getElementById('p1Watermark');
     const p2wm = document.getElementById('p2Watermark');
     if (activeLogo) {
@@ -1682,7 +1682,6 @@
       p2wm.style.backgroundImage = bgStyle;
     }
 
-    // SIGNATURE
     const sigContainer = document.getElementById('p2SigContainer');
     if (activeSig) {
       sigContainer.innerHTML = `<img src="${activeSig}" alt="Doctor Signature" style="max-height: 50px; max-width: 180px; object-fit: contain; display: block; margin-bottom: 4px;" />`;
