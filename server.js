@@ -69,12 +69,14 @@ async function seedUsers() {
 const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
-// Patient Schema
+// Patient Schema with Alt & Guardian contacts
 const patientSchema = new mongoose.Schema({
   patientId: { type: String, unique: true },
   patientType: String,
   name: String,
   contact: String,
+  altContact: { type: String, default: '' },      // Alternate Phone Number
+  guardianContact: { type: String, default: '' }, // Guardian Phone Number
   age: Number,
   gender: String,
   department: String,
@@ -123,7 +125,7 @@ const patientSchema = new mongoose.Schema({
   medicationAdministration: [{ timestamp: { type: Date, default: Date.now }, medicineName: String, dosage: String, givenBy: String }],
   dischargeSummary: { dischargeDate: Date, treatmentGiven: String, conditionAtDischarge: String, followUpInstructions: String },
   onlinePrescriptions: [{ consultationDate: { type: Date, default: Date.now }, doctorName: String, doctorRegNo: String, doctorDegree: String, symptoms: String, medicinesList: [] }],
-  status: { type: String, default: 'Admitted' },
+  status: { type: String, default: 'Admitted' }, // 'Admitted', 'Discharged', 'Self Discharge', 'Forcibly Discharged', 'D5 (Deceased)'
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -356,7 +358,11 @@ app.post('/api/patients/:id/online-prescription', async (req, res) => {
 
 app.post('/api/patients/:id/discharge-summary', async (req, res) => {
   try {
-    const patient = await Patient.findByIdAndUpdate(req.params.id, { dischargeSummary: { ...req.body, dischargeDate: new Date() }, status: 'Discharged' }, { new: true });
+    const { treatmentGiven, conditionAtDischarge, followUpInstructions } = req.body;
+    const patient = await Patient.findById(req.params.id);
+    patient.dischargeSummary = { dischargeDate: new Date(), treatmentGiven, conditionAtDischarge, followUpInstructions };
+    patient.status = conditionAtDischarge; // Sets status to 'Discharged', 'Self Discharge', 'Forcibly Discharged', or 'D5 (Deceased)'
+    await patient.save();
     res.json({ success: true, data: patient });
   } catch (error) { res.status(400).json({ success: false, error: error.message }); }
 });
