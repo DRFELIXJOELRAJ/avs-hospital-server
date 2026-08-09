@@ -166,13 +166,14 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8; font-weight:bold;">Portal 1: Account Management</button>
-        <button id="nav-admin" onclick="switchTab('admin')">Portal 2: Admin Master Portal</button>
-        <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Intake</button>
-        <button id="nav-doctor" onclick="switchTab('doctor')">Doctor's Console</button>
-        <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient Care</button>
-        <button id="nav-lab" onclick="switchTab('lab')">Lab Technician Portal</button>
+        <!-- REORDERED NAVIGATION BUTTONS -->
+        <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Portal</button>
+        <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
+        <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
+        <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient</button>
         <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
+        <button id="nav-admin" onclick="switchTab('admin')">Admitted Master Portal</button>
+        <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8; font-weight:bold;">Account Management</button>
       </nav>
       <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
     </div>
@@ -185,117 +186,7 @@
       <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
     </div>
 
-    <!-- PORTAL 1: ACCOUNT MANAGEMENT -->
-    <div id="usermanage" class="tab-content">
-      <div class="card" style="border: 2px solid #0284c7;">
-        <h2>Portal 1: Staff Account Directory & Password Control</h2>
-        
-        <div id="masterCreateUserSection" style="display:none;">
-          <form id="addUserForm" style="margin-bottom:30px;">
-            <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
-              <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
-              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. LAB1, DOCTOR4" required /></div>
-              <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
-              <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
-              <div class="form-group">
-                <label>Role</label>
-                <select id="newUserRole" required>
-                  <option value="doctor">Doctor</option>
-                  <option value="nurse">Nurse</option>
-                  <option value="admin">Admin</option>
-                  <option value="lab">Lab Technician</option>
-                </select>
-              </div>
-            </div>
-            <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
-          </form>
-
-          <div class="section-title">2. Edit Staff Credentials, Signature & Watermark Logo</div>
-          <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
-            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
-              <div class="form-group">
-                <label>Select User Account to Edit</label>
-                <select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select>
-              </div>
-              <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" required /></div>
-              <div class="form-group"><label>ID No / Reg No</label><input type="text" id="editRegNo" /></div>
-              <div class="form-group">
-                <label>Role</label>
-                <select id="editRole" required>
-                  <option value="doctor">Doctor</option>
-                  <option value="nurse">Nurse</option>
-                  <option value="admin">Admin</option>
-                  <option value="lab">Lab Technician</option>
-                </select>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
-              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
-              <div class="form-group">
-                <label>Upload Doctor Signature Image (PNG/JPG)</label>
-                <input type="file" id="editSignatureFile" accept="image/*" />
-              </div>
-              <div class="form-group">
-                <label>Upload Mild Watermark Logo (PNG/JPG)</label>
-                <input type="file" id="editLogoFile" accept="image/*" />
-              </div>
-            </div>
-            <div id="signaturePreviewBox" style="margin-top:8px; display:none;">
-              <small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br>
-              <img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" />
-            </div>
-            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account, Signature & Logo</button>
-          </form>
-        </div>
-
-        <div class="section-title">Registered Hospital Staff Roster</div>
-        <div style="overflow-x:auto;">
-          <table id="usersDirectoryTable">
-            <thead><tr id="trUserTableHeader"></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- PORTAL 2: ADMIN MASTER PORTAL -->
-    <div id="admin" class="tab-content">
-      <div class="stats-grid">
-        <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
-        <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
-        <div class="stat-card"><h3 id="statExpectedRev" style="color:#0284c7;">₹0</h3><p>Expected Amount to be Collected</p></div>
-        <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
-      </div>
-
-      <div class="card">
-        <h2>Portal 2: Admin Master Patient Records & Financial Revenue Control</h2>
-        <div style="overflow-x: auto;">
-          <table id="adminTable">
-            <thead>
-              <tr>
-                <th>Patient ID</th>
-                <th>Patient Info</th>
-                <th>Category</th>
-                <th>Doctor</th>
-                <th>Symptoms & Duration</th>
-                <th>Vitals & BMI</th>
-                <th>Reg Fee</th>
-                <th>Doc Fee</th>
-                <th>Inpatient Fee</th>
-                <th>Lab Fee</th>
-                <th>Online Fee</th>
-                <th>Expected Total</th>
-                <th>Master Actions</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. NURSE INTAKE TAB -->
+    <!-- 1. NURSE PORTAL TAB -->
     <div id="reception" class="tab-content active">
       <div class="card">
         <h2>Patient Intake & Registration Station (Nurse Station)</h2>
@@ -426,7 +317,7 @@
       </div>
     </div>
 
-    <!-- 4. DOCTOR CONSOLE TAB -->
+    <!-- 2. DOCTOR CONSOLE TAB -->
     <div id="doctor" class="tab-content">
       <div class="card">
         <h2>Doctor's Console — Consultation, Lab Ordering & Fee Entry</h2>
@@ -485,7 +376,29 @@
       </div>
     </div>
 
-    <!-- 5. ADMITTED PATIENTS PORTAL -->
+    <!-- 3. LAB TECHNICIAN PORTAL TAB -->
+    <div id="lab" class="tab-content">
+      <div class="card">
+        <h2>Lab Technician Portal — Patient Medical History & Report Uploads</h2>
+
+        <div class="section-title">Pending & Completed Laboratory Tests</div>
+        <table id="labTestsTable">
+          <thead>
+            <tr>
+              <th>Patient Info & Clinical History</th>
+              <th>Test Ordered</th>
+              <th>Cost</th>
+              <th>Status</th>
+              <th>Diagnostic Document / Findings</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. ADMITTED PATIENT (INPATIENT) TAB -->
     <div id="inpatient" class="tab-content">
       <div class="card">
         <h2>Inpatient Care & Status Management (Admitted AD Patients)</h2>
@@ -571,29 +484,7 @@
       </div>
     </div>
 
-    <!-- LAB TECHNICIAN PORTAL -->
-    <div id="lab" class="tab-content">
-      <div class="card">
-        <h2>Lab Technician Portal — Patient Medical History & Report Uploads</h2>
-
-        <div class="section-title">Pending & Completed Laboratory Tests</div>
-        <table id="labTestsTable">
-          <thead>
-            <tr>
-              <th>Patient Info & Clinical History</th>
-              <th>Test Ordered</th>
-              <th>Cost</th>
-              <th>Status</th>
-              <th>Diagnostic Document / Findings</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- 6. ONLINE CONSULTATION & 2-PAGE PRINTABLE PRESCRIPTION PORTAL -->
+    <!-- 5. ONLINE PRESCRIPTION TAB -->
     <div id="online" class="tab-content">
       <div class="card">
         <h2>Online Consultation & Tele-Prescription Generator</h2>
@@ -746,6 +637,116 @@
       </div>
     </div>
 
+    <!-- 6. ADMITTED MASTER PORTAL TAB -->
+    <div id="admin" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
+        <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
+        <div class="stat-card"><h3 id="statExpectedRev" style="color:#0284c7;">₹0</h3><p>Expected Amount to be Collected</p></div>
+        <div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div>
+      </div>
+
+      <div class="card">
+        <h2>Portal 2: Admin Master Patient Records & Financial Revenue Control</h2>
+        <div style="overflow-x: auto;">
+          <table id="adminTable">
+            <thead>
+              <tr>
+                <th>Patient ID</th>
+                <th>Patient Info</th>
+                <th>Category</th>
+                <th>Doctor</th>
+                <th>Symptoms & Duration</th>
+                <th>Vitals & BMI</th>
+                <th>Reg Fee</th>
+                <th>Doc Fee</th>
+                <th>Inpatient Fee</th>
+                <th>Lab Fee</th>
+                <th>Online Fee</th>
+                <th>Expected Total</th>
+                <th>Master Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. ACCOUNT MANAGEMENT TAB -->
+    <div id="usermanage" class="tab-content">
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h2>Portal 1: Staff Account Directory & Password Control</h2>
+        
+        <div id="masterCreateUserSection" style="display:none;">
+          <form id="addUserForm" style="margin-bottom:30px;">
+            <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
+              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. LAB1, DOCTOR4" required /></div>
+              <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
+              <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
+              <div class="form-group">
+                <label>Role</label>
+                <select id="newUserRole" required>
+                  <option value="doctor">Doctor</option>
+                  <option value="nurse">Nurse</option>
+                  <option value="admin">Admin</option>
+                  <option value="lab">Lab Technician</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
+          </form>
+
+          <div class="section-title">2. Edit Staff Credentials, Signature & Watermark Logo</div>
+          <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
+            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div class="form-group">
+                <label>Select User Account to Edit</label>
+                <select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select>
+              </div>
+              <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" required /></div>
+              <div class="form-group"><label>ID No / Reg No</label><input type="text" id="editRegNo" /></div>
+              <div class="form-group">
+                <label>Role</label>
+                <select id="editRole" required>
+                  <option value="doctor">Doctor</option>
+                  <option value="nurse">Nurse</option>
+                  <option value="admin">Admin</option>
+                  <option value="lab">Lab Technician</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank to keep same" /></div>
+              <div class="form-group">
+                <label>Upload Doctor Signature Image (PNG/JPG)</label>
+                <input type="file" id="editSignatureFile" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label>Upload Mild Watermark Logo (PNG/JPG)</label>
+                <input type="file" id="editLogoFile" accept="image/*" />
+              </div>
+            </div>
+            <div id="signaturePreviewBox" style="margin-top:8px; display:none;">
+              <small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br>
+              <img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" />
+            </div>
+            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account, Signature & Logo</button>
+          </form>
+        </div>
+
+        <div class="section-title">Registered Hospital Staff Roster</div>
+        <div style="overflow-x:auto;">
+          <table id="usersDirectoryTable">
+            <thead><tr id="trUserTableHeader"></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
   </div>
 
 <script>
@@ -839,11 +840,12 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    if (role === 'admin' && isMaster) switchTab('usermanage');
-    else if (role === 'admin') switchTab('admin');
-    else if (role === 'nurse') switchTab('reception');
+    // Default landing tab based on role following the new sequence
+    if (role === 'nurse') switchTab('reception');
     else if (role === 'doctor') switchTab('doctor');
     else if (role === 'lab') switchTab('lab');
+    else if (role === 'admin' && isMaster) switchTab('usermanage');
+    else if (role === 'admin') switchTab('admin');
   }
 
   function logout() {
