@@ -19,7 +19,7 @@ mongoose.connect(MONGO_URI)
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// User Schema with signatureImage & logoImage fields
+// User Schema
 const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
@@ -361,7 +361,7 @@ app.post('/api/patients/:id/discharge-summary', async (req, res) => {
     const { treatmentGiven, conditionAtDischarge, followUpInstructions } = req.body;
     const patient = await Patient.findById(req.params.id);
     patient.dischargeSummary = { dischargeDate: new Date(), treatmentGiven, conditionAtDischarge, followUpInstructions };
-    patient.status = conditionAtDischarge; // Sets status to 'Discharged', 'Self Discharge', 'Forcibly Discharged', or 'D5 (Deceased)'
+    patient.status = conditionAtDischarge; 
     await patient.save();
     res.json({ success: true, data: patient });
   } catch (error) { res.status(400).json({ success: false, error: error.message }); }
