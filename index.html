@@ -760,6 +760,11 @@
 
     <!-- 6. ADMITTED MASTER PORTAL TAB -->
     <div id="admin" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h2 style="margin:0; color:#0284c7;">Admin Master Portal</h2>
+        <button onclick="loadPatients()" style="background:#0284c7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">🔄 Refresh Patient Records & Revenue</button>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div>
         <div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div>
@@ -969,7 +974,6 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    // Fetch latest patients immediately upon login
     loadPatients().then(() => {
       const lastTab = localStorage.getItem('avs_active_tab') || (role === 'doctor' ? 'doctor' : role === 'lab' ? 'lab' : 'reception');
       switchTab(lastTab);
