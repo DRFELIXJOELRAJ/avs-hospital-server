@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema({
   defaultRegNo: { type: String, default: '' },
   signatureImage: { type: String, default: '' },
   logoImage: { type: String, default: '' },
-  doctorPhoto: { type: String, default: '' }, // Stores Base64 Doctor Profile Picture String
+  doctorPhoto: { type: String, default: '' },
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
