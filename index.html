@@ -13,8 +13,8 @@
     .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
     
-    /* GLITCH-FREE TAB VISIBILITY STYLING */
-    .tab-content { display: none; }
+    /* CRITICAL GLITCH FIX: Explicit control rules */
+    .tab-content { display: none !important; }
     .tab-content.active { display: block !important; }
 
     .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
