@@ -85,9 +85,6 @@ const patientSchema = new mongoose.Schema({
   alcohol: { type: String, default: 'No' },
   otherDrugs: { type: String, default: 'No' },
   cardiacHistory: { type: String, default: 'No' },
-  pulmonaryHistory: { type: String, default: 'No' },
-  cancerHistory: { type: String, default: 'No' },
-  surgeryHistory: { type: String, default: 'No' },
   vitals: {
     heightCm: Number, weightKg: Number, bmi: String, temperature: String, bp: String, sugar: String, heartRate: String, o2Saturation: String, respiratoryRate: String
   },
@@ -133,6 +130,17 @@ const patientSchema = new mongoose.Schema({
 const Patient = mongoose.model('Patient', patientSchema);
 
 app.get('/', (req, res) => { res.sendFile(__dirname + '/index.html'); });
+
+// TEMPORARY RESET ROUTE TO CLEAR ALL PATIENTS & RESET ID COUNTERS TO OP-0001
+app.get('/api/reset-database-fresh', async (req, res) => {
+  try {
+    await Patient.deleteMany({});
+    await Counter.deleteMany({});
+    res.json({ success: true, message: "Database completely cleared! Patient IDs reset to OP-0001 and AD-0001." });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
 
 // AUTHENTICATION
 app.post('/api/login', async (req, res) => {
