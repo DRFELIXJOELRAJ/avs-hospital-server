@@ -222,7 +222,7 @@
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
       <nav id="mainNav">
-        <button id="nav-reception" class="active" onclick="switchTab('reception')">Nurse Portal</button>
+        <button id="nav-reception" onclick="switchTab('reception')">Nurse Portal</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
         <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
         <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient</button>
@@ -245,7 +245,7 @@
     </div>
 
     <!-- 1. NURSE PORTAL TAB -->
-    <div id="reception" class="tab-content active">
+    <div id="reception" class="tab-content">
       <div class="card">
         <h2>Patient Intake & Registration Station (Nurse Station)</h2>
         <form id="patientForm">
@@ -970,14 +970,14 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    if (role === 'nurse') switchTab('reception');
-    else if (role === 'doctor') switchTab('doctor');
-    else if (role === 'lab') switchTab('lab');
-    else if (role === 'admin') switchTab('reception');
+    // REMEMBER LAST OPENED TAB USING LOCALSTORAGE TO PREVENT FORCED RESETS
+    const lastTab = localStorage.getItem('avs_active_tab') || (role === 'doctor' ? 'doctor' : role === 'lab' ? 'lab' : 'reception');
+    switchTab(lastTab);
   }
 
   function logout() {
     localStorage.removeItem('avs_user');
+    localStorage.removeItem('avs_active_tab');
     currentUser = null;
     document.getElementById('loginOverlay').style.display = 'flex';
     document.getElementById('appContainer').style.display = 'none';
@@ -994,8 +994,6 @@
       if (data.success) {
         allSystemUsers = data.users || [];
         const isMaster = data.isMaster;
-
-        if (currentUser) applyUserRoleUI();
 
         const masterSection = document.getElementById('masterCreateUserSection');
         const trHeader = document.getElementById('trUserTableHeader');
@@ -1310,6 +1308,8 @@
   }
 
   function switchTab(tabName) {
+    localStorage.setItem('avs_active_tab', tabName);
+
     document.querySelectorAll('.tab-content').forEach(t => {
       t.style.display = 'none';
       t.classList.remove('active');
