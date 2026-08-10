@@ -35,7 +35,7 @@
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
-    #loginOverlay, #editPatientModal, #labUploadModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .print-page { 
@@ -163,6 +163,59 @@
     </div>
   </div>
 
+  <!-- INDIVIDUAL PATIENT PROFILE UI MODAL -->
+  <div id="patientProfileModal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.85); z-index: 10000; align-items: center; justify-content: center;">
+    <div style="background: #ffffff; width: 90%; max-width: 900px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
+      
+      <div style="background: #0f172a; color: white; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 id="modalPatName" style="margin: 0; font-size: 1.25rem; color: #38bdf8;">Patient Profile</h2>
+          <small id="modalPatId" style="color: #94a3b8;"></small>
+        </div>
+        <button onclick="closePatientProfileModal()" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ Close</button>
+      </div>
+
+      <div style="padding: 24px; overflow-y: auto; flex: 1; background: #f8fafc;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;">
+            <h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Contacts & Demographics</h4>
+            <p id="modalPatDemographics" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p>
+          </div>
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;">
+            <h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Vitals & BMI</h4>
+            <p id="modalPatVitals" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p>
+          </div>
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;">
+            <h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Habits & History</h4>
+            <p id="modalPatHabits" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p>
+          </div>
+        </div>
+
+        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;">
+          <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Billing & Financial Ledger</h3>
+          <div id="modalPatBilling" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; font-size: 0.85rem;"></div>
+        </div>
+
+        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;">
+          <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Laboratory Investigations & Reports</h3>
+          <div id="modalPatLabs" style="font-size: 0.85rem;"></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1;">
+            <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Daily Progress Notes</h3>
+            <div id="modalPatDailyNotes" style="font-size: 0.85rem; max-height: 180px; overflow-y: auto;"></div>
+          </div>
+          <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1;">
+            <h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Medication Logs</h3>
+            <div id="modalPatMeds" style="font-size: 0.85rem; max-height: 180px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <header>
     <h1>AVS HOSPITALS Management System</h1>
     <div style="display:flex; align-items:center; gap:12px;">
@@ -181,7 +234,6 @@
 
   <div class="container" id="appContainer" style="display:none;">
     
-    <!-- WELCOME BANNER -->
     <div class="welcome-banner">
       <span id="welcomeBoardText">WELCOME BOARD</span>
       <div style="display: flex; align-items: center; gap: 12px;">
@@ -463,7 +515,6 @@
           </div>
         </div>
 
-        <!-- DISCHARGE & STATUS CONTROL PANEL (INCLUDING D5 BUTTON) -->
         <div class="card" style="border: 2px solid #16a34a;">
           <h3 style="color:#16a34a;">Discharge Summary & Patient Outcome Control</h3>
           <form id="dischargeForm">
@@ -480,7 +531,6 @@
             
             <div style="display: flex; gap: 12px; margin-top: 15px;">
               <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:0;">Generate & Download Discharge Summary</button>
-              <!-- D5 BUTTON MARKING PATIENT DECEASED -->
               <button type="button" onclick="markPatientD5()" class="btn-submit" style="background:#334155; margin-top:0;" title="Mark Deceased">D5 (Deceased)</button>
             </div>
           </form>
@@ -493,7 +543,6 @@
       <div class="card">
         <h2>Independent Online Consultation & Tele-Prescription Portal</h2>
         
-        <!-- STEP 1: PATIENT SELECTION MODE -->
         <div class="form-group">
           <label>Select Patient Intake Mode</label>
           <select id="onlinePatientMode" onchange="toggleOnlinePatientMode()" required>
@@ -504,13 +553,11 @@
           </select>
         </div>
 
-        <!-- EXISTING PATIENT SELECTOR -->
         <div id="existingPatientGroup" class="form-group" style="display:none;">
           <label>Select Existing Patient Record</label>
           <select id="onlineExistingPatientSelect"><option value="">Select Patient...</option></select>
         </div>
 
-        <!-- BRAND NEW PATIENT INTAKE FORM -->
         <form id="onlineNewPatientForm" style="display:none; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
           <div class="section-title" style="margin-top:0;">New Patient Intake Details</div>
           <div class="form-group">
@@ -552,7 +599,6 @@
           <div class="form-group"><label>Symptom Duration (Days)</label><input type="number" id="onNewDuration" placeholder="3" required /></div>
         </form>
 
-        <!-- PRESCRIPTION, DIAGNOSIS & MULTIPLE LAB TESTS ORDERING FORM -->
         <form id="onlinePrescriptionForm">
           <div class="section-title">Doctor Consultation & Diagnosis</div>
           <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
@@ -578,7 +624,6 @@
           <div class="form-group"><label>Clinical Diagnosis</label><textarea id="onlineDiagnosis" rows="2" placeholder="Enter formal clinical diagnosis..." required></textarea></div>
           <div class="form-group"><label>Symptoms Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Hyperglycemia, Fever..." required /></div>
 
-          <!-- MULTIPLE LABORATORY INVESTIGATIONS ORDERING CONTAINER -->
           <div class="section-title">Order Diagnostic / Laboratory Investigations</div>
           <div id="labTestsContainer" style="margin-bottom:10px;">
             <div class="lab-test-row" style="display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;">
@@ -629,7 +674,6 @@
         </div>
 
         <div id="printableArea">
-          <!-- PAGE 1 -->
           <div class="print-page" id="docPage1">
             <div class="prescription-watermark" id="p1Watermark"></div>
             <div class="rx-header">
@@ -650,7 +694,6 @@
             <div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div>
           </div>
 
-          <!-- PAGE 2 -->
           <div class="print-page" id="docPage2">
             <div class="prescription-watermark" id="p2Watermark"></div>
             <div class="rx-header">
@@ -1171,6 +1214,82 @@
     } catch (err) { alert('Error updating patient record'); }
   });
 
+  // INDIVIDUAL PATIENT PROFILE UI MODAL LOGIC
+  function openPatientProfile(patientId) {
+    const patient = allPatients.find(p => p._id === patientId);
+    if (!patient) return;
+
+    document.getElementById('modalPatName').innerText = `${patient.name} (${patient.gender}, ${patient.age} yrs)`;
+    document.getElementById('modalPatId').innerText = `Patient ID: ${patient.patientId} | Type: ${patient.patientType || 'OP'} | Status: ${patient.status || 'Admitted'}`;
+
+    document.getElementById('modalPatDemographics').innerHTML = `
+      <b>Primary Phone:</b> ${patient.contact || '-'}<br>
+      <b>Alternate Phone:</b> ${patient.altContact || '-'}<br>
+      <b>Guardian Phone:</b> ${patient.guardianContact || '-'}<br>
+      <b>Department:</b> ${patient.department || '-'}
+    `;
+
+    const v = patient.vitals || {};
+    document.getElementById('modalPatVitals').innerHTML = `
+      <b>Height/Weight:</b> ${v.heightCm || '-'}cm / ${v.weightKg || '-'}kg<br>
+      <b>BMI:</b> ${v.bmi || '-'}<br>
+      <b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br>
+      <b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}
+    `;
+
+    document.getElementById('modalPatHabits').innerHTML = `
+      <b>Smoking:</b> ${patient.smoking || 'No'}<br>
+      <b>Alcohol:</b> ${patient.alcohol || 'No'}<br>
+      <b>Drugs:</b> ${patient.otherDrugs || 'No'}<br>
+      <b>Cardiac History:</b> ${patient.cardiacHistory || 'No'}
+    `;
+
+    const b = patient.billing || {};
+    document.getElementById('modalPatBilling').innerHTML = `
+      <div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div>
+      <div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div>
+      <div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div>
+      <div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div>
+      <div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>
+    `;
+
+    const labDiv = document.getElementById('modalPatLabs');
+    if (patient.labOrders && patient.labOrders.length > 0) {
+      labDiv.innerHTML = patient.labOrders.map(o => `
+        <div style="padding: 6px 0; border-bottom: 1px solid #e2e8f0;">
+          <b>${o.testName}</b> (₹${o.cost}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br>
+          <small style="color:#64748b;">${o.resultNotes || 'Pending'} ${o.attachedFile ? `| <a href="${o.attachedFile}" download style="color:#0284c7;">Download Report</a>` : ''}</small>
+        </div>
+      `).join('');
+    } else {
+      labDiv.innerHTML = '<p style="color:#64748b; margin:0;">No lab orders recorded.</p>';
+    }
+
+    const notesDiv = document.getElementById('modalPatDailyNotes');
+    if (patient.dailyUpdates && patient.dailyUpdates.length > 0) {
+      notesDiv.innerHTML = patient.dailyUpdates.map(u => `
+        <div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}</div>
+      `).join('');
+    } else {
+      notesDiv.innerHTML = '<p style="color:#64748b; margin:0;">No progress notes logged.</p>';
+    }
+
+    const medDiv = document.getElementById('modalPatMeds');
+    if (patient.medicationAdministration && patient.medicationAdministration.length > 0) {
+      medDiv.innerHTML = patient.medicationAdministration.map(m => `
+        <div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})</div>
+      `).join('');
+    } else {
+      medDiv.innerHTML = '<p style="color:#64748b; margin:0;">No medication logs.</p>';
+    }
+
+    document.getElementById('patientProfileModal').style.display = 'flex';
+  }
+
+  function closePatientProfileModal() {
+    document.getElementById('patientProfileModal').style.display = 'none';
+  }
+
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
     currentUser = JSON.parse(storedUser);
@@ -1294,7 +1413,7 @@
       return `
         <tr>
           <td><span class="${badge}">${p.patientId || 'N/A'}</span></td>
-          <td><b>${p.name}</b></td>
+          <td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${p.name}</a></td>
           <td>
             ${p.patientType || 'Out Patient'}<br>
             <small style="color:#64748b;">Primary: ${p.contact || '-'}</small><br>
@@ -1327,7 +1446,7 @@
       const statusBadge = b.doctorFeeStatus === 'Paid' ? 'badge-paid' : 'badge-pending';
       return `
         <tr>
-          <td><span class="badge-id">${p.patientId || 'N/A'}</span><br><b>${p.name}</b></td>
+          <td><span class="badge-id">${p.patientId || 'N/A'}</span><br><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${p.name}</a></td>
           <td>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}</td>
           <td><b>Diagnosis:</b> ${p.diagnosis}<br><b>Prescription:</b> ${p.prescription}</td>
           <td>₹${b.doctorFee || 0} <br><span class="${statusBadge}">${b.doctorFeeStatus || 'Pending'}</span></td>
@@ -1384,7 +1503,7 @@
     const initSum = document.getElementById('inpatientInitialSummary');
     if (initSum) {
       initSum.innerHTML = `
-        <b>Admitted Patient:</b> ${patient.name} (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
+        <b>Admitted Patient:</b> <a href="#" onclick="openPatientProfile('${patient._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${patient.name}</a> (${patient.gender}, ${patient.age} yrs) | <b>ID:</b> <span class="badge-ad">${patient.patientId}</span><br>
         <b>Contacts — Primary:</b> ${patient.contact || '-'} | <b>Alt:</b> ${patient.altContact || '-'} | <b>Guardian:</b> ${patient.guardianContact || '-'}<br>
         <b>Chief Complaint:</b> ${patient.chiefComplaint || '-'} (${patient.symptomDurationDays || '-'} days)<br>
         <b>Inpatient Charges:</b> ₹${b.inpatientCharges || 0} | <b>Billing Status:</b> <span class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}">${b.inpatientStatus || 'Pending'}</span>
@@ -1423,7 +1542,7 @@
         rows.push(`
           <tr>
             <td>
-              <b>${p.name}</b> (${p.patientId}, ${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
+              <a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.patientId}, ${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
               <small style="color:#0284c7;"><b>Chief Complaint:</b> ${p.chiefComplaint || 'None'}</small><br>
               <small style="color:#64748b;"><b>Vitals:</b> BP: ${v.bp||'-'}, Sugar: ${v.sugar||'-'}, Temp: ${v.temperature||'-'}</small>
             </td>
@@ -1570,7 +1689,7 @@
         <tr>
           <td><span class="${badgeClass}">${p.patientId || 'N/A'}</span></td>
           <td>
-            <b>${p.name}</b> (${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
+            <a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
             <small style="color:#64748b;">Primary: ${p.contact || 'No contact'}</small><br>
             <small style="color:#64748b;">Status: <b style="color:${p.status==='D5 (Deceased)'?'#ef4444':'#16a34a'}">${p.status || 'Admitted'}</b></small>
           </td>
@@ -1727,7 +1846,6 @@
     renderInpatientDetails();
   });
 
-  // INDEPENDENT ONLINE PRESCRIPTION FORM SUBMISSION WITH MULTIPLE LAB INVESTIGATIONS
   document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const mode = document.getElementById('onlinePatientMode').value;
