@@ -1643,23 +1643,23 @@
     allPatients.forEach(p => {
       const b = p.billing || {};
       
-      const reg = b.registrationFee || 0;
+      const reg = parseFloat(b.registrationFee) || 0;
       if (b.registrationStatus === 'Paid') collectedRevenue += reg;
       else pendingRevenue += reg;
 
-      const doc = b.doctorFee || 0;
+      const doc = parseFloat(b.doctorFee) || 0;
       if (b.doctorFeeStatus === 'Paid') collectedRevenue += doc;
       else pendingRevenue += doc;
 
-      const inp = b.inpatientCharges || 0;
+      const inp = parseFloat(b.inpatientCharges) || 0;
       if (b.inpatientStatus === 'Paid') collectedRevenue += inp;
-      else pendingRevenue += reg;
+      else pendingRevenue += inp;
 
-      const lab = b.labTotalFee || 0;
+      const lab = parseFloat(b.labTotalFee) || 0;
       if (b.labFeeStatus === 'Paid') collectedRevenue += lab;
       else pendingRevenue += lab;
 
-      const onl = b.onlineConsultFee || 0;
+      const onl = parseFloat(b.onlineConsultFee) || 0;
       if (b.onlineConsultStatus === 'Paid') collectedRevenue += onl;
       else pendingRevenue += onl;
     });
@@ -1684,14 +1684,20 @@
     tbody.innerHTML = allPatients.map(p => {
       const b = p.billing || {};
       const v = p.vitals || {};
-      const expectedTotal = (b.registrationFee||0) + (b.doctorFee||0) + (b.inpatientCharges||0) + (b.onlineConsultFee||0) + (b.labTotalFee||0);
+      const regFee = parseFloat(b.registrationFee) || 0;
+      const docFee = parseFloat(b.doctorFee) || 0;
+      const inpatientFee = parseFloat(b.inpatientCharges) || 0;
+      const labFee = parseFloat(b.labTotalFee) || 0;
+      const onlineFee = parseFloat(b.onlineConsultFee) || 0;
+
+      const expectedTotal = regFee + docFee + inpatientFee + labFee + onlineFee;
       const badgeClass = p.patientType === 'Admission' ? 'badge-ad' : 'badge-id';
 
       return `
         <tr>
           <td><span class="${badgeClass}">${p.patientId || 'N/A'}</span></td>
           <td>
-            <a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age}y / ${p.gender ? p.gender[0] : 'M'})<br>
+            <a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age || '-'}y / ${p.gender ? p.gender[0] : 'M'})<br>
             <small style="color:#64748b;">Primary: ${p.contact || 'No contact'}</small><br>
             <small style="color:#64748b;">Status: <b style="color:${p.status==='D5 (Deceased)'?'#ef4444':'#16a34a'}">${p.status || 'Admitted'}</b></small>
           </td>
@@ -1705,20 +1711,20 @@
             <small>BMI: ${v.bmi || '-'}<br>BP: ${v.bp || '-'}, Temp: ${v.temperature || '-'}</small>
           </td>
           <td>
-            ₹${b.registrationFee||0}<br>
+            ₹${regFee}<br>
             <button onclick="togglePayment('${p._id}', 'registrationStatus', '${b.registrationStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.registrationStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button>
           </td>
           <td>
-            ₹${b.doctorFee||0}<br>
+            ₹${docFee}<br>
             <button onclick="togglePayment('${p._id}', 'doctorFeeStatus', '${b.doctorFeeStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.doctorFeeStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button>
           </td>
           <td>
-            ₹${b.inpatientCharges||0}<br>
+            ₹${inpatientFee}<br>
             <button onclick="togglePayment('${p._id}', 'inpatientStatus', '${b.inpatientStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.inpatientStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button>
           </td>
-          <td>₹${b.labTotalFee||0}</td>
+          <td>₹${labFee}</td>
           <td>
-            ₹${b.onlineConsultFee||0}<br>
+            ₹${onlineFee}<br>
             <button onclick="togglePayment('${p._id}', 'onlineConsultStatus', '${b.onlineConsultStatus === 'Paid' ? 'Pending':'Paid'}')" class="${b.onlineConsultStatus === 'Paid' ? 'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button>
           </td>
           <td><b style="color:#0284c7;">₹${expectedTotal}</b></td>
