@@ -12,8 +12,10 @@
     nav button.active { background-color: #0284c7; color: white; border-color: #0284c7; }
     .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
+    
+    /* GLITCH-FREE TAB VISIBILITY STYLING */
     .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .tab-content.active { display: block !important; }
 
     .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
     .section-title { font-size: 1rem; font-weight: 700; color: #0284c7; margin: 18px 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
@@ -1213,6 +1215,82 @@
       loadPatients();
     } catch (err) { alert('Error updating patient record'); }
   });
+
+  // INDIVIDUAL PATIENT PROFILE UI MODAL LOGIC
+  function openPatientProfile(patientId) {
+    const patient = allPatients.find(p => p._id === patientId);
+    if (!patient) return;
+
+    document.getElementById('modalPatName').innerText = `${patient.name} (${patient.gender}, ${patient.age} yrs)`;
+    document.getElementById('modalPatId').innerText = `Patient ID: ${patient.patientId} | Type: ${patient.patientType || 'OP'} | Status: ${patient.status || 'Admitted'}`;
+
+    document.getElementById('modalPatDemographics').innerHTML = `
+      <b>Primary Phone:</b> ${patient.contact || '-'}<br>
+      <b>Alternate Phone:</b> ${patient.altContact || '-'}<br>
+      <b>Guardian Phone:</b> ${patient.guardianContact || '-'}<br>
+      <b>Department:</b> ${patient.department || '-'}
+    `;
+
+    const v = patient.vitals || {};
+    document.getElementById('modalPatVitals').innerHTML = `
+      <b>Height/Weight:</b> ${v.heightCm || '-'}cm / ${v.weightKg || '-'}kg<br>
+      <b>BMI:</b> ${v.bmi || '-'}<br>
+      <b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br>
+      <b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}
+    `;
+
+    document.getElementById('modalPatHabits').innerHTML = `
+      <b>Smoking:</b> ${patient.smoking || 'No'}<br>
+      <b>Alcohol:</b> ${patient.alcohol || 'No'}<br>
+      <b>Drugs:</b> ${patient.otherDrugs || 'No'}<br>
+      <b>Cardiac History:</b> ${patient.cardiacHistory || 'No'}
+    `;
+
+    const b = patient.billing || {};
+    document.getElementById('modalPatBilling').innerHTML = `
+      <div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div>
+      <div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div>
+      <div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div>
+      <div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div>
+      <div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>
+    `;
+
+    const labDiv = document.getElementById('modalPatLabs');
+    if (patient.labOrders && patient.labOrders.length > 0) {
+      labDiv.innerHTML = patient.labOrders.map(o => `
+        <div style="padding: 6px 0; border-bottom: 1px solid #e2e8f0;">
+          <b>${o.testName}</b> (₹${o.cost}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br>
+          <small style="color:#64748b;">${o.resultNotes || 'Pending'} ${o.attachedFile ? `| <a href="${o.attachedFile}" download style="color:#0284c7;">Download Report</a>` : ''}</small>
+        </div>
+      `).join('');
+    } else {
+      labDiv.innerHTML = '<p style="color:#64748b; margin:0;">No lab orders recorded.</p>';
+    }
+
+    const notesDiv = document.getElementById('modalPatDailyNotes');
+    if (patient.dailyUpdates && patient.dailyUpdates.length > 0) {
+      notesDiv.innerHTML = patient.dailyUpdates.map(u => `
+        <div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}</div>
+      `).join('');
+    } else {
+      notesDiv.innerHTML = '<p style="color:#64748b; margin:0;">No progress notes logged.</p>';
+    }
+
+    const medDiv = document.getElementById('modalPatMeds');
+    if (patient.medicationAdministration && patient.medicationAdministration.length > 0) {
+      medDiv.innerHTML = patient.medicationAdministration.map(m => `
+        <div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})</div>
+      `).join('');
+    } else {
+      medDiv.innerHTML = '<p style="color:#64748b; margin:0;">No medication logs.</p>';
+    }
+
+    document.getElementById('patientProfileModal').style.display = 'flex';
+  }
+
+  function closePatientProfileModal() {
+    document.getElementById('patientProfileModal').style.display = 'none';
+  }
 
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
