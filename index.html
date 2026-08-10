@@ -13,7 +13,6 @@
     .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
     
-    /* CRITICAL GLITCH FIX: Explicit control rules */
     .tab-content { display: none !important; }
     .tab-content.active { display: block !important; }
 
@@ -970,9 +969,11 @@
     btnAdmin.style.display = (role === 'admin') ? 'inline-block' : 'none';
     btnLab.style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
 
-    // REMEMBER LAST OPENED TAB USING LOCALSTORAGE TO PREVENT FORCED RESETS
-    const lastTab = localStorage.getItem('avs_active_tab') || (role === 'doctor' ? 'doctor' : role === 'lab' ? 'lab' : 'reception');
-    switchTab(lastTab);
+    // Fetch latest patients immediately upon login
+    loadPatients().then(() => {
+      const lastTab = localStorage.getItem('avs_active_tab') || (role === 'doctor' ? 'doctor' : role === 'lab' ? 'lab' : 'reception');
+      switchTab(lastTab);
+    });
   }
 
   function logout() {
@@ -2144,8 +2145,6 @@
       loadPatients();
     }
   }
-
-  loadPatients();
 </script>
 </body>
 </html>
