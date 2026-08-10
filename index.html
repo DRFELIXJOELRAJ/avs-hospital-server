@@ -35,7 +35,7 @@
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
-    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: none; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .print-page { 
@@ -99,7 +99,7 @@
 <body>
 
   <!-- LOGIN OVERLAY -->
-  <div id="loginOverlay">
+  <div id="loginOverlay" style="display:flex;">
     <div class="login-box">
       <h2 style="margin-top:0; color:#0284c7;">AVS HOSPITALS</h2>
       <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Staff Login Portal</p>
@@ -119,7 +119,7 @@
   </div>
 
   <!-- EDIT PATIENT MODAL -->
-  <div id="editPatientModal" style="display:none;">
+  <div id="editPatientModal">
     <div class="login-box" style="max-width: 500px; text-align:left;">
       <h3 style="margin-top:0; color:#0284c7;">Edit Patient Master Record</h3>
       <form id="masterEditPatientForm">
@@ -141,7 +141,7 @@
   </div>
 
   <!-- UPLOAD LAB DOCUMENT MODAL -->
-  <div id="labUploadModal" style="display:none;">
+  <div id="labUploadModal">
     <div class="login-box" style="max-width: 500px; text-align:left;">
       <h3 style="margin-top:0; color:#0284c7;">Upload Diagnostic Document / PDF / X-Ray</h3>
       <form id="labUploadForm">
@@ -164,7 +164,7 @@
   </div>
 
   <!-- INDIVIDUAL PATIENT PROFILE UI MODAL -->
-  <div id="patientProfileModal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.85); z-index: 10000; align-items: center; justify-content: center;">
+  <div id="patientProfileModal">
     <div style="background: #ffffff; width: 90%; max-width: 900px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
       
       <div style="background: #0f172a; color: white; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
@@ -1213,82 +1213,6 @@
       loadPatients();
     } catch (err) { alert('Error updating patient record'); }
   });
-
-  // INDIVIDUAL PATIENT PROFILE UI MODAL LOGIC
-  function openPatientProfile(patientId) {
-    const patient = allPatients.find(p => p._id === patientId);
-    if (!patient) return;
-
-    document.getElementById('modalPatName').innerText = `${patient.name} (${patient.gender}, ${patient.age} yrs)`;
-    document.getElementById('modalPatId').innerText = `Patient ID: ${patient.patientId} | Type: ${patient.patientType || 'OP'} | Status: ${patient.status || 'Admitted'}`;
-
-    document.getElementById('modalPatDemographics').innerHTML = `
-      <b>Primary Phone:</b> ${patient.contact || '-'}<br>
-      <b>Alternate Phone:</b> ${patient.altContact || '-'}<br>
-      <b>Guardian Phone:</b> ${patient.guardianContact || '-'}<br>
-      <b>Department:</b> ${patient.department || '-'}
-    `;
-
-    const v = patient.vitals || {};
-    document.getElementById('modalPatVitals').innerHTML = `
-      <b>Height/Weight:</b> ${v.heightCm || '-'}cm / ${v.weightKg || '-'}kg<br>
-      <b>BMI:</b> ${v.bmi || '-'}<br>
-      <b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br>
-      <b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}
-    `;
-
-    document.getElementById('modalPatHabits').innerHTML = `
-      <b>Smoking:</b> ${patient.smoking || 'No'}<br>
-      <b>Alcohol:</b> ${patient.alcohol || 'No'}<br>
-      <b>Drugs:</b> ${patient.otherDrugs || 'No'}<br>
-      <b>Cardiac History:</b> ${patient.cardiacHistory || 'No'}
-    `;
-
-    const b = patient.billing || {};
-    document.getElementById('modalPatBilling').innerHTML = `
-      <div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div>
-      <div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div>
-      <div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div>
-      <div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div>
-      <div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>
-    `;
-
-    const labDiv = document.getElementById('modalPatLabs');
-    if (patient.labOrders && patient.labOrders.length > 0) {
-      labDiv.innerHTML = patient.labOrders.map(o => `
-        <div style="padding: 6px 0; border-bottom: 1px solid #e2e8f0;">
-          <b>${o.testName}</b> (₹${o.cost}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br>
-          <small style="color:#64748b;">${o.resultNotes || 'Pending'} ${o.attachedFile ? `| <a href="${o.attachedFile}" download style="color:#0284c7;">Download Report</a>` : ''}</small>
-        </div>
-      `).join('');
-    } else {
-      labDiv.innerHTML = '<p style="color:#64748b; margin:0;">No lab orders recorded.</p>';
-    }
-
-    const notesDiv = document.getElementById('modalPatDailyNotes');
-    if (patient.dailyUpdates && patient.dailyUpdates.length > 0) {
-      notesDiv.innerHTML = patient.dailyUpdates.map(u => `
-        <div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}</div>
-      `).join('');
-    } else {
-      notesDiv.innerHTML = '<p style="color:#64748b; margin:0;">No progress notes logged.</p>';
-    }
-
-    const medDiv = document.getElementById('modalPatMeds');
-    if (patient.medicationAdministration && patient.medicationAdministration.length > 0) {
-      medDiv.innerHTML = patient.medicationAdministration.map(m => `
-        <div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})</div>
-      `).join('');
-    } else {
-      medDiv.innerHTML = '<p style="color:#64748b; margin:0;">No medication logs.</p>';
-    }
-
-    document.getElementById('patientProfileModal').style.display = 'flex';
-  }
-
-  function closePatientProfileModal() {
-    document.getElementById('patientProfileModal').style.display = 'none';
-  }
 
   const storedUser = localStorage.getItem('avs_user');
   if (storedUser) {
