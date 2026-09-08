@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+A futuristic, high-tech structure shaped like a massive hollow football, resting on a clean, minimalist laboratory floor. Dozens of sleek, clinical thermometer guns are seamlessly embedded into the geometric paneling of the dome, pointing inward with soft glowing red and blue indicator lights. On one side, a heavy-duty mechanical iris door is hydraulically peeled open, revealing a dark, tunnel-like entrance precisely shaped and sized for a human leg to be inserted. Cinematic lighting, photorealistic, 8k resolution, sci-fi medical laboratory aesthetic.<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -111,7 +111,7 @@
         <button type="submit" class="btn-submit" style="background:#0284c7;">Staff Login</button>
       </form>
 
-      <!-- Patient Portal Gateway (Existing Login vs New Registration) -->
+      <!-- Patient Portal Gateway -->
       <div id="patientPortalGateway" style="display:none; margin-top:15px; text-align:left;">
         <span onclick="backToGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back to Gateways</span>
         <h3 style="color:#0f172a; margin-top:0;">Patient Portal Access</h3>
@@ -121,12 +121,18 @@
         </div>
       </div>
 
-      <!-- Existing Patient Sign In Form -->
+      <!-- Existing Patient Sign In Form with Selectable Prefix Dropdown + Numeric Input -->
       <form id="patientExistingForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientPortalLogin(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
-          <label>Patient ID (e.g. OP-0001 or AD-0001)</label>
-          <input type="text" id="portalPatientId" class="uppercase-input" placeholder="e.g. OP-0001" required />
+          <label>Patient ID Number</label>
+          <div style="display:flex; gap:8px;">
+            <select id="portalPrefix" style="width: 100px; font-weight:bold;">
+              <option value="OP">OP-</option>
+              <option value="AD">AD-</option>
+            </select>
+            <input type="text" id="portalPatientNumber" placeholder="e.g. 0001" required pattern="\d+" title="Type numbers only e.g. 0001" />
+          </div>
         </div>
         <div class="form-group">
           <label>Registered Mobile Number (Password)</label>
@@ -863,10 +869,13 @@
     }
   }
 
-  // Patient Portal Existing Login (Fully merged with Nurse / Hospital database)
+  // Patient Portal Existing Login with auto prefix formatting (OP- / AD-)
   async function handlePatientPortalLogin(e) {
     e.preventDefault();
-    const patientId = document.getElementById('portalPatientId').value.trim().toUpperCase();
+    const prefix = document.getElementById('portalPrefix').value;
+    const numInput = document.getElementById('portalPatientNumber').value.trim();
+    const paddedNum = numInput.padStart(4, '0');
+    const patientId = `${prefix}-${paddedNum}`;
     const phone = document.getElementById('portalPhone').value.trim();
     const err = document.getElementById('portalLoginError');
 
@@ -889,7 +898,7 @@
     }
   }
 
-  // New Patient Quick Registration from Portal (Generates OP-xxxx or AD-xxxx automatically matching Nurse Portal)
+  // New Patient Quick Registration from Portal
   async function handlePatientQuickReg(e) {
     e.preventDefault();
     const name = document.getElementById('pRegName').value.toUpperCase();
