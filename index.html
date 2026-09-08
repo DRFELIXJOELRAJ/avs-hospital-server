@@ -43,7 +43,7 @@
     .emergency-btn { background: #dc2626; color: white; padding: 0.4rem 0.9rem; border-radius: 4px; text-decoration: none; font-size: 0.85rem; text-transform: uppercase; border: none; cursor: pointer; }
     .emergency-btn:hover { background: #b91c1c; }
 
-    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .print-page { 
@@ -82,8 +82,8 @@
     <button class="emergency-btn" onclick="alert('Emergency Triage: Walk-ins open 24/7 at Gate 1 Main Block.')">Emergency Info</button>
   </div>
 
-  <!-- LOGIN & GATEWAY OVERLAY (Patient Portal First, Hospital Management Second) -->
-  <div id="loginOverlay" style="display:flex;">
+  <!-- LOGIN & GATEWAY OVERLAY -->
+  <div id="loginOverlay">
     <div class="login-box">
       <h2 style="margin-top:0; color:#0284c7; font-size:1.6rem;">AVS HOSPITALS</h2>
       <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Enterprise Gateway & Portal</p>
@@ -91,8 +91,8 @@
       <!-- Split Gateway Selection: Patient Portal First -->
       <div id="gatewaySelectionDiv">
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <button onclick="showPatientPortalLogin()" class="btn-submit" style="background:#16a34a; margin-top:0;">Patient Portal (Access Records & Register)</button>
-          <button onclick="showStaffLogin()" class="btn-submit" style="background:#0284c7; margin-top:0;">Hospital Management System (Staff Portal)</button>
+          <button type="button" onclick="showPatientPortalLogin()" class="btn-submit" style="background:#16a34a; margin-top:0;">Patient Portal (Access Records & Register)</button>
+          <button type="button" onclick="showStaffLogin()" class="btn-submit" style="background:#0284c7; margin-top:0;">Hospital Management System (Staff Portal)</button>
         </div>
       </div>
 
@@ -116,12 +116,12 @@
         <span onclick="backToGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back to Gateways</span>
         <h3 style="color:#0f172a; margin-top:0;">Patient Portal Access</h3>
         <div style="display:flex; flex-direction:column; gap:10px; margin-top:15px;">
-          <button onclick="showPatientExistingForm()" class="btn-submit" style="background:#0284c7; margin-top:0;">Existing Patient Sign In</button>
-          <button onclick="showPatientRegForm()" class="btn-submit" style="background:#64748b; margin-top:0;">New Patient Registration</button>
+          <button type="button" onclick="showPatientExistingForm()" class="btn-submit" style="background:#0284c7; margin-top:0;">Existing Patient Sign In</button>
+          <button type="button" onclick="showPatientRegForm()" class="btn-submit" style="background:#64748b; margin-top:0;">New Patient Registration</button>
         </div>
       </div>
 
-      <!-- Existing Patient Sign In Form (Unified with Nurse Database via /api/patients/portal-login) -->
+      <!-- Existing Patient Sign In Form -->
       <form id="patientExistingForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientPortalLogin(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
@@ -136,7 +136,7 @@
         <button type="submit" class="btn-submit" style="background:#0284c7;">Access Records & Prescriptions</button>
       </form>
 
-      <!-- New Patient Quick Registration Form (Uses OP/AD Format matching Nurse Portal) -->
+      <!-- New Patient Quick Registration Form -->
       <form id="patientQuickRegForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientQuickReg(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
@@ -179,7 +179,7 @@
   </div>
 
   <!-- EDIT PATIENT MODAL -->
-  <div id="editPatientModal">
+  <div id="editPatientModal" style="display:none;">
     <div class="login-box" style="max-width: 500px; text-align:left;">
       <h3 style="margin-top:0; color:#0284c7;">Edit Patient Master Record</h3>
       <form id="masterEditPatientForm">
@@ -201,7 +201,7 @@
   </div>
 
   <!-- UPLOAD LAB DOCUMENT MODAL -->
-  <div id="labUploadModal">
+  <div id="labUploadModal" style="display:none;">
     <div class="login-box" style="max-width: 500px; text-align:left;">
       <h3 style="margin-top:0; color:#0284c7;">Upload Diagnostic Document / PDF / X-Ray</h3>
       <form id="labUploadForm">
@@ -224,7 +224,7 @@
   </div>
 
   <!-- INDIVIDUAL PATIENT PROFILE UI MODAL -->
-  <div id="patientProfileModal">
+  <div id="patientProfileModal" style="display:none;">
     <div style="background: #ffffff; width: 90%; max-width: 900px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
       <div style="background: #0f172a; color: white; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
         <div>
@@ -1427,7 +1427,7 @@
     document.getElementById('p2RxTableBody').innerHTML = medicinesList.map(m => `<tr><td>${m.rxNo}</td><td><b>${m.name}</b></td><td><b>${m.dosagePattern}</b></td><td>${m.duration}</td><td>${m.routeRemark}</td><td>${m.total}</td></tr>`).join('');
     
     document.getElementById('prescriptionPreviewCard').style.display = 'block';
-    document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth'</i>);
+    document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' });
     loadPatients();
   });
 </script>
