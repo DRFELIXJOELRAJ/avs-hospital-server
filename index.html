@@ -1,4 +1,4 @@
-A futuristic, high-tech structure shaped like a massive hollow football, resting on a clean, minimalist laboratory floor. Dozens of sleek, clinical thermometer guns are seamlessly embedded into the geometric paneling of the dome, pointing inward with soft glowing red and blue indicator lights. On one side, a heavy-duty mechanical iris door is hydraulically peeled open, revealing a dark, tunnel-like entrance precisely shaped and sized for a human leg to be inserted. Cinematic lighting, photorealistic, 8k resolution, sci-fi medical laboratory aesthetic.<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -43,21 +43,20 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
     .emergency-btn { background: #dc2626; color: white; padding: 0.4rem 0.9rem; border-radius: 4px; text-decoration: none; font-size: 0.85rem; text-transform: uppercase; border: none; cursor: pointer; }
     .emergency-btn:hover { background: #b91c1c; }
 
-    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+    #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal, #patientPrescriptionModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); display: flex; align-items: center; justify-content: center; z-index: 9999; }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .print-page { 
       background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; font-family: Arial, sans-serif; color: #1e293b; page-break-after: always; position: relative; overflow: hidden;
     }
 
-    /* Watermark with Date Expiry Engine */
+    /* 25% Sized Watermark showing only EXPIRED / NOT VALID */
     .prescription-watermark {
       position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg);
-      font-size: 2.2rem; font-weight: 900; padding: 1rem 2rem; border: 6px solid; border-radius: 12px;
-      pointer-events: none; opacity: 0.85; text-align: center; z-index: 10; letter-spacing: 1px;
+      font-size: 1.1rem; font-weight: 800; padding: 0.4rem 0.9rem; border: 3px solid #dc2626; border-radius: 6px;
+      pointer-events: none; opacity: 0.55; text-align: center; z-index: 10; letter-spacing: 0.5px;
+      color: #dc2626; background: rgba(220, 38, 38, 0.05);
     }
-    .prescription-watermark.valid { color: #16a34a; border-color: #16a34a; background: rgba(22, 163, 74, 0.08); }
-    .prescription-watermark.expired { color: #dc2626; border-color: #dc2626; background: rgba(220, 38, 38, 0.08); }
 
     .rx-header, .rx-meta-box, .rx-table, .rx-footer, h3, p { position: relative; z-index: 1; }
     .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
@@ -121,7 +120,7 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
         </div>
       </div>
 
-      <!-- Existing Patient Sign In Form with Selectable Prefix Dropdown + Numeric Input -->
+      <!-- Existing Patient Sign In Form -->
       <form id="patientExistingForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientPortalLogin(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
@@ -181,6 +180,14 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
         <button onclick="closePatientDashboard()" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ Logout / Close</button>
       </div>
       <div style="padding: 24px; overflow-y: auto; flex: 1; background: #f8fafc;" id="dashContentBody"></div>
+    </div>
+  </div>
+
+  <!-- PATIENT EXACT PRESCRIPTION VIEW MODAL (Shows exact original prescription with 25% EXPIRED - NOT VALID watermark) -->
+  <div id="patientPrescriptionModal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); align-items: center; justify-content: center; z-index: 10000; overflow-y: auto;">
+    <div style="background: #fff; width: 90%; max-width: 850px; border-radius: 12px; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto;">
+      <button onclick="closePatientPrescriptionModal()" style="position: absolute; top: 15px; right: 15px; background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; z-index: 20;">✕ Close Prescription</button>
+      <div id="patientPrescriptionContainer"></div>
     </div>
   </div>
 
@@ -651,7 +658,7 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
 
         <div id="printableArea">
           <div class="print-page" id="docPage1">
-            <div class="prescription-watermark valid" id="p1Watermark">VALID PRESCRIPTION — VERIFIED</div>
+            <div class="prescription-watermark">EXPIRED — NOT VALID</div>
             <div class="rx-header">
               <div style="display: flex; align-items: center; gap: 12px;">
                 <img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" />
@@ -668,7 +675,7 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
           </div>
 
           <div class="print-page" id="docPage2">
-            <div class="prescription-watermark valid" id="p2Watermark">VALID PRESCRIPTION — VERIFIED</div>
+            <div class="prescription-watermark">EXPIRED — NOT VALID</div>
             <div class="rx-header">
               <div style="display: flex; align-items: center; gap: 12px;">
                 <img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" />
@@ -869,7 +876,7 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
     }
   }
 
-  // Patient Portal Existing Login with auto prefix formatting (OP- / AD-)
+  // Patient Portal Existing Login with exact prefix dropdown + numeric padding sync
   async function handlePatientPortalLogin(e) {
     e.preventDefault();
     const prefix = document.getElementById('portalPrefix').value;
@@ -930,48 +937,102 @@ A futuristic, high-tech structure shaped like a massive hollow football, resting
 
     const bodyDiv = document.getElementById('dashContentBody');
     const prescriptions = patient.onlinePrescriptions && patient.onlinePrescriptions.length > 0 ? patient.onlinePrescriptions : [
-      { consultationDate: patient.createdAt || "2026-09-01", doctorName: patient.doctorAssigned || "Dr. K. Sharma", symptoms: patient.chiefComplaint || "General Checkup", medicinesList: [] }
+      { 
+        consultationDate: patient.createdAt || "2026-09-01", 
+        doctorName: patient.doctorAssigned || "Dr. K. Sharma", 
+        doctorRegNo: "221001",
+        doctorDegree: "MD",
+        symptoms: patient.chiefComplaint || "General Checkup", 
+        diagnosis: patient.diagnosis || "General Evaluation",
+        medicinesList: [] 
+      }
     ];
-
-    const currentDate = new Date("2026-09-08");
 
     bodyDiv.innerHTML = `
       <div style="background:#f1f5f9; padding:15px; border-radius:8px; margin-bottom:20px;">
         <b>Primary Phone:</b> ${patient.contact} | <b>Department:</b> ${patient.department || 'General'} | <b>Status:</b> ${patient.status || 'Active'}
       </div>
-      <h3 style="color:#0f172a; margin-bottom:15px;">Medical Records & Watermarked Prescriptions</h3>
+      <h3 style="color:#0f172a; margin-bottom:15px;">Original Patient Prescriptions (Expired / Not Valid Watermark)</h3>
     ` + prescriptions.map((rx, idx) => {
       const rxDate = new Date(rx.consultationDate || patient.createdAt);
-      const expiryDate = new Date(rxDate);
-      expiryDate.setDate(rxDate.getDate() + 15);
-
-      const isExpired = currentDate > expiryDate;
-      const watermarkClass = isExpired ? "expired" : "valid";
-      const watermarkText = isExpired ? "EXPIRED / REJECTED — NOT VALID" : "VALID PRESCRIPTION — VERIFIED";
-
       return `
-        <div class="card" style="position:relative; overflow:hidden;">
-          <div class="prescription-watermark ${watermarkClass}">${watermarkText}</div>
-          <div style="position:relative; z-index:1;">
-            <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-              <strong>Record #${idx + 1}</strong>
-              <span style="color:#64748b; font-size:0.85rem;">Issued: ${rxDate.toLocaleDateString()}</span>
-            </div>
-            <p style="font-size:0.9rem; color:#475569; margin-bottom:4px;"><b>Attending Doctor:</b> ${rx.doctorName || patient.doctorAssigned || 'Assigned Staff'}</p>
-            <p style="font-size:0.95rem; margin-bottom:4px;"><b>Diagnosis / Symptoms:</b> ${rx.symptoms || patient.diagnosis}</p>
-            <p style="font-size:0.85rem; color:${isExpired ? '#dc2626' : '#16a34a'}; font-weight:600; margin-bottom:12px;">
-              Valid Until: ${expiryDate.toLocaleDateString()}
-            </p>
-            <button class="btn-submit" style="background:${isExpired ? '#64748b' : '#0284c7'}; width:auto; padding:8px 16px; margin-top:0;" onclick="alert('${isExpired ? 'Prescription expired: Red watermark active. Refill rejected.' : 'Downloading verified valid prescription with Green verification stamp.'}')">
-              ${isExpired ? 'Download Archived Copy (Watermarked)' : 'Download / Print Verified Prescription'}
-            </button>
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong>Prescription Record #${idx + 1}</strong>
+            <p style="margin:4px 0; font-size:0.85rem; color:#64748b;">Issued On: ${rxDate.toLocaleDateString()} | Doctor: ${rx.doctorName || patient.doctorAssigned || 'Staff'}</p>
           </div>
+          <button class="btn-submit" style="background:#0284c7; width:auto; padding:8px 16px; margin-top:0;" onclick='viewExactPrescription(${JSON.stringify(patient)}, ${JSON.stringify(rx)})'>
+            View Original Prescription
+          </button>
         </div>
       `;
     }).join('');
 
     document.getElementById('loginOverlay').style.display = 'none';
     document.getElementById('patientDashboardModal').style.display = 'flex';
+  }
+
+  function viewExactPrescription(patient, rx) {
+    const container = document.getElementById('patientPrescriptionContainer');
+    const rxDate = new Date(rx.consultationDate || patient.createdAt).toLocaleString();
+    const metaHTML = `<div><b>Patient:</b> ${patient.name}<br><b>ID:</b> ${patient.patientId}</div><div style="text-align:right;"><b>Date:</b> ${rxDate}</div>`;
+    
+    const medsHTML = (rx.medicinesList && rx.medicinesList.length > 0) ? rx.medicinesList.map(m => `
+      <tr><td>${m.rxNo || 1}</td><td><b>${m.name}</b></td><td><b>${m.dosagePattern}</b></td><td>${m.duration}</td><td>${m.routeRemark}</td><td>${m.total || '-'}</td></tr>
+    `).join('') : `<tr><td colspan="6" style="text-align:center;">No specific medication rows recorded. Diagnosis: ${patient.diagnosis || rx.diagnosis || 'Standard Review'}</td></tr>`;
+
+    container.innerHTML = `
+      <div class="print-page" style="margin:0 auto; box-shadow:none; border:none;">
+        <div class="prescription-watermark">EXPIRED — NOT VALID</div>
+        <div class="rx-header">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div>
+              <h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1>
+              <div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div>
+            </div>
+          </div>
+          <div class="rx-doctor-info">
+            <p class="rx-doctor-name">${rx.doctorName || patient.doctorAssigned || 'Dr. K. Sharma'} (${rx.doctorRegNo || '221001'})</p>
+            <p class="rx-doctor-deg">${rx.doctorDegree || 'MD'}</p>
+          </div>
+        </div>
+        <h3 style="text-align:center; text-decoration:underline; color:#0f172a; margin: 20px 0;">ORIGINAL PATIENT MEDICAL PRESCRIPTION RECORD</h3>
+        <div class="rx-meta-box">${metaHTML}</div>
+        
+        <div style="margin-top:15px;">
+          <p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Diagnosis: <span style="font-weight:normal; color:#0284c7;">${rx.diagnosis || patient.diagnosis || 'Clinical Evaluation'}</span></p>
+          <p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Symptoms / Chief Complaint: <span style="font-weight:normal;">${rx.symptoms || patient.chiefComplaint || 'None recorded'}</span></p>
+
+          <table class="rx-table" style="margin-top:15px;">
+            <thead>
+              <tr>
+                <th style="width:5%;">Rx</th>
+                <th style="width:35%;">Name</th>
+                <th style="width:20%;">Timing (M-A-N)</th>
+                <th style="width:15%;">Duration</th>
+                <th style="width:17%;">Remarks / Route</th>
+                <th style="width:8%;">Total</th>
+              </tr>
+            </thead>
+            <tbody>${medsHTML}</tbody>
+          </table>
+          <p style="font-size:0.8rem; color:#475569; margin-top:20px;"><b>Note to Pharmacist:</b> Kindly substitute brands as needed</p>
+        </div>
+
+        <div class="rx-footer">
+          <div>
+            <p style="margin:0; font-weight:bold; font-size:0.9rem;">${rx.doctorName || patient.doctorAssigned || 'Dr. K. Sharma'} (${rx.doctorRegNo || '221001'})</p>
+            <p style="margin:0; font-size:0.80rem; color:#475569;">${rx.doctorDegree || 'MD'}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('patientPrescriptionModal').style.display = 'flex';
+  }
+
+  function closePatientPrescriptionModal() {
+    document.getElementById('patientPrescriptionModal').style.display = 'none';
   }
 
   function closePatientDashboard() {
