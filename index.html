@@ -82,17 +82,17 @@
     <button class="emergency-btn" onclick="alert('Emergency Triage: Walk-ins open 24/7 at Gate 1 Main Block.')">Emergency Info</button>
   </div>
 
-  <!-- LOGIN & GATEWAY OVERLAY -->
+  <!-- LOGIN & GATEWAY OVERLAY (Patient Portal First, Hospital Management Second) -->
   <div id="loginOverlay" style="display:flex;">
     <div class="login-box">
       <h2 style="margin-top:0; color:#0284c7; font-size:1.6rem;">AVS HOSPITALS</h2>
       <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Enterprise Gateway & Portal</p>
       
-      <!-- Split Gateway Selection -->
+      <!-- Split Gateway Selection: Patient Portal First -->
       <div id="gatewaySelectionDiv">
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <button onclick="showStaffLogin()" class="btn-submit" style="background:#0284c7; margin-top:0;">Hospital Staff Portal (Doctors / Nurses / Lab / Admin)</button>
           <button onclick="showPatientPortalLogin()" class="btn-submit" style="background:#16a34a; margin-top:0;">Patient Portal (Access Records & Register)</button>
+          <button onclick="showStaffLogin()" class="btn-submit" style="background:#0284c7; margin-top:0;">Hospital Management System (Staff Portal)</button>
         </div>
       </div>
 
@@ -121,11 +121,11 @@
         </div>
       </div>
 
-      <!-- Existing Patient Sign In Form -->
+      <!-- Existing Patient Sign In Form (Unified with Nurse Database via /api/patients/portal-login) -->
       <form id="patientExistingForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientPortalLogin(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
-          <label>Patient ID (e.g. OP-0001)</label>
+          <label>Patient ID (e.g. OP-0001 or AD-0001)</label>
           <input type="text" id="portalPatientId" class="uppercase-input" placeholder="e.g. OP-0001" required />
         </div>
         <div class="form-group">
@@ -136,7 +136,7 @@
         <button type="submit" class="btn-submit" style="background:#0284c7;">Access Records & Prescriptions</button>
       </form>
 
-      <!-- New Patient Quick Registration Form -->
+      <!-- New Patient Quick Registration Form (Uses OP/AD Format matching Nurse Portal) -->
       <form id="patientQuickRegForm" style="display:none; margin-top:15px; text-align:left;" onsubmit="handlePatientQuickReg(event)">
         <span onclick="showPatientPortalGateway()" style="display:inline-block; color:#0284c7; cursor:pointer; font-weight:bold; font-size:0.85rem; margin-bottom:10px;">&larr; Back</span>
         <div class="form-group">
@@ -145,7 +145,7 @@
         </div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
           <div class="form-group">
-            <label>Category</label>
+            <label>Patient Category (ID Prefix)</label>
             <select id="pRegType"><option value="Out Patient">Out Patient (OP)</option><option value="Admission">Admission (AD)</option></select>
           </div>
           <div class="form-group"><label>Age</label><input type="number" id="pRegAge" required /></div>
@@ -559,8 +559,8 @@
         <form id="onlineNewPatientForm" style="display:none; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
           <div class="section-title" style="margin-top:0;">New Patient Intake Details</div>
           <div class="form-group">
-            <label>Patient Category</label>
-            <select id="onNewType"><option value="Out Patient">Out Patient (OP-XXXX)</option><option value="Admission">Admission (AD-XXXX)</option></select>
+            <label>Patient Category (ID Prefix)</label>
+            <select id="onNewType"><option value="Out Patient">Out Patient (OP)</option><option value="Admission">Admission (AD)</option></select>
           </div>
           <div class="form-group"><label>Patient Full Name (Auto-Caps)</label><input type="text" id="onNewName" class="uppercase-input" placeholder="JOHN DOE" required oninput="this.value = this.value.toUpperCase()" /></div>
           <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
@@ -863,7 +863,7 @@
     }
   }
 
-  // Patient Portal Existing Login with Expiry-Checked Watermark Engine
+  // Patient Portal Existing Login (Fully merged with Nurse / Hospital database)
   async function handlePatientPortalLogin(e) {
     e.preventDefault();
     const patientId = document.getElementById('portalPatientId').value.trim().toUpperCase();
@@ -889,7 +889,7 @@
     }
   }
 
-  // New Patient Quick Registration from Portal
+  // New Patient Quick Registration from Portal (Generates OP-xxxx or AD-xxxx automatically matching Nurse Portal)
   async function handlePatientQuickReg(e) {
     e.preventDefault();
     const name = document.getElementById('pRegName').value.toUpperCase();
@@ -1427,7 +1427,7 @@
     document.getElementById('p2RxTableBody').innerHTML = medicinesList.map(m => `<tr><td>${m.rxNo}</td><td><b>${m.name}</b></td><td><b>${m.dosagePattern}</b></td><td>${m.duration}</td><td>${m.routeRemark}</td><td>${m.total}</td></tr>`).join('');
     
     document.getElementById('prescriptionPreviewCard').style.display = 'block';
-    document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' });
+    document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth'</i>);
     loadPatients();
   });
 </script>
