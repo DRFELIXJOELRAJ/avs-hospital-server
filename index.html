@@ -1224,8 +1224,9 @@
     const patient = allPatients.find(p => p._id === patientId);
     if (!patient) return;
 
+    const categoryCode = patient.patientType === 'Admission' ? 'AD' : 'OP';
     document.getElementById('modalPatName').innerText = `${patient.name} (${patient.gender}, ${patient.age} yrs)`;
-    document.getElementById('modalPatId').innerText = `Patient ID: ${patient.patientId} | Type: ${patient.patientType || 'OP'} | Status: ${patient.status || 'Admitted'}`;
+    document.getElementById('modalPatId').innerText = `Patient ID: ${patient.patientId} | Type: ${patient.patientType || categoryCode} | Status: ${patient.status || 'Admitted'}`;
 
     document.getElementById('modalPatDemographics').innerHTML = `
       <b>Primary Phone:</b> ${patient.contact || '-'}<br>
