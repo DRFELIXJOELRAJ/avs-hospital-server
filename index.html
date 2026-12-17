@@ -44,7 +44,7 @@
       display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; box-sizing: border-box; overflow-y: auto;
     }
     #editPatientModal, #labUploadModal, #patientProfileModal { background: rgba(15, 23, 42, 0.92); }
-    .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
+    .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 480px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     /* LANDING / CHOICE CARD STYLES */
     .landing-card {
@@ -103,7 +103,7 @@
   <div id="landingOverlay" style="display:flex;">
     <div class="landing-card">
       <h1 style="margin:0; color:#0284c7; font-size:2rem; letter-spacing:0.5px;">AVS HOSPITALS</h1>
-      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.4</span></p>
+      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.5</span></p>
       
       <div class="portal-grid">
         <div class="portal-choice patient" onclick="openPatientChoice()">
@@ -151,15 +151,98 @@
 
   <!-- 3. APPOINTMENT PORTAL (FOR NEW PATIENT) -->
   <div id="appointmentPortalOverlay">
-    <div class="landing-card" style="max-width:560px;">
-      <h2 style="margin:0; color:#0284c7; font-size:1.7rem;">Appointment Portal</h2>
-      <p style="color:#64748b; margin:12px 0 20px 0; font-size:0.95rem; line-height:1.5;">
-        New Patient Appointment Portal — we will build the appointment booking flow here next.
-      </p>
-      <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:18px; color:#334155; font-size:0.9rem;">
-        Status: <b>Ready for Appointment Portal Setup</b>
+    <div class="login-box" style="max-width:520px; text-align:left;">
+      <h2 style="margin:0; color:#0284c7; text-align:center;">Appointment Portal</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin:6px 0 20px 0; text-align:center;">New Patient Registration & Doctor Consultation</p>
+
+      <form id="appointmentForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="apptName" placeholder="Enter patient full name" required />
+        </div>
+
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="apptPhone" placeholder="+91 9876543210" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="apptAge" min="0" max="130" placeholder="e.g. 28" required />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="apptGender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Doctor / Specialty to Consult</label>
+          <select id="apptSpecialty" required>
+            <option value="">Select Doctor Specialty...</option>
+            <optgroup label="MD Clinical Specialties">
+              <option value="MD General Medicine">General Medicine (MD)</option>
+              <option value="MD Pediatrics">Pediatrics (MD)</option>
+              <option value="MD Dermatology, Venereology & Leprosy">Dermatology, Venereology & Leprosy (MD)</option>
+              <option value="MD Psychiatry">Psychiatry (MD)</option>
+              <option value="MD Pulmonary / Respiratory Medicine">Pulmonary / Respiratory Medicine (MD)</option>
+              <option value="MD Emergency Medicine">Emergency Medicine (MD)</option>
+              <option value="MD Family Medicine">Family Medicine (MD)</option>
+              <option value="MD Geriatrics">Geriatrics (MD)</option>
+              <option value="MD Anesthesiology">Anesthesiology (MD)</option>
+              <option value="MD Radiodiagnosis (Radiology)">Radiodiagnosis / Radiology (MD)</option>
+              <option value="MD Radiation Oncology">Radiation Oncology (MD)</option>
+              <option value="MD Nuclear Medicine">Nuclear Medicine (MD)</option>
+              <option value="MD Physical Medicine & Rehabilitation">Physical Medicine & Rehabilitation (MD)</option>
+              <option value="MD Tropical Medicine">Tropical Medicine (MD)</option>
+              <option value="MD Palliative Medicine">Palliative Medicine (MD)</option>
+              <option value="MD Sports Medicine">Sports Medicine (MD)</option>
+              <option value="MD Aerospace Medicine">Aerospace Medicine (MD)</option>
+              <option value="MD Community Medicine">Community Medicine (MD)</option>
+              <option value="MD Hospital Administration">Hospital Administration (MD)</option>
+              <option value="MD Pathology">Pathology (MD)</option>
+              <option value="MD Microbiology">Microbiology (MD)</option>
+              <option value="MD Biochemistry">Biochemistry (MD)</option>
+              <option value="MD Pharmacology">Pharmacology (MD)</option>
+              <option value="MD Physiology">Physiology (MD)</option>
+              <option value="MD Anatomy">Anatomy (MD)</option>
+              <option value="MD Forensic Medicine">Forensic Medicine (MD)</option>
+              <option value="MD Immunohematology & Blood Transfusion">Immunohematology & Blood Transfusion (MD)</option>
+              <option value="MD Laboratory Medicine">Laboratory Medicine (MD)</option>
+            </optgroup>
+            <optgroup label="Surgical & Super Specialties">
+              <option value="Plastic Surgery (MCh)">Plastic Surgery</option>
+              <option value="General Surgery (MS)">General Surgery</option>
+              <option value="Orthopedics (MS)">Orthopedics</option>
+              <option value="Obstetrics & Gynecology (MD/MS)">Obstetrics & Gynecology</option>
+              <option value="ENT / Otorhinolaryngology (MS)">ENT (Otorhinolaryngology)</option>
+              <option value="Ophthalmology (MS)">Ophthalmology</option>
+              <option value="Cardiology (DM)">Cardiology</option>
+              <option value="Neurology (DM)">Neurology</option>
+              <option value="Nephrology (DM)">Nephrology</option>
+              <option value="Gastroenterology (DM)">Gastroenterology</option>
+              <option value="Endocrinology (DM)">Endocrinology</option>
+              <option value="Medical Oncology (DM)">Medical Oncology</option>
+              <option value="Neurosurgery (MCh)">Neurosurgery</option>
+              <option value="Cardiothoracic Surgery (MCh)">Cardiothoracic Surgery</option>
+              <option value="Urology (MCh)">Urology</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <p id="apptError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
+        <button type="submit" class="btn-submit" style="background:#0284c7;">Book Appointment</button>
+      </form>
+
+      <div style="text-align:center;">
+        <button type="button" class="btn-back" onclick="openPatientChoice()">← Back to New / Old Patient</button>
       </div>
-      <button type="button" class="btn-back" onclick="openPatientChoice()">← Back to New / Old Patient</button>
     </div>
   </div>
 
@@ -553,30 +636,51 @@
     });
   }
 
-  function backToLanding() {
-    hideAllScreens();
-    document.getElementById('landingOverlay').style.display = 'flex';
-  }
+  function backToLanding() { hideAllScreens(); document.getElementById('landingOverlay').style.display = 'flex'; }
+  function openPatientChoice() { hideAllScreens(); document.getElementById('patientChoiceOverlay').style.display = 'flex'; }
+  function openAppointmentPortal() { hideAllScreens(); document.getElementById('appointmentPortalOverlay').style.display = 'flex'; }
+  function openOldPatientLogin() { hideAllScreens(); document.getElementById('oldPatientLoginOverlay').style.display = 'flex'; }
+  function openStaffLogin() { hideAllScreens(); document.getElementById('loginOverlay').style.display = 'flex'; }
 
-  function openPatientChoice() {
-    hideAllScreens();
-    document.getElementById('patientChoiceOverlay').style.display = 'flex';
-  }
+  /* NEW PATIENT APPOINTMENT FORM HANDLER */
+  document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = document.getElementById('apptError');
+    err.style.display = 'none';
 
-  function openAppointmentPortal() {
-    hideAllScreens();
-    document.getElementById('appointmentPortalOverlay').style.display = 'flex';
-  }
+    const payload = {
+      patientType: 'Out Patient',
+      name: document.getElementById('apptName').value.trim(),
+      contact: document.getElementById('apptPhone').value.trim(),
+      age: parseInt(document.getElementById('apptAge').value, 10),
+      gender: document.getElementById('apptGender').value,
+      department: document.getElementById('apptSpecialty').value,
+      doctorAssigned: document.getElementById('apptSpecialty').value,
+      chiefComplaint: `Appointment requested for ${document.getElementById('apptSpecialty').value}`,
+      billing: { registrationFee: 500, registrationStatus: 'Pending' }
+    };
 
-  function openOldPatientLogin() {
-    hideAllScreens();
-    document.getElementById('oldPatientLoginOverlay').style.display = 'flex';
-  }
-
-  function openStaffLogin() {
-    hideAllScreens();
-    document.getElementById('loginOverlay').style.display = 'flex';
-  }
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        alert(`Appointment booked! Your Patient ID is ${data.data.patientId}`);
+        localStorage.setItem('avs_patient_session', JSON.stringify(data.data));
+        document.getElementById('appointmentForm').reset();
+        renderPatientPortal(data.data);
+      } else {
+        err.innerText = data.error || 'Could not book appointment. Please try again.';
+        err.style.display = 'block';
+      }
+    } catch (error) {
+      err.innerText = 'Server connection error';
+      err.style.display = 'block';
+    }
+  });
 
   /* OLD PATIENT LOGIN HANDLER */
   document.getElementById('patientLoginForm').addEventListener('submit', async (e) => {
@@ -621,7 +725,7 @@
 
     document.getElementById('patPortalContent').innerHTML = `
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
-        <div class="card"><h3 style="margin-top:0; color:#0284c7;">Patient Details</h3><p><b>ID:</b> ${p.patientId || '-'}<br><b>Category:</b> ${p.patientType || '-'}<br><b>Age/Gender:</b> ${p.age || '-'} / ${p.gender || '-'}<br><b>Phone:</b> ${p.contact || '-'}<br><b>Department:</b> ${p.department || '-'}<br><b>Doctor:</b> ${p.doctorAssigned || '-'}<br><b>Status:</b> ${p.status || 'Admitted'}</p></div>
+        <div class="card"><h3 style="margin-top:0; color:#0284c7;">Patient & Appointment Details</h3><p><b>ID:</b> ${p.patientId || '-'}<br><b>Category:</b> ${p.patientType || '-'}<br><b>Age/Gender:</b> ${p.age || '-'} / ${p.gender || '-'}<br><b>Phone:</b> ${p.contact || '-'}<br><b>Specialty / Dept:</b> ${p.department || '-'}<br><b>Doctor:</b> ${p.doctorAssigned || '-'}<br><b>Status:</b> ${p.status || 'Admitted'}</p></div>
         <div class="card"><h3 style="margin-top:0; color:#0284c7;">Vitals & Diagnosis</h3><p><b>BMI:</b> ${v.bmi || '-'}<br><b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br><b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}<br><b>Diagnosis:</b> ${p.diagnosis || 'Pending'}<br><b>Prescription:</b> ${p.prescription || 'None'}</p></div>
       </div>
       <div class="card"><h3 style="margin-top:0; color:#0284c7;">Billing Summary</h3><div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; font-size:0.9rem;"><div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div></div></div>
