@@ -13,9 +13,10 @@ const JWT_SECRET = "avs_hospital_super_secret_key_2026";
 const MONGO_URI = "mongodb+srv://vafelixjoelraj_db_user:Dr.felixjoelraj%40221001@cluster0.y4n4qf6.mongodb.net/avs_hospital?retryWrites=true&w=majority&appName=Cluster0";
 
 mongoose.connect(MONGO_URI)
-  .then(() => {
+  .then(async () => {
     console.log('Successfully connected to MongoDB Atlas!');
-    seedUsers();
+    await seedUsers();
+    await syncDoctorsAvailability();
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
@@ -23,12 +24,23 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   passwordPlain: { type: String, required: true },
-  role: { type: String, enum: ['nurse', 'doctor', 'admin', 'lab'], required: true },
+  role: { type: String, enum: ['receptionist', 'nurse', 'doctor', 'admin', 'lab'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
+
+const doctorAvailabilitySchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  displayName: { type: String, required: true },
+  defaultRegNo: { type: String, default: '' },
+  specialty: { type: String, default: 'MD General Medicine' },
+  status: { type: String, enum: ['Available', 'In Consultation', 'On Break', 'Unavailable'], default: 'Available' },
+  note: { type: String, default: '' },
+  updatedAt: { type: Date, default: Date.now }
+});
+const DoctorAvailability = mongoose.model('DoctorAvailability', doctorAvailabilitySchema);
 
 async function seedUsers() {
   try {
@@ -37,6 +49,7 @@ async function seedUsers() {
       { username: 'DRFELIXJOELRAJ', passwordRaw: '9790127457', role: 'admin', displayName: 'DR. FELIX JOEL RAJ', defaultRegNo: '221001', isMasterController: true },
       { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false },
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
+      { username: 'RECEPTIONIST00001', passwordRaw: 'REC00001', role: 'receptionist', displayName: 'RECEPTIONIST 00001', defaultRegNo: '', isMasterController: false },
       { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
       { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false },
       { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false },
@@ -59,6 +72,30 @@ async function seedUsers() {
   }
 }
 
+async function syncDoctorsAvailability() {
+  try {
+    const doctors = await User.find({ $or: [{ role: 'doctor' }, { username: /^DR/ }] });
+    for (const d of doctors) {
+      await DoctorAvailability.findOneAndUpdate(
+        { username: d.username },
+        {
+          $setOnInsert: {
+            username: d.username,
+            displayName: d.displayName,
+            defaultRegNo: d.defaultRegNo || '',
+            specialty: 'MD General Medicine',
+            status: 'Available',
+            note: ''
+          }
+        },
+        { upsert: true, new: true }
+      );
+    }
+  } catch (err) {
+    console.error('Error syncing doctor availability:', err);
+  }
+}
+
 const counterSchema = new mongoose.Schema({ id: { type: String, required: true }, seq: { type: Number, default: 0 } });
 const Counter = mongoose.model('Counter', counterSchema);
 
@@ -69,6 +106,7 @@ const patientSchema = new mongoose.Schema({
   smoking: { type: String, default: 'No' }, alcohol: { type: String, default: 'No' }, otherDrugs: { type: String, default: 'No' }, cardiacHistory: { type: String, default: 'No' },
   vitals: { heightCm: Number, weightKg: Number, bmi: String, temperature: String, bp: String, sugar: String, heartRate: String, o2Saturation: String, respiratoryRate: String },
   chiefComplaint: String, symptomDurationDays: Number, doctorAssigned: String,
+  waitingListStatus: { type: String, default: 'Waiting' },
   diagnosis: { type: String, default: 'Pending Doctor Evaluation' }, prescription: { type: String, default: 'None' },
   billing: {
     registrationFee: { type: Number, default: 0 }, registrationStatus: { type: String, default: 'Pending' },
@@ -107,11 +145,67 @@ app.post('/api/login', async (req, res) => {
     const cleanUsername = (req.body.username || '').trim().toUpperCase();
     const user = await User.findOne({ username: cleanUsername });
     if (!user || !(await bcrypt.compare((req.body.password || '').trim(), user.password))) return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
-    const isDoctor = cleanUsername.startsWith('DR') || user.role === 'doctor';
+    const resolvedRole = cleanUsername.startsWith('RECEPTIONIST') ? 'receptionist' : user.role;
+    const isDoctor = cleanUsername.startsWith('DR') || resolvedRole === 'doctor';
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
-    const token = jwt.sign({ userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, JWT_SECRET, { expiresIn: '24h' });
-    res.json({ success: true, token, userId: user._id, username: user.username, role: user.role, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
+    const token = jwt.sign({ userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, JWT_SECRET, { expiresIn: '24h' });
+    res.json({ success: true, token, userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+// DOCTOR AVAILABILITY ENDPOINTS
+app.get('/api/doctors-availability', async (req, res) => {
+  try {
+    await syncDoctorsAvailability();
+    const doctors = await DoctorAvailability.find({}).sort({ displayName: 1 });
+    res.json({ success: true, doctors });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+app.put('/api/doctors-availability/:id', async (req, res) => {
+  try {
+    const { status, note, specialty } = req.body;
+    const allowed = ['Available', 'In Consultation', 'On Break', 'Unavailable'];
+    if (status && !allowed.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid availability status.' });
+    }
+    const updateDoc = { updatedAt: new Date() };
+    if (status) updateDoc.status = status;
+    if (note !== undefined) updateDoc.note = note;
+    if (specialty) updateDoc.specialty = specialty;
+    const doctor = await DoctorAvailability.findByIdAndUpdate(req.params.id, { $set: updateDoc }, { new: true });
+    if (!doctor) return res.status(404).json({ success: false, message: 'Doctor not found.' });
+    res.json({ success: true, doctor });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+// RECEPTIONIST NON-REDUCING PAYMENT & WAITING LIST ENDPOINTS
+app.put('/api/patients/:id/receptionist-payment', async (req, res) => {
+  try {
+    const addAmount = parseFloat(req.body.addAmount) || 0;
+    const registrationStatus = req.body.registrationStatus;
+    if (addAmount < 0) {
+      return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
+    }
+    const p = await Patient.findById(req.params.id);
+    if (!p) return res.status(404).json({ success: false, message: 'Patient not found.' });
+    const prevFee = parseFloat(p.billing?.registrationFee) || 0;
+    const nextFee = prevFee + addAmount;
+    if (nextFee < prevFee) {
+      return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
+    }
+    p.billing.registrationFee = nextFee;
+    if (registrationStatus) p.billing.registrationStatus = registrationStatus;
+    await p.save();
+    res.json({ success: true, data: p });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+app.put('/api/patients/:id/waiting-status', async (req, res) => {
+  try {
+    const p = await Patient.findByIdAndUpdate(req.params.id, { $set: { waitingListStatus: req.body.waitingListStatus || 'Called' } }, { new: true });
+    res.json({ success: true, data: p });
+  } catch (err) { res.status(400).json({ success: false, error: err.message }); }
 });
 
 app.get('/api/users', async (req, res) => {
@@ -127,8 +221,10 @@ app.post('/api/users', async (req, res) => {
     if (!['DRFELIXJOELRAJ', 'ARULSAMUEL'].includes(req.body.adminUsername)) return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
     const cleanUsername = req.body.username.trim().toUpperCase();
     if (await User.findOne({ username: cleanUsername })) return res.status(400).json({ success: false, message: 'User ID already exists!' });
-    await new User({ username: cleanUsername, password: await bcrypt.hash(req.body.password.trim(), 10), passwordPlain: req.body.password.trim(), role: req.body.role, displayName: req.body.displayName.trim().toUpperCase(), defaultRegNo: (req.body.defaultRegNo || '').trim(), isMasterController: false }).save();
-    res.status(201).json({ success: true, message: `Account created for ${req.body.displayName} (${req.body.role.toUpperCase()})!` });
+    const resolvedRole = cleanUsername.startsWith('RECEPTIONIST') ? 'receptionist' : req.body.role;
+    await new User({ username: cleanUsername, password: await bcrypt.hash(req.body.password.trim(), 10), passwordPlain: req.body.password.trim(), role: resolvedRole, displayName: req.body.displayName.trim().toUpperCase(), defaultRegNo: (req.body.defaultRegNo || '').trim(), isMasterController: false }).save();
+    await syncDoctorsAvailability();
+    res.status(201).json({ success: true, message: `Account created for ${req.body.displayName} (${resolvedRole.toUpperCase()})!` });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
 
@@ -141,6 +237,7 @@ app.put('/api/users/:id', async (req, res) => {
     if (req.body.role) u.role = req.body.role;
     if (req.body.newPassword && req.body.newPassword.trim()) { u.password = await bcrypt.hash(req.body.newPassword.trim(), 10); u.passwordPlain = req.body.newPassword.trim(); }
     const updated = await User.findByIdAndUpdate(req.params.id, { $set: u }, { new: true });
+    await syncDoctorsAvailability();
     res.json({ success: true, message: `Updated credentials for ${updated.displayName}!`, user: updated });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
