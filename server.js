@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   passwordPlain: { type: String, required: true },
-  role: { type: String, enum: ['receptionist', 'nurse', 'doctor', 'admin', 'lab'], required: true },
+  role: { type: String, enum: ['pharmacist', 'receptionist', 'nurse', 'doctor', 'admin', 'lab'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
   isMasterController: { type: Boolean, default: false }
@@ -42,6 +42,32 @@ const doctorAvailabilitySchema = new mongoose.Schema({
 });
 const DoctorAvailability = mongoose.model('DoctorAvailability', doctorAvailabilitySchema);
 
+const pharmacyDrugSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  batchNo: { type: String, default: '' },
+  quantity: { type: Number, required: true, default: 0 },
+  unitPrice: { type: Number, required: true, default: 0 },
+  expiryDate: { type: Date, required: true },
+  updatedAt: { type: Date, default: Date.now }
+});
+const PharmacyDrug = mongoose.model('PharmacyDrug', pharmacyDrugSchema);
+
+const pharmacySaleSchema = new mongoose.Schema({
+  patientRef: { type: mongoose.Schema.Types.ObjectId, ref: 'Patient' },
+  patientCode: String,
+  patientName: String,
+  drugName: String,
+  quantity: Number,
+  unitPrice: Number,
+  subtotal: Number,
+  discountPercent: Number,
+  finalAmount: Number,
+  paymentStatus: { type: String, default: 'Pending' },
+  billedBy: String,
+  createdAt: { type: Date, default: Date.now }
+});
+const PharmacySale = mongoose.model('PharmacySale', pharmacySaleSchema);
+
 async function seedUsers() {
   try {
     const seedList = [
@@ -50,6 +76,7 @@ async function seedUsers() {
       { username: 'HETHZISAHILA', passwordRaw: '9965409904', role: 'admin', displayName: 'HETHZI SAHILA', defaultRegNo: '', isMasterController: false },
       { username: 'DRVINITHSHALINRAJ', passwordRaw: '9965409905', role: 'admin', displayName: 'DR. VINITH SHALIN RAJ', defaultRegNo: '100898', isMasterController: false },
       { username: 'RECEPTIONIST00001', passwordRaw: 'REC00001', role: 'receptionist', displayName: 'RECEPTIONIST 00001', defaultRegNo: '', isMasterController: false },
+      { username: 'PHARMASIST0001', passwordRaw: 'PHARM0001', role: 'pharmacist', displayName: 'PHARMASIST 0001', defaultRegNo: '', isMasterController: false },
       { username: 'DOCTOR1', passwordRaw: 'DOCTOR111', role: 'doctor', displayName: 'DR. DOCTOR 1', defaultRegNo: '100001', isMasterController: false },
       { username: 'DOCTOR2', passwordRaw: 'DOCTOR222', role: 'doctor', displayName: 'DR. DOCTOR 2', defaultRegNo: '100002', isMasterController: false },
       { username: 'DOCTOR3', passwordRaw: 'DOCTOR333', role: 'doctor', displayName: 'DR. DOCTOR 3', defaultRegNo: '100003', isMasterController: false },
@@ -113,6 +140,7 @@ const patientSchema = new mongoose.Schema({
     doctorFee: { type: Number, default: 0 }, doctorFeeStatus: { type: String, default: 'Pending' },
     inpatientCharges: { type: Number, default: 0 }, inpatientStatus: { type: String, default: 'Pending' },
     labTotalFee: { type: Number, default: 0 }, labFeeStatus: { type: String, default: 'Pending' },
+    pharmacyFee: { type: Number, default: 0 }, pharmacyStatus: { type: String, default: 'Pending' },
     onlineConsultFee: { type: Number, default: 0 }, onlineConsultStatus: { type: String, default: 'Pending' }
   },
   labOrders: [{ testName: String, cost: Number, orderedBy: String, status: { type: String, default: 'Pending' }, resultNotes: String, attachedFile: String, attachedFileName: String, completedBy: String }],
@@ -145,12 +173,106 @@ app.post('/api/login', async (req, res) => {
     const cleanUsername = (req.body.username || '').trim().toUpperCase();
     const user = await User.findOne({ username: cleanUsername });
     if (!user || !(await bcrypt.compare((req.body.password || '').trim(), user.password))) return res.status(401).json({ success: false, message: 'Invalid User ID or Password' });
-    const resolvedRole = cleanUsername.startsWith('RECEPTIONIST') ? 'receptionist' : user.role;
+    let resolvedRole = user.role;
+    if (cleanUsername.startsWith('PHARMASIST') || cleanUsername.startsWith('PHARMACIST')) resolvedRole = 'pharmacist';
+    else if (cleanUsername.startsWith('RECEPTIONIST')) resolvedRole = 'receptionist';
     const isDoctor = cleanUsername.startsWith('DR') || resolvedRole === 'doctor';
     const isMasterController = (cleanUsername === 'DRFELIXJOELRAJ' || cleanUsername === 'ARULSAMUEL');
     const token = jwt.sign({ userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, JWT_SECRET, { expiresIn: '24h' });
     res.json({ success: true, token, userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+// PHARMACY ENDPOINTS
+app.get('/api/pharmacy/drugs', async (req, res) => {
+  try {
+    const drugs = await PharmacyDrug.find({}).sort({ expiryDate: 1, name: 1 });
+    res.json({ success: true, drugs });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+app.post('/api/pharmacy/drugs', async (req, res) => {
+  try {
+    const { name, batchNo, quantity, unitPrice, expiryDate } = req.body;
+    const drug = await new PharmacyDrug({
+      name: (name || '').trim(),
+      batchNo: (batchNo || '').trim(),
+      quantity: Math.max(0, parseInt(quantity, 10) || 0),
+      unitPrice: Math.max(0, parseFloat(unitPrice) || 0),
+      expiryDate: new Date(expiryDate),
+      updatedAt: new Date()
+    }).save();
+    res.status(201).json({ success: true, drug });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+app.put('/api/pharmacy/drugs/:id', async (req, res) => {
+  try {
+    const qty = Math.max(0, parseInt(req.body.quantity, 10) || 0);
+    const drug = await PharmacyDrug.findByIdAndUpdate(req.params.id, { $set: { quantity: qty, updatedAt: new Date() } }, { new: true });
+    if (!drug) return res.status(404).json({ success: false, message: 'Drug not found' });
+    res.json({ success: true, drug });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+app.delete('/api/pharmacy/drugs/:id', async (req, res) => {
+  try {
+    await PharmacyDrug.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+app.get('/api/pharmacy/sales', async (req, res) => {
+  try {
+    const sales = await PharmacySale.find({}).sort({ createdAt: -1 }).limit(100);
+    res.json({ success: true, sales });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+app.post('/api/pharmacy/bill', async (req, res) => {
+  try {
+    const { patientId, drugId, quantity, discountPercent, paymentStatus, billedBy } = req.body;
+    const qty = parseInt(quantity, 10) || 0;
+    const disc = parseFloat(discountPercent) || 0;
+
+    if (qty <= 0) return res.status(400).json({ success: false, message: 'Quantity must be greater than 0.' });
+    if (disc < 0 || disc > 20) return res.status(400).json({ success: false, message: 'Discount must be between 0% and 20%.' });
+
+    const [patient, drug] = await Promise.all([
+      Patient.findById(patientId),
+      PharmacyDrug.findById(drugId)
+    ]);
+    if (!patient) return res.status(404).json({ success: false, message: 'Patient not found.' });
+    if (!drug) return res.status(404).json({ success: false, message: 'Drug not found.' });
+    if (drug.quantity < qty) return res.status(400).json({ success: false, message: `Insufficient stock. Only ${drug.quantity} pcs available.` });
+
+    const subtotal = drug.unitPrice * qty;
+    const finalAmount = subtotal - (subtotal * disc / 100);
+
+    drug.quantity -= qty;
+    drug.updatedAt = new Date();
+    await drug.save();
+
+    patient.billing.pharmacyFee = (parseFloat(patient.billing.pharmacyFee) || 0) + finalAmount;
+    if (paymentStatus) patient.billing.pharmacyStatus = paymentStatus;
+    await patient.save();
+
+    const sale = await new PharmacySale({
+      patientRef: patient._id,
+      patientCode: patient.patientId,
+      patientName: patient.name,
+      drugName: drug.name,
+      quantity: qty,
+      unitPrice: drug.unitPrice,
+      subtotal,
+      discountPercent: disc,
+      finalAmount,
+      paymentStatus: paymentStatus || 'Pending',
+      billedBy: billedBy || 'PHARMASIST'
+    }).save();
+
+    res.status(201).json({ success: true, sale, patient });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
 });
 
 // DOCTOR AVAILABILITY ENDPOINTS
@@ -166,9 +288,7 @@ app.put('/api/doctors-availability/:id', async (req, res) => {
   try {
     const { status, note, specialty } = req.body;
     const allowed = ['Available', 'In Consultation', 'On Break', 'Unavailable'];
-    if (status && !allowed.includes(status)) {
-      return res.status(400).json({ success: false, message: 'Invalid availability status.' });
-    }
+    if (status && !allowed.includes(status)) return res.status(400).json({ success: false, message: 'Invalid availability status.' });
     const updateDoc = { updatedAt: new Date() };
     if (status) updateDoc.status = status;
     if (note !== undefined) updateDoc.note = note;
@@ -184,16 +304,12 @@ app.put('/api/patients/:id/receptionist-payment', async (req, res) => {
   try {
     const addAmount = parseFloat(req.body.addAmount) || 0;
     const registrationStatus = req.body.registrationStatus;
-    if (addAmount < 0) {
-      return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
-    }
+    if (addAmount < 0) return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
     const p = await Patient.findById(req.params.id);
     if (!p) return res.status(404).json({ success: false, message: 'Patient not found.' });
     const prevFee = parseFloat(p.billing?.registrationFee) || 0;
     const nextFee = prevFee + addAmount;
-    if (nextFee < prevFee) {
-      return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
-    }
+    if (nextFee < prevFee) return res.status(400).json({ success: false, message: 'Payment amount cannot be reduced.' });
     p.billing.registrationFee = nextFee;
     if (registrationStatus) p.billing.registrationStatus = registrationStatus;
     await p.save();
@@ -221,7 +337,9 @@ app.post('/api/users', async (req, res) => {
     if (!['DRFELIXJOELRAJ', 'ARULSAMUEL'].includes(req.body.adminUsername)) return res.status(403).json({ success: false, message: 'Permission Denied: Master Controllers only.' });
     const cleanUsername = req.body.username.trim().toUpperCase();
     if (await User.findOne({ username: cleanUsername })) return res.status(400).json({ success: false, message: 'User ID already exists!' });
-    const resolvedRole = cleanUsername.startsWith('RECEPTIONIST') ? 'receptionist' : req.body.role;
+    let resolvedRole = req.body.role;
+    if (cleanUsername.startsWith('PHARMASIST') || cleanUsername.startsWith('PHARMACIST')) resolvedRole = 'pharmacist';
+    else if (cleanUsername.startsWith('RECEPTIONIST')) resolvedRole = 'receptionist';
     await new User({ username: cleanUsername, password: await bcrypt.hash(req.body.password.trim(), 10), passwordPlain: req.body.password.trim(), role: resolvedRole, displayName: req.body.displayName.trim().toUpperCase(), defaultRegNo: (req.body.defaultRegNo || '').trim(), isMasterController: false }).save();
     await syncDoctorsAvailability();
     res.status(201).json({ success: true, message: `Account created for ${req.body.displayName} (${resolvedRole.toUpperCase()})!` });

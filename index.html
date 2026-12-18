@@ -6,11 +6,11 @@
   <title>AVS HOSPITALS - Hospital Management System</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
-    header { background-color: #0f172a; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header { background-color: #0f172a; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     header h1 { margin: 0; font-size: 1.25rem; color: #38bdf8; }
-    nav button { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-left: 6px; }
+    nav button { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; margin-left: 4px; margin-bottom: 4px; }
     nav button.active { background-color: #0284c7; color: white; border-color: #0284c7; }
-    .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
+    .container { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
     
     .tab-content { display: none !important; }
@@ -31,6 +31,7 @@
     .badge-ad { background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
     .badge-paid { background-color: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-pending { background-color: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .badge-danger { background-color: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-avail { background-color: #16a34a; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-busy { background-color: #0284c7; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-break { background-color: #eab308; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
@@ -40,13 +41,14 @@
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
     .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
     .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
+    .alert-box { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; font-size: 0.9rem; }
 
-    #landingOverlay, #patientChoiceOverlay, #oldPatientLoginOverlay, #appointmentPortalOverlay, #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal {
+    #landingOverlay, #patientChoiceOverlay, #oldPatientLoginOverlay, #appointmentPortalOverlay, #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal, #pharmacyAlertModal {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; box-sizing: border-box; overflow-y: auto;
     }
-    #editPatientModal, #labUploadModal, #patientProfileModal { background: rgba(15, 23, 42, 0.92); }
+    #editPatientModal, #labUploadModal, #patientProfileModal, #pharmacyAlertModal { background: rgba(15, 23, 42, 0.92); }
     .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 520px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
 
     .landing-card {
@@ -101,11 +103,20 @@
 </head>
 <body>
 
+  <!-- PHARMACY DAILY / 9 PM WARNING MODAL -->
+  <div id="pharmacyAlertModal">
+    <div class="login-box" style="max-width:600px; text-align:left; border: 3px solid #ef4444;">
+      <h2 id="pharmAlertTitle" style="margin-top:0; color:#dc2626;">Pharmacy Stock & Expiry Warning</h2>
+      <div id="pharmAlertBody" style="max-height:320px; overflow-y:auto; font-size:0.9rem; line-height:1.5;"></div>
+      <button type="button" onclick="closePharmacyAlertModal()" class="btn-submit" style="background:#dc2626; margin-top:16px;">Acknowledge & Continue</button>
+    </div>
+  </div>
+
   <!-- 1. FIRST PAGE: ONLY PATIENT LOGIN AND HOSPITAL MANAGEMENT -->
   <div id="landingOverlay" style="display:flex;">
     <div class="landing-card">
       <h1 style="margin:0; color:#0284c7; font-size:2rem; letter-spacing:0.5px;">AVS HOSPITALS</h1>
-      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.6</span></p>
+      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.7</span></p>
       
       <div class="portal-grid">
         <div class="portal-choice patient" onclick="openPatientChoice()">
@@ -277,7 +288,7 @@
       <form id="loginForm">
         <div class="form-group" style="text-align:left;">
           <label>User ID / Username</label>
-          <input type="text" id="loginUsername" placeholder="e.g. RECEPTIONIST00001, DRFELIXJOELRAJ" required />
+          <input type="text" id="loginUsername" placeholder="e.g. PHARMASIST0001, RECEPTIONIST00001" required />
         </div>
         <div class="form-group" style="text-align:left;">
           <label>Password</label>
@@ -360,7 +371,7 @@
           <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;"><h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Vitals & BMI</h4><p id="modalPatVitals" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p></div>
           <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;"><h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Habits & History</h4><p id="modalPatHabits" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p></div>
         </div>
-        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Billing & Financial Ledger</h3><div id="modalPatBilling" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; font-size: 0.85rem;"></div></div>
+        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Billing & Financial Ledger</h3><div id="modalPatBilling" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; font-size: 0.85rem;"></div></div>
         <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Laboratory Investigations & Reports</h3><div id="modalPatLabs" style="font-size: 0.85rem;"></div></div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
           <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Daily Progress Notes</h3><div id="modalPatDailyNotes" style="font-size: 0.85rem; max-height: 180px; overflow-y: auto;"></div></div>
@@ -372,8 +383,9 @@
 
   <header>
     <h1>AVS HOSPITALS Management System</h1>
-    <div style="display:flex; align-items:center; gap:12px;">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
       <nav id="mainNav" style="display:none;">
+        <button id="nav-pharmacy" onclick="switchTab('pharmacy')" style="display:none;">Pharmacy Portal</button>
         <button id="nav-receptionist" onclick="switchTab('receptionist')" style="display:none;">Receptionist Portal</button>
         <button id="nav-reception" onclick="switchTab('reception')">Nurse Portal</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
@@ -396,6 +408,129 @@
       </div>
     </div>
 
+    <!-- PHARMACY PORTAL TAB -->
+    <div id="pharmacy" class="tab-content">
+      <div id="pharmWarningBanner" class="alert-box" style="display:none;"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><h3 id="pharmStatTotalDrugs">0</h3><p>Total Drugs in Stock</p></div>
+        <div class="stat-card"><h3 id="pharmStatLowStock" style="color:#dc2626;">0</h3><p>Low Stock (&lt; 10 pcs)</p></div>
+        <div class="stat-card"><h3 id="pharmStatExpiring" style="color:#eab308;">0</h3><p>Expiring (&lt; 30 days)</p></div>
+        <div class="stat-card"><h3 id="pharmStatRevenue" style="color:#16a34a;">₹0</h3><p>Pharmacy Billed Total</p></div>
+      </div>
+
+      <!-- ADD / RESTOCK DRUG -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0;">Add / Update Pharmacy Drug Inventory</h2>
+          <button onclick="showPharmacyAlerts('Manual Stock & Expiry Check')" style="background:#dc2626; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">View Warnings</button>
+        </div>
+        <form id="pharmAddDrugForm" style="margin-top:14px;">
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Drug Name</label><input type="text" id="drugName" placeholder="e.g. Paracetamol 500mg" required /></div>
+            <div class="form-group"><label>Batch No</label><input type="text" id="drugBatch" placeholder="e.g. B-102" required /></div>
+            <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="drugQty" min="0" placeholder="50" required /></div>
+            <div class="form-group"><label>Unit Price (₹)</label><input type="number" id="drugPrice" min="0" step="0.01" placeholder="10" required /></div>
+            <div class="form-group"><label>Expiry Date</label><input type="date" id="drugExpiry" required /></div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 22px; margin-top:4px;">+ Save Drug</button>
+        </form>
+      </div>
+
+      <!-- DRUG STOCK LIST -->
+      <div class="card">
+        <h2>Pharmacy Drug Inventory & Warnings</h2>
+        <div style="overflow-x:auto;">
+          <table id="pharmDrugsTable">
+            <thead>
+              <tr>
+                <th>Drug Name</th>
+                <th>Batch</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Expiry Date</th>
+                <th>Warnings</th>
+                <th>Quick Stock / Delete</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PATIENT BILLING (OP / AD) WITH MAX 20% DISCOUNT -->
+      <div class="card" style="border: 2px solid #16a34a;">
+        <h2>Dispense Medicines & Bill Patient (OP / AD) — Max 20% Discount</h2>
+        <div class="form-group">
+          <label>Search Patient by Name, OP/AD ID, or Phone</label>
+          <input type="text" id="pharmPatientSearch" placeholder="Type name, OP-0001, AD-0001, or mobile..." oninput="renderPharmPatientSelect()" />
+        </div>
+        <form id="pharmBillForm">
+          <div style="display:grid; grid-template-columns: 2fr 2fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Select Patient (OP / AD)</label>
+              <select id="pharmPatientSelect" onchange="renderPharmSelectedPatientInfo()" required><option value="">Select Patient...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Select Drug</label>
+              <select id="pharmDrugSelect" onchange="calculatePharmBill()" required><option value="">Select Drug...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Quantity (pcs)</label>
+              <input type="number" id="pharmBillQty" min="1" value="1" oninput="calculatePharmBill()" required />
+            </div>
+          </div>
+
+          <div id="pharmSelectedPatInfo" style="display:none; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:12px; margin-bottom:14px; font-size:0.88rem;"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Subtotal (₹)</label>
+              <input type="text" id="pharmSubtotal" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Discount % (Max 20%)</label>
+              <input type="number" id="pharmDiscountPct" min="0" max="20" step="0.5" value="0" oninput="calculatePharmBill()" required />
+            </div>
+            <div class="form-group">
+              <label>Net Payable (₹)</label>
+              <input type="text" id="pharmNetTotal" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Payment Status</label>
+              <select id="pharmPayStatus" required>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" style="background:#16a34a;">Dispense & Sync Payment to Reception + Management</button>
+        </form>
+      </div>
+
+      <!-- RECENT PHARMACY BILLS -->
+      <div class="card">
+        <h2>Pharmacy Sales & Synced Patient Bills</h2>
+        <div style="overflow-x:auto;">
+          <table id="pharmSalesTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Patient ID & Name</th>
+                <th>Drug & Qty</th>
+                <th>Subtotal</th>
+                <th>Discount</th>
+                <th>Final Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- 0. DEDICATED RECEPTIONIST PORTAL TAB -->
     <div id="receptionist" class="tab-content">
       <div class="stats-grid">
@@ -405,7 +540,6 @@
         <div class="stat-card"><h3 id="recStatPending" style="color:#eab308;">₹0</h3><p>Total Pending Payment</p></div>
       </div>
 
-      <!-- NEW PATIENTS OP WAITING LIST -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 style="margin:0;">New Patients — OP Waiting List</h2>
@@ -419,7 +553,6 @@
         </table>
       </div>
 
-      <!-- MANUALLY ADD NEW PATIENT -->
       <div class="card">
         <h2>Manually Add New Patient</h2>
         <form id="recManualPatientForm">
@@ -494,7 +627,6 @@
         </form>
       </div>
 
-      <!-- PAYMENT STATUS LOOKUP, STATUS CHANGE & NON-REDUCING ADD PAYMENT -->
       <div class="card" style="border: 2px solid #0284c7;">
         <h2>Patient Payment Status & Add Payment (No Amount Reduction Allowed)</h2>
         <div class="form-group">
@@ -509,8 +641,9 @@
                 <th>Mobile</th>
                 <th>Fee Type</th>
                 <th>Current Amount</th>
+                <th>Pharmacy Fee</th>
                 <th>Payment Status</th>
-                <th>Add Payment (₹) & Update</th>
+                <th>Add Reg Payment (₹) & Update</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -518,10 +651,9 @@
         </div>
       </div>
 
-      <!-- DOCTOR AVAILABILITY BOARD -->
       <div class="card" style="border: 2px solid #16a34a;">
         <h2>Doctor Availability Maintenance</h2>
-        <p style="color:#64748b; font-size:0.88rem; margin-top:0;">Maintain real-time availability of all doctors. Changes reflect immediately in the Appointment Portal.</p>
+        <p style="color:#64748b; font-size:0.88rem; margin-top:0;">Maintain real-time availability of all doctors.</p>
         <div style="overflow-x:auto;">
           <table id="recDoctorAvailTable">
             <thead>
@@ -726,7 +858,7 @@
     <div id="admin" class="tab-content">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;"><h2 style="margin:0; color:#0284c7;">Admin Master Portal</h2><button onclick="loadPatients()" style="background:#0284c7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">🔄 Refresh Patient Records & Revenue</button></div>
       <div class="stats-grid"><div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div><div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div><div class="stat-card"><h3 id="statExpectedRev" style="color:#0284c7;">₹0</h3><p>Expected Amount to be Collected</p></div><div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div></div>
-      <div class="card"><h2>Portal 2: Admin Master Patient Records & Financial Revenue Control</h2><div style="overflow-x: auto;"><table id="adminTable"><thead><tr><th>Patient ID</th><th>Patient Info</th><th>Category</th><th>Doctor</th><th>Symptoms & Duration</th><th>Vitals & BMI</th><th>Reg Fee</th><th>Doc Fee</th><th>Inpatient Fee</th><th>Lab Fee</th><th>Online Fee</th><th>Expected Total</th><th>Master Actions</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h2>Portal 2: Admin Master Patient Records & Financial Revenue Control</h2><div style="overflow-x: auto;"><table id="adminTable"><thead><tr><th>Patient ID</th><th>Patient Info</th><th>Category</th><th>Doctor</th><th>Symptoms & Duration</th><th>Vitals & BMI</th><th>Reg Fee</th><th>Doc Fee</th><th>Inpatient Fee</th><th>Lab Fee</th><th>Pharmacy Fee</th><th>Online Fee</th><th>Expected Total</th><th>Master Actions</th></tr></thead><tbody></tbody></table></div></div>
     </div>
 
     <!-- 7. ACCOUNT MANAGEMENT TAB -->
@@ -737,11 +869,11 @@
           <form id="addUserForm" style="margin-bottom:30px;">
             <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
-              <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. DR. SARAH / NURSE MARY" required /></div>
-              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. RECEPTIONIST00001" required /></div>
+              <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. PHARMASIST 1 / DR. SARAH" required /></div>
+              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. PHARMASIST0001" required /></div>
               <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
               <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
-              <div class="form-group"><label>Role</label><select id="newUserRole" required><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
+              <div class="form-group"><label>Role</label><select id="newUserRole" required><option value="pharmacist">Pharmacist</option><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
             </div>
             <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
           </form>
@@ -751,7 +883,7 @@
               <div class="form-group"><label>Select User Account to Edit</label><select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select></div>
               <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" required /></div>
               <div class="form-group"><label>ID No / Reg No</label><input type="text" id="editRegNo" /></div>
-              <div class="form-group"><label>Role</label><select id="editRole" required><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
+              <div class="form-group"><label>Role</label><select id="editRole" required><option value="pharmacist">Pharmacist</option><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
             </div>
             <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
               <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank" /></div>
@@ -774,12 +906,21 @@
   let allPatients = [];
   let allSystemUsers = [];
   let allDoctorsAvailability = [];
+  let allDrugs = [];
+  let allPharmacySales = [];
   let currentUser = null;
+  let pharm9pmTimer = null;
 
   function isReceptionistUser(user) {
     if (!user) return false;
     const uname = (user.username || '').trim().toUpperCase();
     return user.role === 'receptionist' || uname.startsWith('RECEPTIONIST');
+  }
+
+  function isPharmacistUser(user) {
+    if (!user) return false;
+    const uname = (user.username || '').trim().toUpperCase();
+    return user.role === 'pharmacist' || uname.startsWith('PHARMASIST') || uname.startsWith('PHARMACIST');
   }
 
   function hideAllScreens() {
@@ -794,6 +935,279 @@
   function openAppointmentPortal() { hideAllScreens(); document.getElementById('appointmentPortalOverlay').style.display = 'flex'; }
   function openOldPatientLogin() { hideAllScreens(); document.getElementById('oldPatientLoginOverlay').style.display = 'flex'; }
   function openStaffLogin() { hideAllScreens(); document.getElementById('loginOverlay').style.display = 'flex'; }
+
+  /* PHARMACY PORTAL FUNCTIONS */
+  function getDrugWarnings(drug) {
+    const warnings = [];
+    const qty = Number(drug.quantity) || 0;
+    const exp = new Date(drug.expiryDate);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const daysLeft = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+    if (qty < 10) warnings.push(`Low Stock (${qty} pcs)`);
+    if (daysLeft < 0) warnings.push(`EXPIRED (${Math.abs(daysLeft)}d ago)`);
+    else if (daysLeft < 30) warnings.push(`Expiring in ${daysLeft}d`);
+    return warnings;
+  }
+
+  async function loadPharmacyData(triggerAlerts = false) {
+    try {
+      const [dRes, sRes] = await Promise.all([
+        fetch('/api/pharmacy/drugs'),
+        fetch('/api/pharmacy/sales')
+      ]);
+      const dData = await dRes.json();
+      const sData = await sRes.json();
+      allDrugs = dData.drugs || [];
+      allPharmacySales = sData.sales || [];
+      await loadPatients();
+      renderPharmacyPortal();
+      if (triggerAlerts) checkDailyAnd9pmAlerts();
+    } catch (err) { console.error('Pharmacy load error:', err); }
+  }
+
+  function renderPharmacyPortal() {
+    let lowCount = 0, expCount = 0;
+    const warningItems = [];
+
+    allDrugs.forEach(d => {
+      const w = getDrugWarnings(d);
+      if (Number(d.quantity) < 10) lowCount++;
+      const daysLeft = Math.ceil((new Date(d.expiryDate) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+      if (daysLeft < 30) expCount++;
+      if (w.length) warningItems.push(`<li><b>${d.name}</b> (Batch ${d.batchNo}): ${w.join(' • ')}</li>`);
+    });
+
+    const totalRev = allPharmacySales.reduce((acc, s) => acc + (parseFloat(s.finalAmount) || 0), 0);
+
+    if (document.getElementById('pharmStatTotalDrugs')) document.getElementById('pharmStatTotalDrugs').innerText = allDrugs.length;
+    if (document.getElementById('pharmStatLowStock')) document.getElementById('pharmStatLowStock').innerText = lowCount;
+    if (document.getElementById('pharmStatExpiring')) document.getElementById('pharmStatExpiring').innerText = expCount;
+    if (document.getElementById('pharmStatRevenue')) document.getElementById('pharmStatRevenue').innerText = `₹${totalRev.toFixed(2)}`;
+
+    const banner = document.getElementById('pharmWarningBanner');
+    if (banner) {
+      if (warningItems.length > 0) {
+        banner.style.display = 'block';
+        banner.innerHTML = `<b>⚠️ Pharmacy Alerts (${warningItems.length} item(s)):</b><ul style="margin:6px 0 0 18px;">${warningItems.join('')}</ul>`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    const drugsTbody = document.querySelector('#pharmDrugsTable tbody');
+    if (drugsTbody) {
+      drugsTbody.innerHTML = allDrugs.map(d => {
+        const w = getDrugWarnings(d);
+        const wHtml = w.length ? w.map(x => `<span class="badge-danger" style="margin-right:4px; display:inline-block;">${x}</span>`).join('') : '<span class="badge-paid">OK</span>';
+        const expStr = d.expiryDate ? new Date(d.expiryDate).toLocaleDateString() : '-';
+        return `
+          <tr>
+            <td><b>${d.name}</b></td>
+            <td>${d.batchNo || '-'}</td>
+            <td><b>${d.quantity} pcs</b></td>
+            <td>₹${Number(d.unitPrice || 0).toFixed(2)}</td>
+            <td>${expStr}</td>
+            <td>${wHtml}</td>
+            <td>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="number" id="restock-${d._id}" min="0" value="${d.quantity}" style="width:70px; padding:5px;" />
+                <button type="button" onclick="updateDrugQty('${d._id}')" style="background:#0284c7; color:white; border:none; padding:6px 8px; border-radius:4px; cursor:pointer;">Save</button>
+                <button type="button" onclick="deleteDrug('${d._id}')" style="background:#ef4444; color:white; border:none; padding:6px 8px; border-radius:4px; cursor:pointer;">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7">No drugs added yet.</td></tr>';
+    }
+
+    const drugSel = document.getElementById('pharmDrugSelect');
+    if (drugSel) {
+      drugSel.innerHTML = '<option value="">Select Drug...</option>' + allDrugs.map(d => {
+        const w = getDrugWarnings(d);
+        return `<option value="${d._id}" data-price="${d.unitPrice}" data-qty="${d.quantity}">${d.name} (${d.quantity} pcs) — ₹${d.unitPrice} ${w.length ? '⚠️' : ''}</option>`;
+      }).join('');
+    }
+
+    renderPharmPatientSelect();
+
+    const salesTbody = document.querySelector('#pharmSalesTable tbody');
+    if (salesTbody) {
+      salesTbody.innerHTML = allPharmacySales.map(s => `
+        <tr>
+          <td>${new Date(s.createdAt).toLocaleString()}</td>
+          <td><span class="badge-id">${s.patientCode || '-'}</span> <b>${s.patientName || '-'}</b></td>
+          <td>${s.drugName} × ${s.quantity}</td>
+          <td>₹${Number(s.subtotal || 0).toFixed(2)}</td>
+          <td>${s.discountPercent || 0}%</td>
+          <td><b>₹${Number(s.finalAmount || 0).toFixed(2)}</b></td>
+          <td><span class="${s.paymentStatus === 'Paid' ? 'badge-paid' : 'badge-pending'}">${s.paymentStatus}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7">No pharmacy sales yet.</td></tr>';
+    }
+  }
+
+  function renderPharmPatientSelect() {
+    const sel = document.getElementById('pharmPatientSelect');
+    if (!sel) return;
+    const q = (document.getElementById('pharmPatientSearch')?.value || '').trim().toLowerCase();
+    const list = allPatients.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.patientId || '').toLowerCase().includes(q) || (p.contact || '').toLowerCase().includes(q));
+    const prevVal = sel.value;
+    sel.innerHTML = '<option value="">Select Patient...</option>' + list.map(p => `<option value="${p._id}">[${p.patientId}] ${p.name} (${p.patientType || 'OP'}) - ${p.contact || ''}</option>`).join('');
+    if (list.some(p => p._id === prevVal)) sel.value = prevVal;
+    renderPharmSelectedPatientInfo();
+  }
+
+  function renderPharmSelectedPatientInfo() {
+    const box = document.getElementById('pharmSelectedPatInfo');
+    const pid = document.getElementById('pharmPatientSelect')?.value;
+    const p = allPatients.find(x => x._id === pid);
+    if (!box) return;
+    if (!p) { box.style.display = 'none'; return; }
+    const b = p.billing || {};
+    box.style.display = 'block';
+    box.innerHTML = `<b>${p.name}</b> (${p.patientId}, ${p.patientType || 'OP'}) | Age/Gender: ${p.age || '-'}/${p.gender || '-'} | Phone: ${p.contact || '-'}<br><b>Doctor:</b> ${p.doctorAssigned || '-'} | <b>Diagnosis:</b> ${p.diagnosis || 'Pending'} | <b>Prescription:</b> ${p.prescription || 'None'}<br><b>Current Pharmacy Fee:</b> ₹${b.pharmacyFee || 0} (${b.pharmacyStatus || 'Pending'}) | <b>Reg Fee:</b> ₹${b.registrationFee || 0} (${b.registrationStatus || 'Pending'})`;
+  }
+
+  function calculatePharmBill() {
+    const sel = document.getElementById('pharmDrugSelect');
+    const opt = sel?.options[sel.selectedIndex];
+    const price = parseFloat(opt?.getAttribute('data-price')) || 0;
+    const qty = Math.max(0, parseInt(document.getElementById('pharmBillQty')?.value, 10) || 0);
+    let disc = parseFloat(document.getElementById('pharmDiscountPct')?.value) || 0;
+    if (disc > 20) {
+      disc = 20;
+      document.getElementById('pharmDiscountPct').value = 20;
+    }
+    if (disc < 0) {
+      disc = 0;
+      document.getElementById('pharmDiscountPct').value = 0;
+    }
+    const subtotal = price * qty;
+    const net = subtotal - (subtotal * disc / 100);
+    if (document.getElementById('pharmSubtotal')) document.getElementById('pharmSubtotal').value = subtotal.toFixed(2);
+    if (document.getElementById('pharmNetTotal')) document.getElementById('pharmNetTotal').value = net.toFixed(2);
+  }
+
+  function showPharmacyAlerts(titleText) {
+    const items = [];
+    allDrugs.forEach(d => {
+      const w = getDrugWarnings(d);
+      if (w.length) items.push(`<div class="log-entry" style="border-left:4px solid #dc2626;"><b>${d.name}</b> (Batch: ${d.batchNo})<br>${w.join(' | ')}</div>`);
+    });
+    if (!items.length) return;
+    document.getElementById('pharmAlertTitle').innerText = titleText;
+    document.getElementById('pharmAlertBody').innerHTML = items.join('');
+    document.getElementById('pharmacyAlertModal').style.display = 'flex';
+  }
+
+  function closePharmacyAlertModal() {
+    document.getElementById('pharmacyAlertModal').style.display = 'none';
+  }
+
+  function checkDailyAnd9pmAlerts() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const openKey = `avs_pharm_open_alert_${todayKey}`;
+    if (!localStorage.getItem(openKey)) {
+      localStorage.setItem(openKey, 'shown');
+      showPharmacyAlerts('Daily Opening Warning — Low Stock / Expiring Drugs');
+    }
+
+    const now = new Date();
+    const ninePmKey = `avs_pharm_9pm_alert_${todayKey}`;
+    if (now.getHours() >= 21 && !localStorage.getItem(ninePmKey)) {
+      localStorage.setItem(ninePmKey, 'shown');
+      showPharmacyAlerts('9:00 PM Nightly Pharmacy Alert');
+    }
+
+    if (pharm9pmTimer) clearInterval(pharm9pmTimer);
+    pharm9pmTimer = setInterval(() => {
+      const t = new Date();
+      const k = `avs_pharm_9pm_alert_${t.toISOString().slice(0, 10)}`;
+      if (t.getHours() === 21 && t.getMinutes() === 0 && !localStorage.getItem(k)) {
+        localStorage.setItem(k, 'shown');
+        showPharmacyAlerts('9:00 PM Nightly Pharmacy Alert');
+      }
+    }, 30000);
+  }
+
+  document.getElementById('pharmAddDrugForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      name: document.getElementById('drugName').value.trim(),
+      batchNo: document.getElementById('drugBatch').value.trim(),
+      quantity: parseInt(document.getElementById('drugQty').value, 10) || 0,
+      unitPrice: parseFloat(document.getElementById('drugPrice').value) || 0,
+      expiryDate: document.getElementById('drugExpiry').value
+    };
+    const res = await fetch('/api/pharmacy/drugs', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('pharmAddDrugForm').reset();
+      await loadPharmacyData(false);
+    } else {
+      alert(data.message || 'Could not save drug');
+    }
+  });
+
+  async function updateDrugQty(id) {
+    const qty = parseInt(document.getElementById(`restock-${id}`).value, 10);
+    if (isNaN(qty) || qty < 0) return;
+    await fetch(`/api/pharmacy/drugs/${id}`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ quantity: qty })
+    });
+    loadPharmacyData(false);
+  }
+
+  async function deleteDrug(id) {
+    if (!confirm('Delete this drug from inventory?')) return;
+    await fetch(`/api/pharmacy/drugs/${id}`, { method: 'DELETE' });
+    loadPharmacyData(false);
+  }
+
+  document.getElementById('pharmBillForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const patientId = document.getElementById('pharmPatientSelect').value;
+    const drugId = document.getElementById('pharmDrugSelect').value;
+    const quantity = parseInt(document.getElementById('pharmBillQty').value, 10) || 0;
+    const discountPercent = parseFloat(document.getElementById('pharmDiscountPct').value) || 0;
+    const paymentStatus = document.getElementById('pharmPayStatus').value;
+
+    if (discountPercent > 20 || discountPercent < 0) {
+      alert('Discount must be between 0% and 20%.');
+      return;
+    }
+
+    const res = await fetch('/api/pharmacy/bill', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        patientId,
+        drugId,
+        quantity,
+        discountPercent,
+        paymentStatus,
+        billedBy: currentUser?.displayName || currentUser?.username || 'PHARMASIST'
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`Billed ₹${data.sale.finalAmount.toFixed(2)} and synced with Reception & Management!`);
+      document.getElementById('pharmBillForm').reset();
+      document.getElementById('pharmSubtotal').value = '0.00';
+      document.getElementById('pharmNetTotal').value = '0.00';
+      document.getElementById('pharmDiscountPct').value = '0';
+      await loadPharmacyData(false);
+    } else {
+      alert(data.message || 'Billing failed');
+    }
+  });
 
   /* NEW PATIENT APPOINTMENT FORM HANDLER */
   document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
@@ -883,7 +1297,7 @@
         <div class="card"><h3 style="margin-top:0; color:#0284c7;">Patient & Appointment Details</h3><p><b>ID:</b> ${p.patientId || '-'}<br><b>Category:</b> ${p.patientType || '-'}<br><b>Age/Gender:</b> ${p.age || '-'} / ${p.gender || '-'}<br><b>Phone:</b> ${p.contact || '-'}<br><b>Specialty / Dept:</b> ${p.department || '-'}<br><b>Doctor:</b> ${p.doctorAssigned || '-'}<br><b>Status:</b> ${p.status || 'Admitted'}</p></div>
         <div class="card"><h3 style="margin-top:0; color:#0284c7;">Vitals & Diagnosis</h3><p><b>BMI:</b> ${v.bmi || '-'}<br><b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br><b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}<br><b>Diagnosis:</b> ${p.diagnosis || 'Pending'}<br><b>Prescription:</b> ${p.prescription || 'None'}</p></div>
       </div>
-      <div class="card"><h3 style="margin-top:0; color:#0284c7;">Billing Summary</h3><div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; font-size:0.9rem;"><div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div></div></div>
+      <div class="card"><h3 style="margin-top:0; color:#0284c7;">Billing Summary</h3><div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:10px; font-size:0.9rem;"><div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Pharmacy:</b> ₹${b.pharmacyFee||0}<br><span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div></div></div>
       <div class="card"><h3 style="margin-top:0; color:#0284c7;">Laboratory Reports</h3>${labHtml}</div>
     `;
   }
@@ -907,9 +1321,8 @@
       if (data.success) {
         currentUser = data;
         localStorage.setItem('avs_user', JSON.stringify(data));
-        if (isReceptionistUser(currentUser)) {
-          localStorage.setItem('avs_active_tab', 'receptionist');
-        }
+        if (isPharmacistUser(currentUser)) localStorage.setItem('avs_active_tab', 'pharmacy');
+        else if (isReceptionistUser(currentUser)) localStorage.setItem('avs_active_tab', 'receptionist');
         applyUserRoleUI();
       } else {
         err.innerText = data.message || 'Invalid User ID or Password';
@@ -949,21 +1362,22 @@
     } else if (document.getElementById('onlineDocName')) document.getElementById('onlineDocName').readOnly = false;
 
     const role = currentUser.role;
-    const isRec = isReceptionistUser(currentUser);
 
-    if (isRec) {
+    if (isPharmacistUser(currentUser)) {
+      ['nav-receptionist','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('nav-pharmacy').style.display = 'inline-block';
+      loadPharmacyData(true).then(() => switchTab('pharmacy'));
+      return;
+    }
+
+    if (isReceptionistUser(currentUser)) {
+      ['nav-pharmacy','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
       document.getElementById('nav-receptionist').style.display = 'inline-block';
-      document.getElementById('nav-reception').style.display = 'none';
-      document.getElementById('nav-doctor').style.display = 'none';
-      document.getElementById('nav-lab').style.display = 'none';
-      document.getElementById('nav-inpatient').style.display = 'none';
-      document.getElementById('nav-online').style.display = 'none';
-      document.getElementById('nav-admin').style.display = 'none';
-      document.getElementById('nav-usermanage').style.display = 'none';
       loadReceptionistData().then(() => switchTab('receptionist'));
       return;
     }
 
+    document.getElementById('nav-pharmacy').style.display = (role === 'admin') ? 'inline-block' : 'none';
     document.getElementById('nav-receptionist').style.display = (role === 'admin') ? 'inline-block' : 'none';
     if (role === 'admin') { document.getElementById('nav-usermanage').style.display = 'inline-block'; loadUsersDirectory(); }
     else document.getElementById('nav-usermanage').style.display = 'none';
@@ -980,6 +1394,7 @@
   }
 
   function logout() {
+    if (pharm9pmTimer) { clearInterval(pharm9pmTimer); pharm9pmTimer = null; }
     localStorage.removeItem('avs_user'); localStorage.removeItem('avs_active_tab'); currentUser = null;
     document.getElementById('appContainer').style.display = 'none'; document.getElementById('mainNav').style.display = 'none'; document.getElementById('btnLogout').style.display = 'none';
     document.getElementById('loginForm').reset(); backToLanding();
@@ -1006,14 +1421,14 @@
     let paidTotal = 0, pendingTotal = 0;
     allPatients.forEach(p => {
       const b = p.billing || {};
-      const items = [
+      [
         [b.registrationFee, b.registrationStatus],
         [b.doctorFee, b.doctorFeeStatus],
         [b.inpatientCharges, b.inpatientStatus],
         [b.labTotalFee, b.labFeeStatus],
+        [b.pharmacyFee, b.pharmacyStatus],
         [b.onlineConsultFee, b.onlineConsultStatus]
-      ];
-      items.forEach(([amt, st]) => {
+      ].forEach(([amt, st]) => {
         const n = parseFloat(amt) || 0;
         if (st === 'Paid') paidTotal += n;
         else pendingTotal += n;
@@ -1022,8 +1437,8 @@
 
     if (document.getElementById('recStatWaiting')) document.getElementById('recStatWaiting').innerText = waitingList.length;
     if (document.getElementById('recStatDocAvail')) document.getElementById('recStatDocAvail').innerText = availDocs.length;
-    if (document.getElementById('recStatPaid')) document.getElementById('recStatPaid').innerText = `₹${paidTotal}`;
-    if (document.getElementById('recStatPending')) document.getElementById('recStatPending').innerText = `₹${pendingTotal}`;
+    if (document.getElementById('recStatPaid')) document.getElementById('recStatPaid').innerText = `₹${paidTotal.toFixed(2)}`;
+    if (document.getElementById('recStatPending')) document.getElementById('recStatPending').innerText = `₹${pendingTotal.toFixed(2)}`;
 
     const waitTbody = document.querySelector('#recWaitingTable tbody');
     if (waitTbody) {
@@ -1036,7 +1451,7 @@
             <td>${p.contact || '-'}</td>
             <td>${p.age || '-'}y / ${p.gender || '-'}</td>
             <td>${p.doctorAssigned || p.department || '-'}</td>
-            <td>₹${b.registrationFee || 0} <span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></td>
+            <td>Reg: ₹${b.registrationFee || 0} <span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span><br>Pharm: ₹${b.pharmacyFee || 0} <span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></td>
             <td><button onclick="markOpCalled('${p._id}')" style="background:#16a34a; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Call In</button></td>
           </tr>
         `;
@@ -1106,12 +1521,15 @@
       const b = p.billing || {};
       const curFee = parseFloat(b.registrationFee) || 0;
       const curStatus = b.registrationStatus || 'Pending';
+      const pharmFee = parseFloat(b.pharmacyFee) || 0;
+      const pharmStatus = b.pharmacyStatus || 'Pending';
       return `
         <tr>
           <td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId || 'N/A'}</span><br><b>${p.name}</b></td>
           <td>${p.contact || '-'}</td>
           <td>Registration Fee</td>
           <td><b id="curAmt-${p._id}">₹${curFee}</b></td>
+          <td>₹${pharmFee.toFixed(2)}<br><button onclick="togglePayment('${p._id}','pharmacyStatus','${pharmStatus==='Paid'?'Pending':'Paid'}')" class="${pharmStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${pharmStatus}</button></td>
           <td>
             <select id="payStatus-${p._id}" style="padding:6px; width:auto;">
               <option value="Pending" ${curStatus === 'Pending' ? 'selected' : ''}>Pending</option>
@@ -1126,31 +1544,17 @@
           </td>
         </tr>
       `;
-    }).join('') || '<tr><td colspan="6">No matching patients found.</td></tr>';
+    }).join('') || '<tr><td colspan="7">No matching patients found.</td></tr>';
   }
 
   async function receptionistUpdatePayment(patientId, currentFee) {
     const addVal = parseFloat(document.getElementById(`addAmt-${patientId}`).value) || 0;
     const newStatus = document.getElementById(`payStatus-${patientId}`).value;
-
-    if (addVal < 0) {
-      alert("Payment amount cannot be reduced.");
-      return;
-    }
-
-    const updatedFee = currentFee + addVal;
-    if (updatedFee < currentFee) {
-      alert("Payment amount cannot be reduced.");
-      return;
-    }
-
+    if (addVal < 0) { alert("Payment amount cannot be reduced."); return; }
     const res = await fetch(`${API_URL}/${patientId}/receptionist-payment`, {
       method: 'PUT',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        addAmount: addVal,
-        registrationStatus: newStatus
-      })
+      body: JSON.stringify({ addAmount: addVal, registrationStatus: newStatus })
     });
     const data = await res.json();
     if (data.success) {
@@ -1212,7 +1616,7 @@
 
   const storedUser = localStorage.getItem('avs_user');
   const storedPatient = localStorage.getItem('avs_patient_session');
-  if (storedUser) { currentUser = JSON.parse(storedUser); applyUserRoleUI(); loadUsersDirectory(); }
+  if (storedUser) { currentUser = JSON.parse(storedUser); applyUserRoleUI(); if (currentUser.role === 'admin') loadUsersDirectory(); }
   else if (storedPatient) { renderPatientPortal(JSON.parse(storedPatient)); }
 
   async function loadUsersDirectory() {
@@ -1294,7 +1698,7 @@
     document.getElementById('modalPatDemographics').innerHTML = `<b>Primary Phone:</b> ${p.contact || '-'}<br><b>Alternate Phone:</b> ${p.altContact || '-'}<br><b>Guardian Phone:</b> ${p.guardianContact || '-'}<br><b>Department:</b> ${p.department || '-'}`;
     document.getElementById('modalPatVitals').innerHTML = `<b>Height/Weight:</b> ${v.heightCm || '-'}cm / ${v.weightKg || '-'}kg<br><b>BMI:</b> ${v.bmi || '-'}<br><b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br><b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}`;
     document.getElementById('modalPatHabits').innerHTML = `<b>Smoking:</b> ${p.smoking || 'No'}<br><b>Alcohol:</b> ${p.alcohol || 'No'}<br><b>Drugs:</b> ${p.otherDrugs || 'No'}<br><b>Cardiac History:</b> ${p.cardiacHistory || 'No'}`;
-    document.getElementById('modalPatBilling').innerHTML = `<div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>`;
+    document.getElementById('modalPatBilling').innerHTML = `<div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Pharmacy:</b> ₹${b.pharmacyFee||0}<br><span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>`;
     document.getElementById('modalPatLabs').innerHTML = (p.labOrders && p.labOrders.length) ? p.labOrders.map(o => `<div style="padding:6px 0; border-bottom:1px solid #e2e8f0;"><b>${o.testName}</b> (₹${o.cost}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br><small style="color:#64748b;">${o.resultNotes || 'Pending'} ${o.attachedFile ? `| <a href="${o.attachedFile}" download style="color:#0284c7;">Download Report</a>` : ''}</small></div>`).join('') : '<p style="color:#64748b; margin:0;">No lab orders recorded.</p>';
     document.getElementById('modalPatDailyNotes').innerHTML = (p.dailyUpdates && p.dailyUpdates.length) ? p.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}</div>`).join('') : '<p style="color:#64748b; margin:0;">No progress notes logged.</p>';
     document.getElementById('modalPatMeds').innerHTML = (p.medicationAdministration && p.medicationAdministration.length) ? p.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})</div>`).join('') : '<p style="color:#64748b; margin:0;">No medication logs.</p>';
@@ -1308,7 +1712,8 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     if (document.getElementById(tabName)) { document.getElementById(tabName).style.display = 'block'; document.getElementById(tabName).classList.add('active'); }
     if (document.getElementById(`nav-${tabName}`)) document.getElementById(`nav-${tabName}`).classList.add('active');
-    if (tabName === 'receptionist') loadReceptionistData();
+    if (tabName === 'pharmacy') loadPharmacyData(false);
+    else if (tabName === 'receptionist') loadReceptionistData();
     else loadPatients();
   }
   function calculateBMI() {
@@ -1320,7 +1725,7 @@
   function addLabTestRow() { const d = document.createElement('div'); d.className = 'lab-test-row'; d.style = 'display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;'; d.innerHTML = `<input type="text" class="lab-test-name" placeholder="Test Name (e.g. CBC, Lipid Profile, X-Ray)" /><input type="number" class="lab-test-cost" placeholder="Cost (₹)" value="0" />`; document.getElementById('labTestsContainer').appendChild(d); }
 
   async function loadPatients() {
-    try { const res = await fetch(API_URL); allPatients = (await res.json()).data || []; renderReception(); renderDoctorConsole(); renderInpatientDropdown(); renderLabPortal(); renderAdminDashboard(); }
+    try { const res = await fetch(API_URL); allPatients = (await res.json()).data || []; renderReception(); renderDoctorConsole(); renderInpatientDropdown(); renderLabPortal(); renderAdminDashboard(); if (document.getElementById('receptionist').classList.contains('active')) renderReceptionistPortal(); }
     catch (err) { console.error("Error loading patients:", err); }
   }
   function renderReception() {
@@ -1371,13 +1776,13 @@
   }
   function renderAdminDashboard() {
     let col = 0, pen = 0; const add = (f, s) => { const n = parseFloat(f)||0; if (s==='Paid') col+=n; else pen+=n; };
-    allPatients.forEach(p => { const b = p.billing||{}; add(b.registrationFee, b.registrationStatus); add(b.doctorFee, b.doctorFeeStatus); add(b.inpatientCharges, b.inpatientStatus); add(b.labTotalFee, b.labFeeStatus); add(b.onlineConsultFee, b.onlineConsultStatus); });
-    if (document.getElementById('statTotalRev')) document.getElementById('statTotalRev').innerText = `₹${col}`;
-    if (document.getElementById('statPendingRev')) document.getElementById('statPendingRev').innerText = `₹${pen}`;
-    if (document.getElementById('statExpectedRev')) document.getElementById('statExpectedRev').innerText = `₹${col+pen}`;
+    allPatients.forEach(p => { const b = p.billing||{}; add(b.registrationFee, b.registrationStatus); add(b.doctorFee, b.doctorFeeStatus); add(b.inpatientCharges, b.inpatientStatus); add(b.labTotalFee, b.labFeeStatus); add(b.pharmacyFee, b.pharmacyStatus); add(b.onlineConsultFee, b.onlineConsultStatus); });
+    if (document.getElementById('statTotalRev')) document.getElementById('statTotalRev').innerText = `₹${col.toFixed(2)}`;
+    if (document.getElementById('statPendingRev')) document.getElementById('statPendingRev').innerText = `₹${pen.toFixed(2)}`;
+    if (document.getElementById('statExpectedRev')) document.getElementById('statExpectedRev').innerText = `₹${(col+pen).toFixed(2)}`;
     if (document.getElementById('statAdmitted')) document.getElementById('statAdmitted').innerText = allPatients.filter(p => !['Discharged','D5 (Deceased)','Self Discharge','Forcibly Discharged'].includes(p.status)).length;
     const tb = document.querySelector('#adminTable tbody'); if (!tb) return; const isMaster = currentUser && currentUser.isMasterController;
-    tb.innerHTML = allPatients.map(p => { const b = p.billing||{}, v = p.vitals||{}, tot = (parseFloat(b.registrationFee)||0)+(parseFloat(b.doctorFee)||0)+(parseFloat(b.inpatientCharges)||0)+(parseFloat(b.labTotalFee)||0)+(parseFloat(b.onlineConsultFee)||0); return `<tr><td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId||'N/A'}</span></td><td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age||'-'}y / ${p.gender?p.gender[0]:'M'})<br><small style="color:#64748b;">Primary: ${p.contact||'No contact'}</small><br><small style="color:#64748b;">Status: <b style="color:${p.status==='D5 (Deceased)'?'#ef4444':'#16a34a'}">${p.status||'Admitted'}</b></small></td><td>${p.patientType||'Out Patient'}</td><td>${p.doctorAssigned||'Unassigned'}</td><td><b>CC:</b> ${p.chiefComplaint||'-'}<br><small>Duration: ${p.symptomDurationDays?p.symptomDurationDays+' days':'-'}</small></td><td><small>BMI: ${v.bmi||'-'}<br>BP: ${v.bp||'-'}, Temp: ${v.temperature||'-'}</small></td><td>₹${b.registrationFee||0}<br><button onclick="togglePayment('${p._id}','registrationStatus','${b.registrationStatus==='Paid'?'Pending':'Paid'}')" class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button></td><td>₹${b.doctorFee||0}<br><button onclick="togglePayment('${p._id}','doctorFeeStatus','${b.doctorFeeStatus==='Paid'?'Pending':'Paid'}')" class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button></td><td>₹${b.inpatientCharges||0}<br><button onclick="togglePayment('${p._id}','inpatientStatus','${b.inpatientStatus==='Paid'?'Pending':'Paid'}')" class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button></td><td>₹${b.labTotalFee||0}</td><td>₹${b.onlineConsultFee||0}<br><button onclick="togglePayment('${p._id}','onlineConsultStatus','${b.onlineConsultStatus==='Paid'?'Pending':'Paid'}')" class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button></td><td><b style="color:#0284c7;">₹${tot}</b></td><td>${isMaster ? `<button onclick="openMasterEditPatientModal('${p._id}')" style="background:#0284c7; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>` : ''}<button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button></td></tr>`; }).join('') || '<tr><td colspan="13">No patient records found.</td></tr>';
+    tb.innerHTML = allPatients.map(p => { const b = p.billing||{}, v = p.vitals||{}, tot = (parseFloat(b.registrationFee)||0)+(parseFloat(b.doctorFee)||0)+(parseFloat(b.inpatientCharges)||0)+(parseFloat(b.labTotalFee)||0)+(parseFloat(b.pharmacyFee)||0)+(parseFloat(b.onlineConsultFee)||0); return `<tr><td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId||'N/A'}</span></td><td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age||'-'}y / ${p.gender?p.gender[0]:'M'})<br><small style="color:#64748b;">Primary: ${p.contact||'No contact'}</small><br><small style="color:#64748b;">Status: <b style="color:${p.status==='D5 (Deceased)'?'#ef4444':'#16a34a'}">${p.status||'Admitted'}</b></small></td><td>${p.patientType||'Out Patient'}</td><td>${p.doctorAssigned||'Unassigned'}</td><td><b>CC:</b> ${p.chiefComplaint||'-'}<br><small>Duration: ${p.symptomDurationDays?p.symptomDurationDays+' days':'-'}</small></td><td><small>BMI: ${v.bmi||'-'}<br>BP: ${v.bp||'-'}, Temp: ${v.temperature||'-'}</small></td><td>₹${b.registrationFee||0}<br><button onclick="togglePayment('${p._id}','registrationStatus','${b.registrationStatus==='Paid'?'Pending':'Paid'}')" class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button></td><td>₹${b.doctorFee||0}<br><button onclick="togglePayment('${p._id}','doctorFeeStatus','${b.doctorFeeStatus==='Paid'?'Pending':'Paid'}')" class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button></td><td>₹${b.inpatientCharges||0}<br><button onclick="togglePayment('${p._id}','inpatientStatus','${b.inpatientStatus==='Paid'?'Pending':'Paid'}')" class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button></td><td>₹${b.labTotalFee||0}</td><td>₹${(parseFloat(b.pharmacyFee)||0).toFixed(2)}<br><button onclick="togglePayment('${p._id}','pharmacyStatus','${b.pharmacyStatus==='Paid'?'Pending':'Paid'}')" class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.pharmacyStatus||'Pending'}</button></td><td>₹${b.onlineConsultFee||0}<br><button onclick="togglePayment('${p._id}','onlineConsultStatus','${b.onlineConsultStatus==='Paid'?'Pending':'Paid'}')" class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button></td><td><b style="color:#0284c7;">₹${tot.toFixed(2)}</b></td><td>${isMaster ? `<button onclick="openMasterEditPatientModal('${p._id}')" style="background:#0284c7; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>` : ''}<button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button></td></tr>`; }).join('') || '<tr><td colspan="14">No patient records found.</td></tr>';
   }
   async function togglePayment(id, field, status) { await fetch(`${API_URL}/${id}/payment-status`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ field, status }) }); loadPatients(); }
   async function markPatientD5() {
