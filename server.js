@@ -44,6 +44,8 @@ const DoctorAvailability = mongoose.model('DoctorAvailability', doctorAvailabili
 
 const pharmacyDrugSchema = new mongoose.Schema({
   name: { type: String, required: true },
+  drugType: { type: String, default: 'Tablet' },
+  combinationName: { type: String, default: '' },
   batchNo: { type: String, default: '' },
   quantity: { type: Number, required: true, default: 0 },
   unitPrice: { type: Number, required: true, default: 0 },
@@ -57,6 +59,8 @@ const pharmacySaleSchema = new mongoose.Schema({
   patientCode: String,
   patientName: String,
   drugName: String,
+  drugType: { type: String, default: 'Tablet' },
+  combinationName: { type: String, default: '' },
   quantity: Number,
   unitPrice: Number,
   subtotal: Number,
@@ -184,6 +188,8 @@ app.post('/api/login', async (req, res) => {
 });
 
 // PHARMACY ENDPOINTS
+const COMBO_TYPES = ['Tablet', 'Syrup', 'Gel', 'Cream'];
+
 app.get('/api/pharmacy/drugs', async (req, res) => {
   try {
     const drugs = await PharmacyDrug.find({}).sort({ expiryDate: 1, name: 1 });
@@ -193,9 +199,16 @@ app.get('/api/pharmacy/drugs', async (req, res) => {
 
 app.post('/api/pharmacy/drugs', async (req, res) => {
   try {
-    const { name, batchNo, quantity, unitPrice, expiryDate } = req.body;
+    const { name, drugType, combinationName, batchNo, quantity, unitPrice, expiryDate } = req.body;
+    const typeClean = (drugType || 'Tablet').trim();
+    const comboClean = (combinationName || '').trim();
+    if (COMBO_TYPES.includes(typeClean) && !comboClean) {
+      return res.status(400).json({ success: false, message: 'Combination drug name is required for Tablet, Syrup, Gel, or Cream.' });
+    }
     const drug = await new PharmacyDrug({
       name: (name || '').trim(),
+      drugType: typeClean,
+      combinationName: comboClean,
       batchNo: (batchNo || '').trim(),
       quantity: Math.max(0, parseInt(quantity, 10) || 0),
       unitPrice: Math.max(0, parseFloat(unitPrice) || 0),
@@ -208,8 +221,21 @@ app.post('/api/pharmacy/drugs', async (req, res) => {
 
 app.put('/api/pharmacy/drugs/:id', async (req, res) => {
   try {
-    const qty = Math.max(0, parseInt(req.body.quantity, 10) || 0);
-    const drug = await PharmacyDrug.findByIdAndUpdate(req.params.id, { $set: { quantity: qty, updatedAt: new Date() } }, { new: true });
+    const { name, drugType, combinationName, batchNo, quantity, unitPrice, expiryDate } = req.body;
+    const updateDoc = { updatedAt: new Date() };
+    if (name !== undefined) updateDoc.name = name.trim();
+    if (drugType !== undefined) updateDoc.drugType = drugType.trim();
+    if (combinationName !== undefined) updateDoc.combinationName = combinationName.trim();
+    if (batchNo !== undefined) updateDoc.batchNo = batchNo.trim();
+    if (quantity !== undefined) updateDoc.quantity = Math.max(0, parseInt(quantity, 10) || 0);
+    if (unitPrice !== undefined) updateDoc.unitPrice = Math.max(0, parseFloat(unitPrice) || 0);
+    if (expiryDate) updateDoc.expiryDate = new Date(expiryDate);
+
+    if (updateDoc.drugType && COMBO_TYPES.includes(updateDoc.drugType) && !updateDoc.combinationName) {
+      return res.status(400).json({ success: false, message: 'Combination drug name is required for Tablet, Syrup, Gel, or Cream.' });
+    }
+
+    const drug = await PharmacyDrug.findByIdAndUpdate(req.params.id, { $set: updateDoc }, { new: true });
     if (!drug) return res.status(404).json({ success: false, message: 'Drug not found' });
     res.json({ success: true, drug });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
@@ -224,7 +250,7 @@ app.delete('/api/pharmacy/drugs/:id', async (req, res) => {
 
 app.get('/api/pharmacy/sales', async (req, res) => {
   try {
-    const sales = await PharmacySale.find({}).sort({ createdAt: -1 }).limit(100);
+    const sales = await PharmacySale.find({}).sort({ createdAt: -1 }).limit(200);
     res.json({ success: true, sales });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 });
@@ -238,10 +264,7 @@ app.post('/api/pharmacy/bill', async (req, res) => {
     if (qty <= 0) return res.status(400).json({ success: false, message: 'Quantity must be greater than 0.' });
     if (disc < 0 || disc > 20) return res.status(400).json({ success: false, message: 'Discount must be between 0% and 20%.' });
 
-    const [patient, drug] = await Promise.all([
-      Patient.findById(patientId),
-      PharmacyDrug.findById(drugId)
-    ]);
+    const [patient, drug] = await Promise.all([Patient.findById(patientId), PharmacyDrug.findById(drugId)]);
     if (!patient) return res.status(404).json({ success: false, message: 'Patient not found.' });
     if (!drug) return res.status(404).json({ success: false, message: 'Drug not found.' });
     if (drug.quantity < qty) return res.status(400).json({ success: false, message: `Insufficient stock. Only ${drug.quantity} pcs available.` });
@@ -262,6 +285,8 @@ app.post('/api/pharmacy/bill', async (req, res) => {
       patientCode: patient.patientId,
       patientName: patient.name,
       drugName: drug.name,
+      drugType: drug.drugType || 'Tablet',
+      combinationName: drug.combinationName || '',
       quantity: qty,
       unitPrice: drug.unitPrice,
       subtotal,
