@@ -114,10 +114,9 @@ async function syncDoctorsAvailability() {
       await DoctorAvailability.findOneAndUpdate(
         { username: d.username },
         {
+          $set: { displayName: d.displayName, defaultRegNo: d.defaultRegNo || '' },
           $setOnInsert: {
             username: d.username,
-            displayName: d.displayName,
-            defaultRegNo: d.defaultRegNo || '',
             specialty: d.department || 'MD General Medicine',
             status: 'Available',
             note: ''
@@ -253,6 +252,9 @@ app.post('/api/staff-fingerprints', async (req, res) => {
 app.put('/api/staff-fingerprints/:id', async (req, res) => {
   try {
     const updateDoc = {};
+    if (req.body.displayName !== undefined && req.body.displayName.trim()) {
+      updateDoc.displayName = req.body.displayName.trim().toUpperCase();
+    }
     if (req.body.fingerprintId !== undefined) {
       updateDoc.fingerprintId = req.body.fingerprintId.trim();
       updateDoc.fingerprintRegisteredAt = updateDoc.fingerprintId ? new Date() : null;
@@ -267,6 +269,7 @@ app.put('/api/staff-fingerprints/:id', async (req, res) => {
       { new: true, select: '-password -passwordPlain' }
     );
     if (!updated) return res.status(404).json({ success: false, message: 'Employee not found.' });
+    await syncDoctorsAvailability();
     res.json({ success: true, message: `Fingerprint & details saved for ${updated.displayName}!`, staff: updated });
   } catch (err) { res.status(400).json({ success: false, message: err.message }); }
 });
