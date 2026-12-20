@@ -13,16 +13,13 @@
     nav button.active { background-color: #0284c7; color: white; border-color: #0284c7; }
     .container { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
-    
     .tab-content { display: none !important; }
     .tab-content.active { display: block !important; }
-
-    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
+    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; }
     .section-title { font-size: 1rem; font-weight: 700; color: #0284c7; margin: 18px 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box; }
-    input[readonly] { background-color: #e2e8f0; color: #334155; cursor: not-allowed; font-weight: bold; }
     .btn-submit { background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
@@ -30,576 +27,387 @@
     .badge-id { background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
     .badge-paid { background-color: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-pending { background-color: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
-    .badge-danger { background-color: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-avail { background-color: #16a34a; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-unavail { background-color: #ef4444; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #cbd5e1; }
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
-    .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
-
-    #landingOverlay, #patientChoiceOverlay, #oldPatientLoginOverlay, #appointmentPortalOverlay, #loginOverlay, #editAttendanceModal {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; box-sizing: border-box; overflow-y: auto;
-    }
-    #editAttendanceModal { background: rgba(15, 23, 42, 0.92); }
-    .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 520px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
-    .landing-card { background: #ffffff; border-radius: 16px; padding: 40px 32px; width: 100%; max-width: 740px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); text-align: center; }
-    .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
-    @media (max-width: 640px) { .portal-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr 1fr; } }
-    .portal-choice { border: 2px solid #e2e8f0; border-radius: 12px; padding: 28px 20px; cursor: pointer; transition: all 0.2s ease; background: #f8fafc; text-align: center; }
-    .portal-choice:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2,132,199,0.15); }
-    .portal-choice.patient:hover { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 8px 20px rgba(22,163,74,0.15); }
-    .portal-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
-    .btn-back { background: transparent; border: none; color: #64748b; font-weight: 600; cursor: pointer; margin-top: 18px; font-size: 0.9rem; }
-    .fingerprint-btn { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; border: none; padding: 14px 24px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
-    .fingerprint-btn.out { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
+    .box { background: #ffffff; border-radius: 16px; padding: 36px; width: 100%; max-width: 740px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+    .choice { border: 2px solid #e2e8f0; border-radius: 12px; padding: 24px; cursor: pointer; background: #f8fafc; }
+    .btn-link { background: transparent; border: none; color: #64748b; font-weight: 600; cursor: pointer; margin-top: 16px; }
+    .fp-btn { background: #16a34a; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .fp-btn.out { background: #dc2626; }
+    @media (max-width: 700px) { .grid-2, .stats-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
-  <!-- MASTER CONTROLLER EDIT ATTENDANCE MODAL -->
-  <div id="editAttendanceModal">
-    <div class="login-box" style="max-width:480px; text-align:left;">
-      <h3 style="margin-top:0; color:#0284c7;">Edit Attendance Record (Master Only)</h3>
-      <form id="editAttendanceForm">
-        <input type="hidden" id="editAttId" />
-        <div class="form-group">
-          <label>Staff Member</label>
-          <input type="text" id="editAttStaff" readonly />
-        </div>
-        <div class="form-group">
-          <label>Punch-In Time</label>
-          <input type="datetime-local" id="editAttIn" required />
-        </div>
-        <div class="form-group">
-          <label>Punch-Out Time</label>
-          <input type="datetime-local" id="editAttOut" />
-        </div>
-        <div style="display:flex; gap:10px; margin-top:14px;">
-          <button type="submit" class="btn-submit" style="margin-top:0;">Save Correction</button>
-          <button type="button" onclick="closeEditAttModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 1. FIRST PAGE: ONLY PATIENT LOGIN AND HOSPITAL MANAGEMENT -->
-  <div id="landingOverlay" style="display:flex;">
-    <div class="landing-card">
+  <div id="landingOverlay" class="overlay" style="display:flex;">
+    <div class="box">
       <h1 style="margin:0; color:#0284c7; font-size:2rem;">AVS HOSPITALS</h1>
-      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.9</span></p>
-      <div class="portal-grid">
-        <div class="portal-choice patient" onclick="openPatientChoice()">
-          <span class="portal-icon">🧑‍⚕️</span>
+      <p style="color:#64748b;">Hospital Management System • Build v2.0</p>
+      <div class="grid-2">
+        <div class="choice" onclick="showOverlay('patientChoiceOverlay')">
           <h3>Patient Login</h3>
-          <p>Continue as a New Patient or Old Patient.</p>
-          <div style="margin-top:16px; background:#16a34a; color:white; padding:10px; border-radius:6px; font-weight:600;">Patient Login →</div>
+          <p>New Patient appointment or Old Patient lookup.</p>
         </div>
-        <div class="portal-choice" onclick="openStaffLogin()">
-          <span class="portal-icon">🏥</span>
+        <div class="choice" onclick="showOverlay('loginOverlay')">
           <h3>Hospital Management</h3>
-          <p>Sign in for Staff, Receptionist, Pharmacist, and Attendance.</p>
-          <div style="margin-top:16px; background:#0284c7; color:white; padding:10px; border-radius:6px; font-weight:600;">Hospital Management →</div>
+          <p>Staff, Receptionist, Pharmacist, Admin &amp; Attendance.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 2. PATIENT CHOICE -->
-  <div id="patientChoiceOverlay">
-    <div class="landing-card">
-      <h1 style="margin:0; color:#16a34a; font-size:1.8rem;">Patient Login</h1>
-      <p style="color:#64748b; margin:8px 0 0 0;">Select your patient status</p>
-      <div class="portal-grid">
-        <div class="portal-choice" onclick="openAppointmentPortal()">
-          <span class="portal-icon">🆕</span>
+  <div id="patientChoiceOverlay" class="overlay">
+    <div class="box">
+      <h2 style="margin:0; color:#16a34a;">Patient Login</h2>
+      <div class="grid-2">
+        <div class="choice" onclick="openAppointmentPortal()">
           <h3>New Patient</h3>
-          <p>Book an appointment and check live doctor availability.</p>
-          <div style="margin-top:16px; background:#0284c7; color:white; padding:10px; border-radius:6px; font-weight:600;">New Patient →</div>
+          <p>Book an appointment with live doctor status.</p>
         </div>
-        <div class="portal-choice patient" onclick="openOldPatientLogin()">
-          <span class="portal-icon">📋</span>
+        <div class="choice" onclick="showOverlay('oldPatientLoginOverlay')">
           <h3>Old Patient</h3>
-          <p>Log in with your Patient ID and mobile number.</p>
-          <div style="margin-top:16px; background:#16a34a; color:white; padding:10px; border-radius:6px; font-weight:600;">Old Patient →</div>
+          <p>View records using Patient ID and phone number.</p>
         </div>
       </div>
-      <button type="button" class="btn-back" onclick="backToLanding()">← Back to Home</button>
+      <button class="btn-link" onclick="showOverlay('landingOverlay')">← Back</button>
     </div>
   </div>
 
-  <!-- 3. APPOINTMENT PORTAL (WITH LIVE DOCTOR AVAILABILITY) -->
-  <div id="appointmentPortalOverlay">
-    <div class="login-box" style="max-width:540px; text-align:left;">
-      <h2 style="margin:0; color:#0284c7; text-align:center;">Appointment Portal</h2>
-      <p style="color:#64748b; font-size:0.9rem; margin:6px 0 18px 0; text-align:center;">Doctors who punch in via fingerprint show <b>Available</b> automatically</p>
+  <div id="appointmentPortalOverlay" class="overlay">
+    <div class="box" style="max-width:520px; text-align:left;">
+      <h2 style="margin-top:0; color:#0284c7; text-align:center;">Appointment Portal</h2>
       <form id="appointmentForm">
         <div class="form-group"><label>Full Name</label><input type="text" id="apptName" required /></div>
         <div class="form-group"><label>Mobile Number</label><input type="tel" id="apptPhone" required /></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="grid-2" style="margin-top:0;">
           <div class="form-group"><label>Age</label><input type="number" id="apptAge" min="0" max="130" required /></div>
           <div class="form-group"><label>Gender</label><select id="apptGender" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
         </div>
         <div class="form-group">
-          <label>Doctor / Specialty</label>
-          <select id="apptSpecialty" required><option value="MD General Medicine">General Medicine (MD)</option></select>
+          <label>Doctor / Specialty (MD &amp; Surgical)</label>
+          <select id="apptSpecialty" required>
+            <option value="MD General Medicine">General Medicine (MD)</option>
+            <option value="MD Pediatrics">Pediatrics (MD)</option>
+            <option value="MD Dermatology">Dermatology (MD)</option>
+            <option value="MD Psychiatry">Psychiatry (MD)</option>
+            <option value="Plastic Surgery (MCh)">Plastic Surgery (MCh)</option>
+            <option value="General Surgery (MS)">General Surgery (MS)</option>
+            <option value="Orthopedics (MS)">Orthopedics (MS)</option>
+            <option value="Cardiology (DM)">Cardiology (DM)</option>
+          </select>
         </div>
-        <div id="opLiveDoctorsBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; margin-bottom:12px; font-size:0.84rem;"></div>
+        <div id="opLiveDoctorsBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:0.85rem;"></div>
         <button type="submit" class="btn-submit" style="background:#0284c7;">Book Appointment</button>
       </form>
-      <div style="text-align:center;"><button type="button" class="btn-back" onclick="openPatientChoice()">← Back</button></div>
+      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('patientChoiceOverlay')">← Back</button></div>
     </div>
   </div>
 
-  <!-- 4. OLD PATIENT LOGIN -->
-  <div id="oldPatientLoginOverlay">
-    <div class="login-box" style="max-width:390px;">
-      <h2 style="margin-top:0; color:#16a34a;">Old Patient Login</h2>
-      <form id="patientLoginForm">
-        <div class="form-group" style="text-align:left;"><label>Patient ID</label><input type="text" id="patLoginId" placeholder="OP-0001" required /></div>
-        <div class="form-group" style="text-align:left;"><label>Registered Phone</label><input type="text" id="patLoginPhone" required /></div>
-        <p id="patLoginError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
-        <button type="submit" class="btn-submit" style="background:#16a34a;">View My Records</button>
+  <div id="oldPatientLoginOverlay" class="overlay">
+    <div class="box" style="max-width:400px; text-align:left;">
+      <h2 style="margin-top:0; color:#16a34a; text-align:center;">Old Patient Login</h2>
+      <form id="oldPatientForm">
+        <div class="form-group"><label>Patient ID</label><input type="text" id="oldPatId" placeholder="OP-0001" required /></div>
+        <div class="form-group"><label>Registered Phone</label><input type="text" id="oldPatPhone" required /></div>
+        <p id="oldPatErr" style="color:#dc2626; display:none;"></p>
+        <button type="submit" class="btn-submit">View Records</button>
       </form>
-      <button type="button" class="btn-back" onclick="openPatientChoice()">← Back</button>
+      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('patientChoiceOverlay')">← Back</button></div>
     </div>
   </div>
 
-  <!-- 5. STAFF LOGIN -->
-  <div id="loginOverlay">
-    <div class="login-box" style="max-width:390px;">
-      <h2 style="margin-top:0; color:#0284c7;">Hospital Management Login</h2>
-      <form id="loginForm">
-        <div class="form-group" style="text-align:left;"><label>User ID / Username</label><input type="text" id="loginUsername" placeholder="e.g. DRFELIXJOELRAJ, RECEPTIONIST00001" required /></div>
-        <div class="form-group" style="text-align:left;"><label>Password</label><input type="password" id="loginPassword" required /></div>
-        <p id="loginError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
+  <div id="loginOverlay" class="overlay">
+    <div class="box" style="max-width:400px; text-align:left;">
+      <h2 style="margin-top:0; color:#0284c7; text-align:center;">Hospital Management Login</h2>
+      <form id="staffLoginForm">
+        <div class="form-group"><label>User ID</label><input type="text" id="loginUsername" placeholder="RECEPTIONIST00001 / PHARMASIST0001 / DRFELIXJOELRAJ" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required /></div>
+        <p id="loginErr" style="color:#dc2626; display:none;"></p>
         <button type="submit" class="btn-submit" style="background:#0284c7;">Log In</button>
       </form>
-      <button type="button" class="btn-back" onclick="backToLanding()">← Back to Home</button>
+      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('landingOverlay')">← Back</button></div>
     </div>
   </div>
 
   <header>
     <h1>AVS HOSPITALS Management System</h1>
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
       <nav id="mainNav" style="display:none;">
+        <button id="nav-receptionist" onclick="switchTab('receptionist')">Receptionist</button>
+        <button id="nav-pharmacy" onclick="switchTab('pharmacy')">Pharmacy</button>
         <button id="nav-attendance" onclick="switchTab('attendance')">Fingerprint Attendance</button>
-        <button id="nav-receptionist" onclick="switchTab('receptionist')" style="display:none;">Receptionist Portal</button>
-        <button id="nav-admin" onclick="switchTab('admin')" style="display:none;">Master Portal</button>
+        <button id="nav-patients" onclick="switchTab('patients')">Patients</button>
       </nav>
-      <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
+      <button id="btnLogout" onclick="logout()" style="display:none; background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer;">Logout</button>
     </div>
   </header>
 
-  <div class="container" id="appContainer" style="display:none;">
+  <div id="appContainer" class="container" style="display:none;">
     <div class="welcome-banner">
-      <span id="welcomeBoardText">WELCOME</span>
-      <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px;"></span>
+      <span id="welcomeText">WELCOME</span>
+      <span id="roleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px;"></span>
     </div>
 
-    <!-- FINGERPRINT ATTENDANCE TAB -->
-    <div id="attendance" class="tab-content active">
-      <div class="stats-grid">
-        <div class="stat-card"><h3 id="attStatMonth">-</h3><p>Active Month (1st → Last Day)</p></div>
-        <div class="stat-card"><h3 id="attStatPresent" style="color:#16a34a;">0</h3><p>Currently Punched In</p></div>
-        <div class="stat-card"><h3 id="attStatHours">0.00 h</h3><p>Total Duty Hours (Month)</p></div>
-        <div class="stat-card"><h3 id="attStatDays" style="color:#0284c7;">0.00 d</h3><p>Total Duty Days (Hours ÷ 8)</p></div>
-      </div>
-
-      <!-- BIOMETRIC PUNCH CARD -->
-      <div class="card" style="border: 2px solid #16a34a;">
-        <h2 style="margin-top:0;">Fingerprint Biometric Punch-In / Punch-Out</h2>
-        <p style="color:#64748b; font-size:0.9rem; margin-top:0;">
-          Every <b>8 hours = 1 day</b> of attendance. When a <b>Doctor</b> punches in, their OP page automatically switches to <span class="badge-avail">Available</span>. Punching out switches them to <span class="badge-unavail">Unavailable</span>.
-        </p>
-        <div style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
-          <div class="form-group" style="margin-bottom:0; min-width:220px;">
-            <label>Staff / Doctor Fingerprint ID</label>
-            <input type="text" id="fpUserInput" placeholder="e.g. DRFELIXJOELRAJ" />
-          </div>
-          <button type="button" class="fingerprint-btn" onclick="fingerprintPunch('in')">👆 Punch In (Fingerprint)</button>
-          <button type="button" class="fingerprint-btn out" onclick="fingerprintPunch('out')">🖐️ Punch Out (Fingerprint)</button>
-        </div>
-        <p id="fpStatusMsg" style="margin:12px 0 0 0; font-weight:600; font-size:0.92rem;"></p>
-      </div>
-
-      <!-- MONTHLY FILTER & EXCEL EXPORT -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <label style="margin:0;">Select Month:</label>
-            <input type="month" id="attMonthPicker" style="width:auto;" onchange="loadAttendanceData()" />
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button onclick="loadAttendanceData()" style="background:#0284c7; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-weight:600;">🔄 Refresh</button>
-            <button onclick="downloadAttendanceExcel()" style="background:#16a34a; color:white; border:none; padding:10px 16px; border-radius:6px; cursor:pointer; font-weight:700;">📥 Download Excel (.xlsx)</button>
-          </div>
-        </div>
-
-        <div class="section-title">Monthly Summary (Hourly Calculation &amp; 8-Hour Day Conversion)</div>
-        <div style="overflow-x:auto;">
-          <table id="attSummaryTable">
-            <thead>
-              <tr>
-                <th>Staff / Doctor</th>
-                <th>Role</th>
-                <th>Total Sessions</th>
-                <th>Total Duty Hours (Hourly)</th>
-                <th>Calculated Days (Hours ÷ 8)</th>
-                <th>Current OP Status</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <div class="section-title">Detailed Punch-In / Punch-Out Log (1st to Last Date of Month)</div>
-        <p id="attPermNote" style="color:#64748b; font-size:0.84rem; margin:0;"></p>
-        <div style="overflow-x:auto;">
-          <table id="attLogsTable">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Staff / Doctor</th>
-                <th>Fingerprint ID</th>
-                <th>Punch-In</th>
-                <th>Punch-Out</th>
-                <th>Duty Hours</th>
-                <th>Day Equivalent (÷8)</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <!-- RECEPTIONIST PORTAL (VIEW-ONLY ATTENDANCE + DOCTOR AVAILABILITY) -->
     <div id="receptionist" class="tab-content">
       <div class="card">
-        <h2>Receptionist View — Live Doctor Availability (Synced with Fingerprint)</h2>
-        <p style="color:#64748b; font-size:0.88rem; margin-top:0;">Doctors punching in via fingerprint automatically turn <b>Available</b> on the OP page.</p>
-        <table id="recDoctorAvailTable">
-          <thead><tr><th>Doctor</th><th>Specialty</th><th>OP Availability Status</th><th>Last Fingerprint Update</th></tr></thead>
-          <tbody></tbody>
-        </table>
+        <h2>Receptionist Portal — OP Waiting List &amp; Non-Reducing Payment</h2>
+        <table id="recPatientsTable"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Doctor</th><th>Reg Fee</th><th>Pharmacy Fee</th><th>Add Reg ₹</th></tr></thead><tbody></tbody></table>
       </div>
       <div class="card">
-        <h2>Receptionist View — Attendance List (Read Only)</h2>
-        <p style="color:#64748b; font-size:0.88rem;">Only Master Controllers can modify attendance records. Use the <b>Fingerprint Attendance</b> tab to view or download the monthly Excel sheet.</p>
+        <h2>Doctor OP Availability</h2>
+        <table id="recDocsTable"><thead><tr><th>Doctor</th><th>Specialty</th><th>Status</th><th>Updated</th></tr></thead><tbody></tbody></table>
       </div>
     </div>
 
-    <!-- ADMIN MASTER PORTAL -->
-    <div id="admin" class="tab-content">
+    <div id="pharmacy" class="tab-content">
       <div class="card">
-        <h2>Master Controller Dashboard</h2>
-        <p style="color:#64748b;">Full control over Attendance corrections, Doctor OP availability, and monthly Excel exports.</p>
+        <h2>Pharmacy Stock &amp; Billing (Max 20% Discount)</h2>
+        <form id="pharmAddForm">
+          <div class="grid-2" style="margin-top:0;">
+            <div class="form-group"><label>Drug Name</label><input type="text" id="drugName" required /></div>
+            <div class="form-group"><label>Type</label><select id="drugType"><option value="Tablet">Tablet</option><option value="Syrup">Syrup</option><option value="Gel">Gel</option><option value="Cream">Cream</option><option value="Ortho Product">Ortho Product</option><option value="Conservative Product">Conservative Product</option></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:0;">
+            <div class="form-group"><label>Combination Name (for Tablet/Syrup/Gel/Cream)</label><input type="text" id="drugCombo" /></div>
+            <div class="form-group"><label>Batch No</label><input type="text" id="drugBatch" required /></div>
+          </div>
+          <div class="grid-2" style="margin-top:0;">
+            <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="drugQty" min="0" required /></div>
+            <div class="form-group"><label>Single Piece Price (₹)</label><input type="number" id="drugPrice" min="0" step="0.01" required /></div>
+          </div>
+          <div class="form-group"><label>Expiry Date</label><input type="date" id="drugExpiry" required /></div>
+          <button type="submit" class="btn-submit" style="background:#0284c7;">Save Drug</button>
+        </form>
+        <table id="pharmDrugsTable"><thead><tr><th>Drug</th><th>Type</th><th>Combo</th><th>Qty</th><th>Price</th><th>Expiry</th><th>Alert</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Dispense &amp; Bill Patient (Synced with Reception &amp; Management)</h2>
+        <form id="pharmBillForm">
+          <div class="grid-2" style="margin-top:0;">
+            <div class="form-group"><label>Patient</label><select id="pharmPatSelect" required></select></div>
+            <div class="form-group"><label>Drug</label><select id="pharmDrugSelect" required></select></div>
+          </div>
+          <div class="grid-2" style="margin-top:0;">
+            <div class="form-group"><label>Qty</label><input type="number" id="pharmQty" min="1" value="1" required /></div>
+            <div class="form-group"><label>Discount % (0–20)</label><input type="number" id="pharmDisc" min="0" max="20" value="0" required /></div>
+          </div>
+          <button type="submit" class="btn-submit">Bill &amp; Sync</button>
+        </form>
+        <button onclick="window.print()" style="margin-top:12px; background:#0f172a; color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;">Print Bill</button>
+      </div>
+    </div>
+
+    <div id="attendance" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><h3 id="attMonthLabel">-</h3><p>Month (1st → Last Day)</p></div>
+        <div class="stat-card"><h3 id="attHoursLabel">0.00 h</h3><p>Total Hours</p></div>
+        <div class="stat-card"><h3 id="attDaysLabel">0.00 d</h3><p>Days (Hours ÷ 8)</p></div>
+        <div class="stat-card"><h3 id="attActiveLabel">0</h3><p>Punched In</p></div>
+      </div>
+      <div class="card">
+        <h2>Fingerprint Punch (8 hrs = 1 Day)</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="fpUser" style="max-width:260px;" placeholder="Staff / Doctor ID" />
+          <button class="fp-btn" onclick="fpPunch('in')">Punch In</button>
+          <button class="fp-btn out" onclick="fpPunch('out')">Punch Out</button>
+          <input type="month" id="attMonth" style="max-width:190px;" onchange="loadAttendance()" />
+          <button onclick="exportExcel()" style="background:#0284c7; color:#fff; border:none; padding:12px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Export Excel (.xlsx)</button>
+        </div>
+        <p id="fpMsg" style="font-weight:700; margin-top:10px;"></p>
+        <table id="attSummaryTable"><thead><tr><th>Staff</th><th>Role</th><th>Sessions</th><th>Total Hours</th><th>Days (÷8)</th></tr></thead><tbody></tbody></table>
+        <table id="attLogsTable"><thead><tr><th>Date</th><th>Staff</th><th>Punch In</th><th>Punch Out</th><th>Hours</th><th>Action</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+
+    <div id="patients" class="tab-content">
+      <div class="card">
+        <h2>All Patients &amp; Revenue</h2>
+        <table id="allPatientsTable"><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Doctor</th><th>Reg Fee</th><th>Pharmacy Fee</th></tr></thead><tbody></tbody></table>
       </div>
     </div>
   </div>
 
 <script>
-  let currentUser = null;
-  let allAttendanceLogs = [];
-  let allAttendanceSummary = [];
-  let allDoctorsAvail = [];
+  let currentUser = null, allPatients = [], allDrugs = [], allDocs = [], attLogs = [], attSummary = [];
 
-  function setDefaultMonth() {
-    const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const picker = document.getElementById('attMonthPicker');
-    if (picker && !picker.value) picker.value = ym;
+  function showOverlay(id) {
+    document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none');
+    document.getElementById(id).style.display = 'flex';
   }
-
-  function hideAllScreens() {
-    ['landingOverlay', 'patientChoiceOverlay', 'oldPatientLoginOverlay', 'appointmentPortalOverlay', 'loginOverlay'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
-    });
-  }
-  function backToLanding() { hideAllScreens(); document.getElementById('landingOverlay').style.display = 'flex'; }
-  function openPatientChoice() { hideAllScreens(); document.getElementById('patientChoiceOverlay').style.display = 'flex'; }
-  function openOldPatientLogin() { hideAllScreens(); document.getElementById('oldPatientLoginOverlay').style.display = 'flex'; }
-  function openStaffLogin() { hideAllScreens(); document.getElementById('loginOverlay').style.display = 'flex'; }
   async function openAppointmentPortal() {
-    hideAllScreens();
-    document.getElementById('appointmentPortalOverlay').style.display = 'flex';
-    await loadDoctorsAvailability();
-    renderOpLiveDoctors();
+    showOverlay('appointmentPortalOverlay');
+    await loadDocs();
+    renderDocs();
+  }
+  function switchTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id)?.classList.add('active');
+    document.getElementById(`nav-${id}`)?.classList.add('active');
+    if (id === 'attendance') loadAttendance();
+    if (id === 'pharmacy') loadPharmacy();
+    if (id === 'receptionist' || id === 'patients') loadPatientsAndDocs();
   }
 
-  async function loadDoctorsAvailability() {
-    try {
-      const res = await fetch('/api/doctors-availability');
-      const data = await res.json();
-      if (data.success) allDoctorsAvail = data.doctors || [];
-    } catch (e) { console.error(e); }
-  }
-
-  function renderOpLiveDoctors() {
-    const box = document.getElementById('opLiveDoctorsBox');
-    if (!box) return;
-    box.innerHTML = '<b>Live OP Doctor Availability:</b><br>' + (allDoctorsAvail.map(d => {
-      const cls = d.status === 'Available' ? 'badge-avail' : 'badge-unavail';
-      return `<div style="margin-top:4px;">${d.displayName}: <span class="${cls}">${d.status}</span></div>`;
-    }).join('') || 'No doctors registered yet.');
-
-    const tbody = document.querySelector('#recDoctorAvailTable tbody');
-    if (tbody) {
-      tbody.innerHTML = allDoctorsAvail.map(d => {
-        const cls = d.status === 'Available' ? 'badge-avail' : 'badge-unavail';
-        return `<tr><td><b>${d.displayName}</b></td><td>${d.specialty || 'MD General Medicine'}</td><td><span class="${cls}">${d.status}</span></td><td>${d.updatedAt ? new Date(d.updatedAt).toLocaleString() : '-'}</td></tr>`;
-      }).join('') || '<tr><td colspan="4">No doctors found.</td></tr>';
-    }
-  }
-
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  document.getElementById('staffLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const err = document.getElementById('loginError');
-    err.style.display = 'none';
     const res = await fetch('/api/login', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        username: document.getElementById('loginUsername').value.trim().toUpperCase(),
-        password: document.getElementById('loginPassword').value.trim()
-      })
+      body: JSON.stringify({ username: document.getElementById('loginUsername').value.trim().toUpperCase(), password: document.getElementById('loginPassword').value.trim() })
     });
     const data = await res.json();
-    if (data.success) {
-      currentUser = data;
-      localStorage.setItem('avs_user', JSON.stringify(data));
-      applyUserUI();
-    } else {
-      err.innerText = data.message || 'Invalid credentials';
-      err.style.display = 'block';
-    }
+    if (!data.success) { const el = document.getElementById('loginErr'); el.innerText = data.message; el.style.display = 'block'; return; }
+    currentUser = data;
+    localStorage.setItem('avs_user', JSON.stringify(data));
+    applySession();
   });
 
-  function applyUserUI() {
-    if (!currentUser) return;
-    hideAllScreens();
+  function applySession() {
+    document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none');
     document.getElementById('appContainer').style.display = 'block';
     document.getElementById('mainNav').style.display = 'inline-block';
     document.getElementById('btnLogout').style.display = 'inline-block';
-    document.getElementById('welcomeBoardText').innerText = `WELCOME ${currentUser.displayName}!`;
-    document.getElementById('welcomeRoleBadge').innerText = currentUser.role.toUpperCase();
-    document.getElementById('fpUserInput').value = currentUser.username;
+    document.getElementById('welcomeText').innerText = `WELCOME ${currentUser.displayName}`;
+    document.getElementById('roleBadge').innerText = currentUser.role.toUpperCase();
+    document.getElementById('fpUser').value = currentUser.username;
+    const now = new Date();
+    if (!document.getElementById('attMonth').value) document.getElementById('attMonth').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
 
     const isRec = currentUser.role === 'receptionist' || currentUser.username.startsWith('RECEPTIONIST');
-    document.getElementById('nav-receptionist').style.display = (isRec || currentUser.role === 'admin') ? 'inline-block' : 'none';
-    document.getElementById('nav-admin').style.display = (currentUser.isMasterController) ? 'inline-block' : 'none';
+    const isPharm = currentUser.role === 'pharmacist' || currentUser.username.startsWith('PHARMASIST');
+    const isMaster = Boolean(currentUser.isMasterController);
 
-    setDefaultMonth();
-    switchTab('attendance');
+    document.getElementById('nav-receptionist').style.display = (isRec || isMaster) ? 'inline-block' : 'none';
+    document.getElementById('nav-pharmacy').style.display = (isPharm || isMaster) ? 'inline-block' : 'none';
+    document.getElementById('nav-attendance').style.display = 'inline-block';
+    document.getElementById('nav-patients').style.display = isMaster ? 'inline-block' : 'none';
+
+    if (isPharm) switchTab('pharmacy');
+    else if (isRec) switchTab('receptionist');
+    else switchTab('attendance');
   }
 
-  function logout() {
-    localStorage.removeItem('avs_user');
-    currentUser = null;
-    document.getElementById('appContainer').style.display = 'none';
-    document.getElementById('mainNav').style.display = 'none';
-    document.getElementById('btnLogout').style.display = 'none';
-    backToLanding();
+  function logout() { localStorage.removeItem('avs_user'); currentUser = null; location.reload(); }
+
+  async function loadDocs() {
+    const d = await (await fetch('/api/doctors-availability')).json();
+    allDocs = d.doctors || [];
+  }
+  function renderDocs() {
+    const box = document.getElementById('opLiveDoctorsBox');
+    if (box) box.innerHTML = '<b>Live Doctor Availability:</b> ' + allDocs.map(x => `${x.displayName} (<span class="${x.status==='Available'?'badge-avail':'badge-unavail'}">${x.status}</span>)`).join(' • ');
+    const tb = document.querySelector('#recDocsTable tbody');
+    if (tb) tb.innerHTML = allDocs.map(x => `<tr><td>${x.displayName}</td><td>${x.specialty}</td><td><span class="${x.status==='Available'?'badge-avail':'badge-unavail'}">${x.status}</span></td><td>${new Date(x.updatedAt).toLocaleString()}</td></tr>`).join('');
   }
 
-  function switchTab(tabId) {
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId)?.classList.add('active');
-    document.getElementById(`nav-${tabId}`)?.classList.add('active');
-    if (tabId === 'attendance') loadAttendanceData();
-    if (tabId === 'receptionist') loadDoctorsAvailability().then(renderOpLiveDoctors);
+  async function loadPatientsAndDocs() {
+    await loadDocs();
+    renderDocs();
+    const res = await (await fetch('/api/patients')).json();
+    allPatients = res.data || [];
+    document.querySelector('#recPatientsTable tbody').innerHTML = allPatients.map(p => {
+      const b = p.billing || {};
+      return `<tr><td><span class="badge-id">${p.patientId}</span></td><td>${p.name}</td><td>${p.contact||'-'}</td><td>${p.doctorAssigned||'-'}</td><td>₹${b.registrationFee||0} <span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></td><td>₹${b.pharmacyFee||0} <span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></td><td><input type="number" min="0" id="addReg-${p._id}" style="width:80px;" /> <button onclick="addRegFee('${p._id}')">+Add</button></td></tr>`;
+    }).join('');
+    document.querySelector('#allPatientsTable tbody').innerHTML = allPatients.map(p => `<tr><td>${p.patientId}</td><td>${p.name}</td><td>${p.patientType}</td><td>${p.doctorAssigned||'-'}</td><td>₹${p.billing?.registrationFee||0}</td><td>₹${p.billing?.pharmacyFee||0}</td></tr>`).join('');
+    const ps = document.getElementById('pharmPatSelect');
+    if (ps) ps.innerHTML = allPatients.map(p => `<option value="${p._id}">[${p.patientId}] ${p.name}</option>`).join('');
   }
 
-  async function fingerprintPunch(action) {
-    const username = (document.getElementById('fpUserInput').value || currentUser?.username || '').trim().toUpperCase();
-    const msg = document.getElementById('fpStatusMsg');
-    if (!username) { msg.style.color = '#dc2626'; msg.innerText = 'Enter Staff / Doctor ID first.'; return; }
-
-    // Trigger browser biometric prompt when available (graceful fallback on desktop without Windows Hello)
-    if (window.PublicKeyCredential && navigator.credentials) {
-      msg.style.color = '#0284c7';
-      msg.innerText = 'Verifying fingerprint...';
-    }
-
-    const endpoint = action === 'in' ? '/api/attendance/punch-in' : '/api/attendance/punch-out';
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({ username, fingerprintId: `FP-${username}` })
-      });
-      const data = await res.json();
-      if (data.success) {
-        msg.style.color = '#16a34a';
-        msg.innerText = data.message;
-        await loadAttendanceData();
-      } else {
-        msg.style.color = '#dc2626';
-        msg.innerText = data.message || 'Punch failed';
-      }
-    } catch (e) {
-      msg.style.color = '#dc2626';
-      msg.innerText = 'Server error while punching fingerprint.';
-    }
+  async function addRegFee(id) {
+    const val = parseFloat(document.getElementById(`addReg-${id}`).value) || 0;
+    if (val < 0) return alert('Cannot reduce payment');
+    const r = await (await fetch(`/api/patients/${id}/receptionist-payment`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ addAmount:val, registrationStatus:'Paid' }) })).json();
+    if (r.success) loadPatientsAndDocs();
   }
 
-  async function loadAttendanceData() {
-    setDefaultMonth();
-    const month = document.getElementById('attMonthPicker').value;
-    await loadDoctorsAvailability();
-    renderOpLiveDoctors();
-
-    const res = await fetch(`/api/attendance/monthly?month=${month}`);
-    const data = await res.json();
-    if (!data.success) return;
-
-    allAttendanceLogs = data.logs || [];
-    allAttendanceSummary = data.summary || [];
-
-    const totalHours = allAttendanceSummary.reduce((a, b) => a + b.totalHours, 0);
-    const activeIn = allAttendanceLogs.filter(l => !l.punchOut).length;
-
-    document.getElementById('attStatMonth').innerText = month;
-    document.getElementById('attStatPresent').innerText = activeIn;
-    document.getElementById('attStatHours').innerText = `${totalHours.toFixed(2)} h`;
-    document.getElementById('attStatDays').innerText = `${(totalHours / 8).toFixed(2)} d`;
-
-    const isMaster = Boolean(currentUser && currentUser.isMasterController);
-    document.getElementById('attPermNote').innerText = isMaster
-      ? 'Master Controller access: You can edit/correct any punch-in or punch-out record.'
-      : 'View-only access: Receptionists and staff can view and export Excel, but only Master Controllers can modify records.';
-
-    const sumTbody = document.querySelector('#attSummaryTable tbody');
-    sumTbody.innerHTML = allAttendanceSummary.map(s => {
-      const doc = allDoctorsAvail.find(d => d.username === s.username);
-      const opBadge = doc ? `<span class="${doc.status==='Available'?'badge-avail':'badge-unavail'}">${doc.status}</span>` : '-';
-      return `<tr>
-        <td><b>${s.displayName}</b><br><small style="color:#64748b;">${s.username}</small></td>
-        <td>${(s.role || '').toUpperCase()}</td>
-        <td>${s.sessions}</td>
-        <td><b>${s.totalHours.toFixed(2)} hrs</b></td>
-        <td><b>${(s.totalHours / 8).toFixed(2)} days</b></td>
-        <td>${opBadge}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="6">No attendance recorded for this month.</td></tr>';
-
-    const logTbody = document.querySelector('#attLogsTable tbody');
-    logTbody.innerHTML = allAttendanceLogs.map(l => {
-      const hrs = l.durationHours ? Number(l.durationHours).toFixed(2) : 'Active';
-      const days = l.durationHours ? (Number(l.durationHours) / 8).toFixed(2) : '-';
-      const actionCell = isMaster
-        ? `<button onclick="openEditAttModal('${l._id}')" style="background:#0284c7; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Edit</button>`
-        : '<small style="color:#94a3b8;">Read Only</small>';
-      return `<tr>
-        <td>${l.dateKey}</td>
-        <td><b>${l.displayName}</b> (${l.username})</td>
-        <td><code>${l.fingerprintId || '-'}</code></td>
-        <td>${new Date(l.punchIn).toLocaleString()}</td>
-        <td>${l.punchOut ? new Date(l.punchOut).toLocaleString() : '<span class="badge-paid">Punched In</span>'}</td>
-        <td><b>${hrs}</b></td>
-        <td>${days}</td>
-        <td>${actionCell}</td>
-      </tr>`;
-    }).join('') || '<tr><td colspan="8">No punch logs in this month.</td></tr>';
+  async function loadPharmacy() {
+    await loadPatientsAndDocs();
+    const r = await (await fetch('/api/pharmacy/drugs')).json();
+    allDrugs = r.drugs || [];
+    document.querySelector('#pharmDrugsTable tbody').innerHTML = allDrugs.map(d => {
+      const days = Math.ceil((new Date(d.expiryDate) - new Date()) / 86400000);
+      const alertTxt = (d.quantity < 10 || days < 30) ? '<span style="color:#dc2626;font-weight:700;">WARN</span>' : 'OK';
+      return `<tr><td>${d.name}</td><td>${d.drugType}</td><td>${d.combinationName||'-'}</td><td>${d.quantity}</td><td>₹${d.unitPrice}</td><td>${new Date(d.expiryDate).toLocaleDateString()}</td><td>${alertTxt}</td></tr>`;
+    }).join('');
+    document.getElementById('pharmDrugSelect').innerHTML = allDrugs.map(d => `<option value="${d._id}">${d.name} (${d.quantity} pcs) - ₹${d.unitPrice}</option>`).join('');
   }
 
-  function toLocalDateTimeInput(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    const pad = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  function openEditAttModal(id) {
-    if (!currentUser?.isMasterController) { alert('Only Master Controllers can modify attendance.'); return; }
-    const log = allAttendanceLogs.find(x => x._id === id);
-    if (!log) return;
-    document.getElementById('editAttId').value = log._id;
-    document.getElementById('editAttStaff').value = `${log.displayName} (${log.username})`;
-    document.getElementById('editAttIn').value = toLocalDateTimeInput(log.punchIn);
-    document.getElementById('editAttOut').value = toLocalDateTimeInput(log.punchOut);
-    document.getElementById('editAttendanceModal').style.display = 'flex';
-  }
-
-  function closeEditAttModal() {
-    document.getElementById('editAttendanceModal').style.display = 'none';
-  }
-
-  document.getElementById('editAttendanceForm').addEventListener('submit', async (e) => {
+  document.getElementById('pharmAddForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const id = document.getElementById('editAttId').value;
-    const res = await fetch(`/api/attendance/${id}`, {
-      method: 'PUT',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        adminUsername: currentUser.username,
-        punchIn: document.getElementById('editAttIn').value,
-        punchOut: document.getElementById('editAttOut').value || null
-      })
-    });
-    const data = await res.json();
-    if (data.success) {
-      closeEditAttModal();
-      loadAttendanceData();
-    } else {
-      alert(data.message || 'Update denied');
-    }
+    const t = document.getElementById('drugType').value, c = document.getElementById('drugCombo').value.trim();
+    if (['Tablet','Syrup','Gel','Cream'].includes(t) && !c) return alert('Combination name required for Tablet/Syrup/Gel/Cream');
+    await fetch('/api/pharmacy/drugs', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:document.getElementById('drugName').value.trim(), drugType:t, combinationName:c, batchNo:document.getElementById('drugBatch').value.trim(), quantity:Number(document.getElementById('drugQty').value), unitPrice:Number(document.getElementById('drugPrice').value), expiryDate:document.getElementById('drugExpiry').value }) });
+    e.target.reset(); loadPharmacy();
   });
 
-  function downloadAttendanceExcel() {
-    const month = document.getElementById('attMonthPicker').value || 'month';
-    const summaryRows = allAttendanceSummary.map(s => ({
-      'Username': s.username,
-      'Display Name': s.displayName,
-      'Role': s.role,
-      'Total Sessions': s.sessions,
-      'Total Duty Hours': Number(s.totalHours.toFixed(2)),
-      'Calculated Days (8 hrs = 1 day)': Number((s.totalHours / 8).toFixed(2))
-    }));
-    const logRows = allAttendanceLogs.map(l => ({
-      'Date': l.dateKey,
-      'Username': l.username,
-      'Display Name': l.displayName,
-      'Role': l.role,
-      'Fingerprint ID': l.fingerprintId || '',
-      'Punch In': new Date(l.punchIn).toLocaleString(),
-      'Punch Out': l.punchOut ? new Date(l.punchOut).toLocaleString() : 'Active',
-      'Duty Hours': Number((l.durationHours || 0).toFixed(2)),
-      'Day Equivalent (÷8)': Number(((l.durationHours || 0) / 8).toFixed(2))
-    }));
+  document.getElementById('pharmBillForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const disc = Number(document.getElementById('pharmDisc').value);
+    if (disc < 0 || disc > 20) return alert('Max discount is 20%');
+    const r = await (await fetch('/api/pharmacy/bill', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientId:document.getElementById('pharmPatSelect').value, drugId:document.getElementById('pharmDrugSelect').value, quantity:Number(document.getElementById('pharmQty').value), discountPercent:disc, paymentStatus:'Paid', billedBy:currentUser.username }) })).json();
+    if (!r.success) return alert(r.message);
+    alert(`Billed ₹${r.sale.finalAmount.toFixed(2)}`); loadPharmacy();
+  });
 
+  async function fpPunch(dir) {
+    const username = (document.getElementById('fpUser').value || '').trim().toUpperCase();
+    const r = await (await fetch(`/api/attendance/punch-${dir}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username, fingerprintId:`FP-${username}` }) })).json();
+    document.getElementById('fpMsg').innerText = r.message;
+    loadAttendance();
+  }
+
+  async function loadAttendance() {
+    await loadDocs();
+    const month = document.getElementById('attMonth').value;
+    const r = await (await fetch(`/api/attendance/monthly?month=${month}`)).json();
+    attLogs = r.logs || []; attSummary = r.summary || [];
+    const hrs = attSummary.reduce((a,b) => a + b.totalHours, 0);
+    document.getElementById('attMonthLabel').innerText = month;
+    document.getElementById('attHoursLabel').innerText = `${hrs.toFixed(2)} h`;
+    document.getElementById('attDaysLabel').innerText = `${(hrs/8).toFixed(2)} d`;
+    document.getElementById('attActiveLabel').innerText = attLogs.filter(x => !x.punchOut).length;
+    document.querySelector('#attSummaryTable tbody').innerHTML = attSummary.map(s => `<tr><td>${s.displayName} (${s.username})</td><td>${s.role}</td><td>${s.sessions}</td><td>${s.totalHours.toFixed(2)}</td><td>${(s.totalHours/8).toFixed(2)}</td></tr>`).join('');
+    const isMaster = Boolean(currentUser?.isMasterController);
+    document.querySelector('#attLogsTable tbody').innerHTML = attLogs.map(l => `<tr><td>${l.dateKey}</td><td>${l.displayName}</td><td>${new Date(l.punchIn).toLocaleString()}</td><td>${l.punchOut ? new Date(l.punchOut).toLocaleString() : 'Active'}</td><td>${Number(l.durationHours||0).toFixed(2)}</td><td>${isMaster ? `<button onclick="editAtt('${l._id}')">Edit</button>` : 'Read Only'}</td></tr>`).join('');
+  }
+
+  async function editAtt(id) {
+    const newIn = prompt('New Punch-In ISO (or cancel):'); if (!newIn) return;
+    const newOut = prompt('New Punch-Out ISO (or blank):') || null;
+    const r = await (await fetch(`/api/attendance/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ adminUsername:currentUser.username, punchIn:newIn, punchOut:newOut }) })).json();
+    if (!r.success) return alert(r.message);
+    loadAttendance();
+  }
+
+  function exportExcel() {
     const wb = XLSX.utils.book_new();
-    const ws1 = XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ Note: 'No summary records' }]);
-    const ws2 = XLSX.utils.json_to_sheet(logRows.length ? logRows : [{ Note: 'No log records' }]);
-    XLSX.utils.book_append_sheet(wb, ws1, 'Monthly Summary');
-    XLSX.utils.book_append_sheet(wb, ws2, 'Hourly Punch Logs');
-    XLSX.writeFile(wb, `AVS_Attendance_${month}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(attSummary.map(s => ({ Username:s.username, Name:s.displayName, Hours:Number(s.totalHours.toFixed(2)), Days_8h:Number((s.totalHours/8).toFixed(2)) }))), 'Summary');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(attLogs.map(l => ({ Date:l.dateKey, Username:l.username, PunchIn:l.punchIn, PunchOut:l.punchOut||'', Hours:Number((l.durationHours||0).toFixed(2)) }))), 'Logs');
+    XLSX.writeFile(wb, `AVS_Attendance_${document.getElementById('attMonth').value || 'month'}.xlsx`);
   }
 
   document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/patients', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        patientType: 'Out Patient',
-        name: document.getElementById('apptName').value.trim(),
-        contact: document.getElementById('apptPhone').value.trim(),
-        age: parseInt(document.getElementById('apptAge').value, 10),
-        gender: document.getElementById('apptGender').value,
-        department: document.getElementById('apptSpecialty').value,
-        doctorAssigned: document.getElementById('apptSpecialty').value
-      })
-    });
-    const data = await res.json();
-    if (data.success) { alert(`Appointment booked! Patient ID: ${data.data.patientId}`); backToLanding(); }
+    const spec = document.getElementById('apptSpecialty').value;
+    const r = await (await fetch('/api/patients', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientType:'Out Patient', name:document.getElementById('apptName').value.trim(), contact:document.getElementById('apptPhone').value.trim(), age:Number(document.getElementById('apptAge').value), gender:document.getElementById('apptGender').value, department:spec, doctorAssigned:spec }) })).json();
+    if (r.success) { alert(`Booked! ID: ${r.data.patientId}`); showOverlay('landingOverlay'); }
+  });
+
+  document.getElementById('oldPatientForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await (await fetch('/api/patient-login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientId:document.getElementById('oldPatId').value.trim().toUpperCase(), phone:document.getElementById('oldPatPhone').value.trim() }) })).json();
+    if (!r.success) { const el = document.getElementById('oldPatErr'); el.innerText = r.message; el.style.display = 'block'; return; }
+    alert(`Patient: ${r.patient.name} | Reg: ₹${r.patient.billing?.registrationFee||0} | Pharmacy: ₹${r.patient.billing?.pharmacyFee||0}`);
   });
 
   const saved = localStorage.getItem('avs_user');
-  if (saved) { currentUser = JSON.parse(saved); applyUserUI(); }
+  if (saved) { currentUser = JSON.parse(saved); applySession(); }
 </script>
 </body>
 </html>
