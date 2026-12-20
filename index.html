@@ -439,6 +439,7 @@
         <button id="nav-pharmPatients" onclick="switchTab('pharmPatients')" style="display:none;">Patient Details & Billing</button>
         <button id="nav-pharmStock" onclick="switchTab('pharmStock')" style="display:none;">Stock Medicines</button>
         <button id="nav-receptionist" onclick="switchTab('receptionist')" style="display:none;">Receptionist Portal</button>
+        <button id="nav-staffFingerprints" onclick="switchTab('staffFingerprints')" style="display:none; border-color:#16a34a; color:#86efac; font-weight:bold;">Staff & Fingerprints</button>
         <button id="nav-reception" onclick="switchTab('reception')">Nurse Portal</button>
         <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
         <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
@@ -699,6 +700,63 @@
       </div>
     </div>
 
+    <!-- NEW: DOCTORS & EMPLOYEES FINGERPRINT DIRECTORY PORTAL -->
+    <div id="staffFingerprints" class="tab-content">
+      <div class="card" style="border: 2px solid #16a34a;">
+        <h2 style="margin-top:0;">Add New Employee / Doctor & Register Fingerprint</h2>
+        <form id="addStaffFpForm">
+          <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Full Name</label><input type="text" id="sfName" placeholder="e.g. DR. KUMAR / RAMESH" required /></div>
+            <div class="form-group"><label>User ID / Emp Code</label><input type="text" id="sfUsername" placeholder="e.g. EMP001 or DOCTOR4" required /></div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="sfRole" required>
+                <option value="doctor">Doctor</option>
+                <option value="nurse">Nurse</option>
+                <option value="receptionist">Receptionist</option>
+                <option value="pharmacist">Pharmacist</option>
+                <option value="lab">Lab Technician</option>
+                <option value="staff">Other Employee</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Department / Specialty</label><input type="text" id="sfDept" placeholder="e.g. Cardiology / Front Desk" /></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="sfPhone" placeholder="+91 9876543210" /></div>
+            <div class="form-group"><label>Reg No (If Doctor)</label><input type="text" id="sfRegNo" placeholder="e.g. 221005" /></div>
+            <div class="form-group"><label>Fingerprint ID</label><input type="text" id="sfFpId" placeholder="e.g. FP-EMP001" /></div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 22px; margin-top:4px;">+ Save Employee & Fingerprint</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 style="margin:0;">All Doctors & Employees — Fingerprint Directory</h2>
+          <button onclick="loadStaffFingerprints()" style="background:#0284c7; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">🔄 Refresh</button>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <input type="text" id="sfSearch" placeholder="Search doctor or employee by name, ID, role, or fingerprint..." oninput="renderStaffFingerprints()" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="staffFpTable">
+            <thead>
+              <tr>
+                <th>Name & ID</th>
+                <th>Role</th>
+                <th>Department / Reg No</th>
+                <th>Phone</th>
+                <th>Fingerprint ID</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- 1. NURSE PORTAL TAB -->
     <div id="reception" class="tab-content">
       <div class="card">
@@ -900,6 +958,7 @@
   let allDoctorsAvailability = [];
   let allDrugs = [];
   let allPharmacySales = [];
+  let allStaffFp = [];
   let currentUser = null;
   let pharm9pmTimer = null;
 
@@ -937,6 +996,77 @@
   function openAppointmentPortal() { hideAllScreens(); document.getElementById('appointmentPortalOverlay').style.display = 'flex'; }
   function openOldPatientLogin() { hideAllScreens(); document.getElementById('oldPatientLoginOverlay').style.display = 'flex'; }
   function openStaffLogin() { hideAllScreens(); document.getElementById('loginOverlay').style.display = 'flex'; }
+
+  /* STAFF & DOCTOR FINGERPRINT DIRECTORY */
+  async function loadStaffFingerprints() {
+    try {
+      const res = await fetch('/api/staff-fingerprints');
+      const data = await res.json();
+      if (data.success) {
+        allStaffFp = data.staff || [];
+        renderStaffFingerprints();
+      }
+    } catch (err) { console.error('Error loading staff fingerprints:', err); }
+  }
+
+  function renderStaffFingerprints() {
+    const tbody = document.querySelector('#staffFpTable tbody');
+    if (!tbody) return;
+    const q = (document.getElementById('sfSearch')?.value || '').trim().toLowerCase();
+    const list = allStaffFp.filter(s =>
+      !q ||
+      (s.displayName || '').toLowerCase().includes(q) ||
+      (s.username || '').toLowerCase().includes(q) ||
+      (s.role || '').toLowerCase().includes(q) ||
+      (s.fingerprintId || '').toLowerCase().includes(q)
+    );
+    tbody.innerHTML = list.map(s => `
+      <tr>
+        <td><b>${s.displayName}</b><br><small style="color:#64748b;">${s.username}</small></td>
+        <td><span class="badge-id">${(s.role || 'staff').toUpperCase()}</span></td>
+        <td>${s.department || '-'}${s.defaultRegNo ? `<br><small>Reg: ${s.defaultRegNo}</small>` : ''}</td>
+        <td>${s.phone || '-'}</td>
+        <td><input type="text" id="fpInput-${s._id}" value="${s.fingerprintId || ''}" placeholder="Enter / Scan FP ID" style="padding:6px; min-width:140px;" /></td>
+        <td><button type="button" onclick="saveStaffFingerprint('${s._id}')" style="background:#16a34a; color:white; border:none; padding:7px 12px; border-radius:4px; cursor:pointer; font-weight:600;">Save FP</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="6">No doctors or employees found.</td></tr>';
+  }
+
+  async function saveStaffFingerprint(id) {
+    const fingerprintId = (document.getElementById(`fpInput-${id}`).value || '').trim();
+    const res = await fetch(`/api/staff-fingerprints/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fingerprintId })
+    });
+    const data = await res.json();
+    alert(data.message || (data.success ? 'Saved!' : 'Error saving fingerprint'));
+    if (data.success) loadStaffFingerprints();
+  }
+
+  document.getElementById('addStaffFpForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      displayName: document.getElementById('sfName').value.trim(),
+      username: document.getElementById('sfUsername').value.trim().toUpperCase(),
+      role: document.getElementById('sfRole').value,
+      department: document.getElementById('sfDept').value.trim(),
+      phone: document.getElementById('sfPhone').value.trim(),
+      defaultRegNo: document.getElementById('sfRegNo').value.trim(),
+      fingerprintId: document.getElementById('sfFpId').value.trim()
+    };
+    const res = await fetch('/api/staff-fingerprints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    alert(data.message || 'Done');
+    if (data.success) {
+      document.getElementById('addStaffFpForm').reset();
+      loadStaffFingerprints();
+    }
+  });
 
   /* PHARMACY PORTAL FUNCTIONS */
   function getDrugWarnings(drug) {
@@ -1400,7 +1530,7 @@
     const role = currentUser.role;
 
     if (isPharmacistUser(currentUser)) {
-      ['nav-receptionist','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
+      ['nav-receptionist','nav-staffFingerprints','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
       document.getElementById('nav-pharmPatients').style.display = 'inline-block';
       document.getElementById('nav-pharmStock').style.display = 'inline-block';
       loadPharmacyData(true).then(() => {
@@ -1413,6 +1543,7 @@
     if (isReceptionistUser(currentUser)) {
       ['nav-pharmPatients','nav-pharmStock','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
       document.getElementById('nav-receptionist').style.display = 'inline-block';
+      document.getElementById('nav-staffFingerprints').style.display = 'inline-block';
       loadReceptionistData().then(() => switchTab('receptionist'));
       return;
     }
@@ -1420,6 +1551,7 @@
     document.getElementById('nav-pharmPatients').style.display = (role === 'admin') ? 'inline-block' : 'none';
     document.getElementById('nav-pharmStock').style.display = (role === 'admin') ? 'inline-block' : 'none';
     document.getElementById('nav-receptionist').style.display = (role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-staffFingerprints').style.display = (role === 'admin' || role === 'receptionist') ? 'inline-block' : 'none';
     if (role === 'admin') { document.getElementById('nav-usermanage').style.display = 'inline-block'; loadUsersDirectory(); }
     else document.getElementById('nav-usermanage').style.display = 'none';
     document.getElementById('nav-reception').style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
@@ -1604,6 +1736,7 @@
     if (document.getElementById(`nav-${tabName}`)) document.getElementById(`nav-${tabName}`).classList.add('active');
     if (tabName === 'pharmPatients' || tabName === 'pharmStock') loadPharmacyData(false);
     else if (tabName === 'receptionist') loadReceptionistData();
+    else if (tabName === 'staffFingerprints') loadStaffFingerprints();
     else loadPatients();
   }
   function calculateBMI() {

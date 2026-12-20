@@ -24,9 +24,13 @@ const userSchema = new mongoose.Schema({
   username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   passwordPlain: { type: String, required: true },
-  role: { type: String, enum: ['pharmacist', 'receptionist', 'nurse', 'doctor', 'admin', 'lab'], required: true },
+  role: { type: String, enum: ['pharmacist', 'receptionist', 'nurse', 'doctor', 'admin', 'lab', 'staff'], required: true },
   displayName: { type: String, required: true },
   defaultRegNo: { type: String, default: '' },
+  department: { type: String, default: '' },
+  phone: { type: String, default: '' },
+  fingerprintId: { type: String, default: '' },
+  fingerprintRegisteredAt: { type: Date, default: null },
   isMasterController: { type: Boolean, default: false }
 });
 const User = mongoose.model('User', userSchema);
@@ -114,7 +118,7 @@ async function syncDoctorsAvailability() {
             username: d.username,
             displayName: d.displayName,
             defaultRegNo: d.defaultRegNo || '',
-            specialty: 'MD General Medicine',
+            specialty: d.department || 'MD General Medicine',
             status: 'Available',
             note: ''
           }
@@ -185,6 +189,86 @@ app.post('/api/login', async (req, res) => {
     const token = jwt.sign({ userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController }, JWT_SECRET, { expiresIn: '24h' });
     res.json({ success: true, token, userId: user._id, username: user.username, role: resolvedRole, displayName: user.displayName, defaultRegNo: user.defaultRegNo, isDoctor, isMasterController });
   } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+// STAFF & DOCTOR FINGERPRINT DIRECTORY ENDPOINTS
+app.get('/api/staff-fingerprints', async (req, res) => {
+  try {
+    const staff = await User.find({}, '-password -passwordPlain').sort({ role: 1, displayName: 1 });
+    res.json({ success: true, staff });
+  } catch (err) { res.status(500).json({ success: false, message: err.message }); }
+});
+
+app.post('/api/staff-fingerprints', async (req, res) => {
+  try {
+    const cleanUsername = (req.body.username || '').trim().toUpperCase();
+    const displayName = (req.body.displayName || '').trim().toUpperCase();
+    const role = (req.body.role || 'staff').trim().toLowerCase();
+    const department = (req.body.department || '').trim();
+    const phone = (req.body.phone || '').trim();
+    const defaultRegNo = (req.body.defaultRegNo || '').trim();
+    const fingerprintId = (req.body.fingerprintId || '').trim();
+    const passwordRaw = (req.body.password || 'AVS12345').trim();
+
+    if (!cleanUsername || !displayName) {
+      return res.status(400).json({ success: false, message: 'Employee Name and User ID are required.' });
+    }
+    if (await User.findOne({ username: cleanUsername })) {
+      return res.status(400).json({ success: false, message: 'User ID already exists!' });
+    }
+
+    const newUser = await new User({
+      username: cleanUsername,
+      password: await bcrypt.hash(passwordRaw, 10),
+      passwordPlain: passwordRaw,
+      role,
+      displayName,
+      defaultRegNo,
+      department,
+      phone,
+      fingerprintId,
+      fingerprintRegisteredAt: fingerprintId ? new Date() : null,
+      isMasterController: false
+    }).save();
+
+    await syncDoctorsAvailability();
+    res.status(201).json({
+      success: true,
+      message: `${displayName} added to Staff & Fingerprint Directory!`,
+      staff: {
+        _id: newUser._id,
+        username: newUser.username,
+        displayName: newUser.displayName,
+        role: newUser.role,
+        department: newUser.department,
+        phone: newUser.phone,
+        defaultRegNo: newUser.defaultRegNo,
+        fingerprintId: newUser.fingerprintId,
+        fingerprintRegisteredAt: newUser.fingerprintRegisteredAt
+      }
+    });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
+});
+
+app.put('/api/staff-fingerprints/:id', async (req, res) => {
+  try {
+    const updateDoc = {};
+    if (req.body.fingerprintId !== undefined) {
+      updateDoc.fingerprintId = req.body.fingerprintId.trim();
+      updateDoc.fingerprintRegisteredAt = updateDoc.fingerprintId ? new Date() : null;
+    }
+    if (req.body.department !== undefined) updateDoc.department = req.body.department.trim();
+    if (req.body.phone !== undefined) updateDoc.phone = req.body.phone.trim();
+    if (req.body.defaultRegNo !== undefined) updateDoc.defaultRegNo = req.body.defaultRegNo.trim();
+
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateDoc },
+      { new: true, select: '-password -passwordPlain' }
+    );
+    if (!updated) return res.status(404).json({ success: false, message: 'Employee not found.' });
+    res.json({ success: true, message: `Fingerprint & details saved for ${updated.displayName}!`, staff: updated });
+  } catch (err) { res.status(400).json({ success: false, message: err.message }); }
 });
 
 // PHARMACY ENDPOINTS
