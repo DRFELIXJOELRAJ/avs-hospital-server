@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AVS HOSPITALS - Hospital Management System</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
     header { background-color: #0f172a; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -13,401 +12,1708 @@
     nav button.active { background-color: #0284c7; color: white; border-color: #0284c7; }
     .container { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
     .card { background: #ffffff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; margin-bottom: 24px; }
+    
     .tab-content { display: none !important; }
     .tab-content.active { display: block !important; }
-    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; }
+
+    .welcome-banner { background: linear-gradient(135deg, #0284c7, #0f172a); color: #ffffff; padding: 14px 24px; border-radius: 8px; font-size: 1.35rem; font-weight: 800; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25); }
     .section-title { font-size: 1rem; font-weight: 700; color: #0284c7; margin: 18px 0 10px 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.875rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
     input, select, textarea { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.95rem; box-sizing: border-box; }
+    input[readonly] { background-color: #e2e8f0; color: #334155; cursor: not-allowed; font-weight: bold; }
+    .sub-field { margin-top: 8px; margin-left: 12px; border-left: 3px solid #38bdf8; padding-left: 12px; display: none; }
     .btn-submit { background-color: #16a34a; color: white; border: none; padding: 12px 20px; font-weight: 600; border-radius: 6px; cursor: pointer; margin-top: 15px; width: 100%; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 15px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; }
     th { background-color: #f1f5f9; color: #475569; }
     .badge-id { background-color: #0284c7; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+    .badge-ad { background-color: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
     .badge-paid { background-color: #16a34a; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
     .badge-pending { background-color: #eab308; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .badge-danger { background-color: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; }
+    .badge-type { background-color: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
     .badge-avail { background-color: #16a34a; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-busy { background-color: #0284c7; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-break { background-color: #eab308; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .badge-unavail { background-color: #ef4444; color: white; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
     .stat-card { background: #f1f5f9; padding: 20px; border-radius: 8px; text-align: center; border: 1px solid #cbd5e1; }
     .stat-card h3 { margin: 0; font-size: 1.8rem; color: #0284c7; }
-    .overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-    .box { background: #ffffff; border-radius: 16px; padding: 36px; width: 100%; max-width: 740px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
-    .choice { border: 2px solid #e2e8f0; border-radius: 12px; padding: 24px; cursor: pointer; background: #f8fafc; }
-    .btn-link { background: transparent; border: none; color: #64748b; font-weight: 600; cursor: pointer; margin-top: 16px; }
-    .fp-btn { background: #16a34a; color: #fff; border: none; padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .fp-btn.out { background: #dc2626; }
-    @media (max-width: 700px) { .grid-2, .stats-grid { grid-template-columns: 1fr; } }
+    .stat-card p { margin: 5px 0 0 0; color: #64748b; font-weight: 600; font-size:0.85rem; }
+    .log-entry { background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 8px; font-size: 0.85rem; }
+    .alert-box { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; font-size: 0.9rem; }
+
+    #landingOverlay, #patientChoiceOverlay, #oldPatientLoginOverlay, #appointmentPortalOverlay, #loginOverlay, #editPatientModal, #labUploadModal, #patientProfileModal, #pharmacyAlertModal, #editDrugModal {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px; box-sizing: border-box; overflow-y: auto;
+    }
+    #editPatientModal, #labUploadModal, #patientProfileModal, #pharmacyAlertModal, #editDrugModal { background: rgba(15, 23, 42, 0.92); }
+    .login-box { background: #ffffff; padding: 35px; border-radius: 12px; width: 100%; max-width: 520px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); text-align: center; }
+
+    .landing-card {
+      background: #ffffff; border-radius: 16px; padding: 40px 32px; width: 100%; max-width: 740px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35); text-align: center;
+    }
+    .portal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 28px; }
+    @media (max-width: 640px) { .portal-grid { grid-template-columns: 1fr; } .stats-grid { grid-template-columns: 1fr 1fr; } }
+    .portal-choice {
+      border: 2px solid #e2e8f0; border-radius: 12px; padding: 28px 20px; cursor: pointer;
+      transition: all 0.2s ease; background: #f8fafc; text-align: center;
+    }
+    .portal-choice:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(2,132,199,0.15); }
+    .portal-choice.patient:hover { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 8px 20px rgba(22,163,74,0.15); }
+    .portal-icon { font-size: 2.5rem; margin-bottom: 12px; display: block; }
+    .portal-choice h3 { margin: 0 0 8px 0; color: #0f172a; font-size: 1.2rem; }
+    .portal-choice p { margin: 0; color: #64748b; font-size: 0.88rem; line-height: 1.4; }
+    .btn-back { background: transparent; border: none; color: #64748b; font-weight: 600; cursor: pointer; margin-top: 18px; font-size: 0.9rem; }
+    .btn-back:hover { color: #0f172a; text-decoration: underline; }
+
+    .print-bill-box { background: #fff; border: 2px solid #0f172a; border-radius: 8px; padding: 24px; margin-top: 14px; }
+    .print-page { 
+      background: white; width: 210mm; min-height: 297mm; padding: 15mm; margin: 20px auto; 
+      border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); box-sizing: border-box; 
+      font-family: Arial, sans-serif; color: #1e293b; page-break-after: always; position: relative; overflow: hidden;
+    }
+    .prescription-watermark {
+      position: absolute; top: 350px; left: 50%; transform: translateX(-50%); width: 500px; height: 500px;
+      opacity: 0.35; pointer-events: none; z-index: 0; background-repeat: no-repeat; background-position: center; background-size: contain;
+    }
+    .rx-header, .rx-meta-box, .rx-table, .rx-footer, h3, p { position: relative; z-index: 1; }
+    .rx-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1.5px solid #94a3b8; padding-bottom: 12px; margin-bottom: 15px; }
+    .rx-clinic-title { font-size: 1.2rem; font-weight: bold; color: #0f172a; margin: 0; }
+    .rx-clinic-address { font-size: 0.8rem; color: #475569; margin-top: 4px; line-height: 1.3; }
+    .rx-doctor-info { text-align: right; }
+    .rx-doctor-name { font-size: 1.05rem; font-weight: bold; margin: 0; }
+    .rx-doctor-deg { font-size: 0.85rem; color: #475569; margin: 0; }
+    .rx-meta-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 0.88rem; background: #fafafa; margin-bottom: 15px; }
+    .rx-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .rx-table th, .rx-table td { border: 1px solid #334155; padding: 8px; text-align: left; font-size: 0.85rem; }
+    .rx-table th { background-color: #ffffff; color: #000; font-weight: bold; }
+    .rx-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
+    
+    @media print {
+      body * { visibility: hidden; }
+      #pharmPrintableArea, #pharmPrintableArea *, #printableArea, #printableArea * { visibility: visible; }
+      #pharmPrintableArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff; padding: 12mm; box-sizing: border-box; }
+      #printableArea { position: absolute; left: 0; top: 0; width: 100%; }
+      .print-page { border: none; box-shadow: none; margin: 0; padding: 10mm; width: 100%; min-height: 100vh; }
+      .prescription-watermark { opacity: 0.35 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      nav, header, .no-print, button { display: none !important; }
+    }
   </style>
 </head>
 <body>
 
-  <div id="landingOverlay" class="overlay" style="display:flex;">
-    <div class="box">
-      <h1 style="margin:0; color:#0284c7; font-size:2rem;">AVS HOSPITALS</h1>
-      <p style="color:#64748b;">Hospital Management System • Build v2.0</p>
-      <div class="grid-2">
-        <div class="choice" onclick="showOverlay('patientChoiceOverlay')">
-          <h3>Patient Login</h3>
-          <p>New Patient appointment or Old Patient lookup.</p>
-        </div>
-        <div class="choice" onclick="showOverlay('loginOverlay')">
-          <h3>Hospital Management</h3>
-          <p>Staff, Receptionist, Pharmacist, Admin &amp; Attendance.</p>
-        </div>
-      </div>
+  <!-- PHARMACY DAILY / 9 PM WARNING MODAL -->
+  <div id="pharmacyAlertModal">
+    <div class="login-box" style="max-width:600px; text-align:left; border: 3px solid #ef4444;">
+      <h2 id="pharmAlertTitle" style="margin-top:0; color:#dc2626;">Pharmacy Stock & Expiry Warning</h2>
+      <div id="pharmAlertBody" style="max-height:320px; overflow-y:auto; font-size:0.9rem; line-height:1.5;"></div>
+      <button type="button" onclick="closePharmacyAlertModal()" class="btn-submit" style="background:#dc2626; margin-top:16px;">Acknowledge & Continue</button>
     </div>
   </div>
 
-  <div id="patientChoiceOverlay" class="overlay">
-    <div class="box">
-      <h2 style="margin:0; color:#16a34a;">Patient Login</h2>
-      <div class="grid-2">
-        <div class="choice" onclick="openAppointmentPortal()">
-          <h3>New Patient</h3>
-          <p>Book an appointment with live doctor status.</p>
-        </div>
-        <div class="choice" onclick="showOverlay('oldPatientLoginOverlay')">
-          <h3>Old Patient</h3>
-          <p>View records using Patient ID and phone number.</p>
-        </div>
-      </div>
-      <button class="btn-link" onclick="showOverlay('landingOverlay')">← Back</button>
-    </div>
-  </div>
-
-  <div id="appointmentPortalOverlay" class="overlay">
-    <div class="box" style="max-width:520px; text-align:left;">
-      <h2 style="margin-top:0; color:#0284c7; text-align:center;">Appointment Portal</h2>
-      <form id="appointmentForm">
-        <div class="form-group"><label>Full Name</label><input type="text" id="apptName" required /></div>
-        <div class="form-group"><label>Mobile Number</label><input type="tel" id="apptPhone" required /></div>
-        <div class="grid-2" style="margin-top:0;">
-          <div class="form-group"><label>Age</label><input type="number" id="apptAge" min="0" max="130" required /></div>
-          <div class="form-group"><label>Gender</label><select id="apptGender" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
-        </div>
+  <!-- EDIT DRUG MODAL (PHARMACY STOCK TAB) -->
+  <div id="editDrugModal">
+    <div class="login-box" style="max-width:520px; text-align:left;">
+      <h3 style="margin-top:0; color:#0284c7;">Edit Drug Details</h3>
+      <form id="editDrugForm">
+        <input type="hidden" id="editDrugId" />
         <div class="form-group">
-          <label>Doctor / Specialty (MD &amp; Surgical)</label>
+          <label>Drug Name</label>
+          <input type="text" id="editDrugName" required />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label>Drug Type</label>
+            <select id="editDrugType" onchange="toggleComboField('edit')" required>
+              <option value="Tablet">Tablet</option>
+              <option value="Syrup">Syrup</option>
+              <option value="Gel">Gel</option>
+              <option value="Cream">Cream</option>
+              <option value="Ortho Product">Ortho Product</option>
+              <option value="Conservative Product">Conservative Product</option>
+              <option value="Injection">Injection</option>
+              <option value="Drops">Drops</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Batch No</label>
+            <input type="text" id="editDrugBatch" required />
+          </div>
+        </div>
+        <div class="form-group" id="editComboGroup">
+          <label>Combination Drug Name (Required for Tablet / Syrup / Gel / Cream)</label>
+          <input type="text" id="editDrugCombo" placeholder="e.g. Paracetamol 500mg + Ibuprofen 400mg" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="editDrugQty" min="0" required /></div>
+          <div class="form-group"><label>Single Piece Price (₹)</label><input type="number" id="editDrugPrice" min="0" step="0.01" required /></div>
+          <div class="form-group"><label>Expiry Date</label><input type="date" id="editDrugExpiry" required /></div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:0;">Save Changes</button>
+          <button type="button" onclick="closeEditDrugModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1. FIRST PAGE: ONLY PATIENT LOGIN AND HOSPITAL MANAGEMENT -->
+  <div id="landingOverlay" style="display:flex;">
+    <div class="landing-card">
+      <h1 style="margin:0; color:#0284c7; font-size:2rem; letter-spacing:0.5px;">AVS HOSPITALS</h1>
+      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Welcome <span style="color:#0284c7; font-weight:700;">• Build v1.8</span></p>
+      
+      <div class="portal-grid">
+        <div class="portal-choice patient" onclick="openPatientChoice()">
+          <span class="portal-icon">🧑‍⚕️</span>
+          <h3>Patient Login</h3>
+          <p>Continue as a New Patient or Old Patient.</p>
+          <div style="margin-top:16px; background:#16a34a; color:white; padding:10px; border-radius:6px; font-weight:600; font-size:0.9rem;">Patient Login →</div>
+        </div>
+
+        <div class="portal-choice" onclick="openStaffLogin()">
+          <span class="portal-icon">🏥</span>
+          <h3>Hospital Management</h3>
+          <p>Sign in to the hospital staff and management portal.</p>
+          <div style="margin-top:16px; background:#0284c7; color:white; padding:10px; border-radius:6px; font-weight:600; font-size:0.9rem;">Hospital Management →</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AFTER PATIENT LOGIN: ASK NEW PATIENT OR OLD PATIENT -->
+  <div id="patientChoiceOverlay">
+    <div class="landing-card">
+      <h1 style="margin:0; color:#16a34a; font-size:1.8rem;">Patient Login</h1>
+      <p style="color:#64748b; margin:8px 0 0 0; font-size:0.95rem;">Select your patient status to continue</p>
+
+      <div class="portal-grid">
+        <div class="portal-choice" onclick="openAppointmentPortal()">
+          <span class="portal-icon">🆕</span>
+          <h3>New Patient</h3>
+          <p>Go to the Appointment Portal to book an appointment.</p>
+          <div style="margin-top:16px; background:#0284c7; color:white; padding:10px; border-radius:6px; font-weight:600; font-size:0.9rem;">New Patient →</div>
+        </div>
+
+        <div class="portal-choice patient" onclick="openOldPatientLogin()">
+          <span class="portal-icon">📋</span>
+          <h3>Old Patient</h3>
+          <p>Log in with your existing Patient ID and phone number.</p>
+          <div style="margin-top:16px; background:#16a34a; color:white; padding:10px; border-radius:6px; font-weight:600; font-size:0.9rem;">Old Patient →</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-back" onclick="backToLanding()">← Back to Home</button>
+    </div>
+  </div>
+
+  <!-- 3. APPOINTMENT PORTAL (FOR NEW PATIENT) -->
+  <div id="appointmentPortalOverlay">
+    <div class="login-box" style="max-width:520px; text-align:left;">
+      <h2 style="margin:0; color:#0284c7; text-align:center;">Appointment Portal</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin:6px 0 20px 0; text-align:center;">New Patient Appointment Booking</p>
+
+      <form id="appointmentForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="apptName" placeholder="Enter patient full name" required />
+        </div>
+
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="apptPhone" placeholder="+91 9876543210" required />
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" id="apptAge" min="0" max="130" placeholder="e.g. 28" required />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select id="apptGender" required>
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Doctor / Specialty to Consult</label>
           <select id="apptSpecialty" required>
-            <option value="MD General Medicine">General Medicine (MD)</option>
-            <option value="MD Pediatrics">Pediatrics (MD)</option>
-            <option value="MD Dermatology">Dermatology (MD)</option>
-            <option value="MD Psychiatry">Psychiatry (MD)</option>
-            <option value="Plastic Surgery (MCh)">Plastic Surgery (MCh)</option>
-            <option value="General Surgery (MS)">General Surgery (MS)</option>
-            <option value="Orthopedics (MS)">Orthopedics (MS)</option>
-            <option value="Cardiology (DM)">Cardiology (DM)</option>
+            <option value="">Select Doctor Specialty...</option>
+            <optgroup label="MD Specialties">
+              <option value="MD General Medicine">General Medicine (MD)</option>
+              <option value="MD Pediatrics">Pediatrics (MD)</option>
+              <option value="MD Dermatology, Venereology & Leprosy">Dermatology, Venereology & Leprosy (MD)</option>
+              <option value="MD Psychiatry">Psychiatry (MD)</option>
+              <option value="MD Pulmonary Medicine">Pulmonary Medicine (MD)</option>
+              <option value="MD Emergency Medicine">Emergency Medicine (MD)</option>
+              <option value="MD Family Medicine">Family Medicine (MD)</option>
+              <option value="MD Geriatrics">Geriatrics (MD)</option>
+              <option value="MD Anesthesiology">Anesthesiology (MD)</option>
+              <option value="MD Radiodiagnosis (Radiology)">Radiodiagnosis / Radiology (MD)</option>
+              <option value="MD Radiation Oncology">Radiation Oncology (MD)</option>
+              <option value="MD Nuclear Medicine">Nuclear Medicine (MD)</option>
+              <option value="MD Physical Medicine & Rehabilitation">Physical Medicine & Rehabilitation (MD)</option>
+              <option value="MD Tropical Medicine">Tropical Medicine (MD)</option>
+              <option value="MD Palliative Medicine">Palliative Medicine (MD)</option>
+              <option value="MD Sports Medicine">Sports Medicine (MD)</option>
+              <option value="MD Aerospace Medicine">Aerospace Medicine (MD)</option>
+              <option value="MD Community Medicine">Community Medicine (MD)</option>
+              <option value="MD Hospital Administration">Hospital Administration (MD)</option>
+              <option value="MD Pathology">Pathology (MD)</option>
+              <option value="MD Microbiology">Microbiology (MD)</option>
+              <option value="MD Biochemistry">Biochemistry (MD)</option>
+              <option value="MD Pharmacology">Pharmacology (MD)</option>
+              <option value="MD Physiology">Physiology (MD)</option>
+              <option value="MD Anatomy">Anatomy (MD)</option>
+              <option value="MD Forensic Medicine">Forensic Medicine (MD)</option>
+              <option value="MD Immunohematology & Blood Transfusion">Immunohematology & Blood Transfusion (MD)</option>
+              <option value="MD Laboratory Medicine">Laboratory Medicine (MD)</option>
+            </optgroup>
+            <optgroup label="Surgical & Super Specialties">
+              <option value="Plastic Surgery (MCh)">Plastic Surgery</option>
+              <option value="General Surgery (MS)">General Surgery</option>
+              <option value="Orthopedics (MS)">Orthopedics</option>
+              <option value="Obstetrics & Gynecology (MD/MS)">Obstetrics & Gynecology</option>
+              <option value="ENT / Otorhinolaryngology (MS)">ENT (Otorhinolaryngology)</option>
+              <option value="Ophthalmology (MS)">Ophthalmology</option>
+              <option value="Cardiology (DM)">Cardiology</option>
+              <option value="Neurology (DM)">Neurology</option>
+              <option value="Nephrology (DM)">Nephrology</option>
+              <option value="Gastroenterology (DM)">Gastroenterology</option>
+              <option value="Endocrinology (DM)">Endocrinology</option>
+              <option value="Medical Oncology (DM)">Medical Oncology</option>
+              <option value="Neurosurgery (MCh)">Neurosurgery</option>
+              <option value="Cardiothoracic Surgery (MCh)">Cardiothoracic Surgery</option>
+              <option value="Urology (MCh)">Urology</option>
+            </optgroup>
           </select>
         </div>
-        <div id="opLiveDoctorsBox" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:0.85rem;"></div>
+
+        <p id="apptError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
         <button type="submit" class="btn-submit" style="background:#0284c7;">Book Appointment</button>
       </form>
-      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('patientChoiceOverlay')">← Back</button></div>
+
+      <div style="text-align:center;">
+        <button type="button" class="btn-back" onclick="openPatientChoice()">← Back to New / Old Patient</button>
+      </div>
     </div>
   </div>
 
-  <div id="oldPatientLoginOverlay" class="overlay">
-    <div class="box" style="max-width:400px; text-align:left;">
-      <h2 style="margin-top:0; color:#16a34a; text-align:center;">Old Patient Login</h2>
-      <form id="oldPatientForm">
-        <div class="form-group"><label>Patient ID</label><input type="text" id="oldPatId" placeholder="OP-0001" required /></div>
-        <div class="form-group"><label>Registered Phone</label><input type="text" id="oldPatPhone" required /></div>
-        <p id="oldPatErr" style="color:#dc2626; display:none;"></p>
-        <button type="submit" class="btn-submit">View Records</button>
+  <!-- 4. OLD PATIENT LOGIN OVERLAY -->
+  <div id="oldPatientLoginOverlay">
+    <div class="login-box" style="max-width:390px;">
+      <h2 style="margin-top:0; color:#16a34a;">AVS HOSPITALS</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Old Patient Login</p>
+      <form id="patientLoginForm">
+        <div class="form-group" style="text-align:left;">
+          <label>Patient ID</label>
+          <input type="text" id="patLoginId" placeholder="e.g. OP-0001 or AD-0001" required />
+        </div>
+        <div class="form-group" style="text-align:left;">
+          <label>Registered Phone Number</label>
+          <input type="text" id="patLoginPhone" placeholder="e.g. 9876543210" required />
+        </div>
+        <p id="patLoginError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
+        <button type="submit" class="btn-submit" style="background:#16a34a;">View My Records</button>
       </form>
-      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('patientChoiceOverlay')">← Back</button></div>
+      <button type="button" class="btn-back" onclick="openPatientChoice()">← Back</button>
     </div>
   </div>
 
-  <div id="loginOverlay" class="overlay">
-    <div class="box" style="max-width:400px; text-align:left;">
-      <h2 style="margin-top:0; color:#0284c7; text-align:center;">Hospital Management Login</h2>
-      <form id="staffLoginForm">
-        <div class="form-group"><label>User ID</label><input type="text" id="loginUsername" placeholder="RECEPTIONIST00001 / PHARMASIST0001 / DRFELIXJOELRAJ" required /></div>
-        <div class="form-group"><label>Password</label><input type="password" id="loginPassword" required /></div>
-        <p id="loginErr" style="color:#dc2626; display:none;"></p>
+  <!-- 5. HOSPITAL MANAGEMENT (STAFF LOGIN OVERLAY) -->
+  <div id="loginOverlay">
+    <div class="login-box" style="max-width:390px;">
+      <h2 style="margin-top:0; color:#0284c7;">AVS HOSPITALS</h2>
+      <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Hospital Management Login</p>
+      <form id="loginForm">
+        <div class="form-group" style="text-align:left;">
+          <label>User ID / Username</label>
+          <input type="text" id="loginUsername" placeholder="e.g. PHARMASIST0001, RECEPTIONIST00001" required />
+        </div>
+        <div class="form-group" style="text-align:left;">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required />
+        </div>
+        <p id="loginError" style="color:#ef4444; font-size:0.85rem; display:none;"></p>
         <button type="submit" class="btn-submit" style="background:#0284c7;">Log In</button>
       </form>
-      <div style="text-align:center;"><button class="btn-link" onclick="showOverlay('landingOverlay')">← Back</button></div>
+      <button type="button" class="btn-back" onclick="backToLanding()">← Back to Home</button>
+    </div>
+  </div>
+
+  <!-- PATIENT PORTAL VIEW -->
+  <div id="patientPortalContainer" class="container" style="display:none;">
+    <div class="welcome-banner" style="background: linear-gradient(135deg, #16a34a, #0f172a);">
+      <span id="patPortalWelcome">WELCOME PATIENT!</span>
+      <button onclick="patientLogout()" style="background:#ef4444; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:0.9rem;">Logout</button>
+    </div>
+    <div id="patPortalContent"></div>
+  </div>
+
+  <!-- EDIT PATIENT MODAL -->
+  <div id="editPatientModal">
+    <div class="login-box" style="max-width: 500px; text-align:left;">
+      <h3 style="margin-top:0; color:#0284c7;">Edit Patient Master Record</h3>
+      <form id="masterEditPatientForm">
+        <input type="hidden" id="mEditPatientId" />
+        <div class="form-group"><label>Patient Name</label><input type="text" id="mEditName" required /></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+          <div class="form-group"><label>Age</label><input type="number" id="mEditAge" required /></div>
+          <div class="form-group"><label>Phone Contact</label><input type="text" id="mEditContact" required /></div>
+        </div>
+        <div class="form-group"><label>Assigned Doctor</label><input type="text" id="mEditDoctor" required /></div>
+        <div class="form-group"><label>Chief Complaint</label><input type="text" id="mEditComplaint" required /></div>
+        <div class="form-group"><label>Symptom Duration (Days)</label><input type="number" id="mEditDuration" required /></div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button type="submit" class="btn-submit" style="background:#16a34a; margin-top:0;">Save Changes</button>
+          <button type="button" onclick="closePatientModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPLOAD LAB DOCUMENT MODAL -->
+  <div id="labUploadModal">
+    <div class="login-box" style="max-width: 500px; text-align:left;">
+      <h3 style="margin-top:0; color:#0284c7;">Upload Diagnostic Document / PDF / X-Ray</h3>
+      <form id="labUploadForm">
+        <input type="hidden" id="labUploadPatientId" />
+        <input type="hidden" id="labUploadOrderId" />
+        <div class="form-group">
+          <label>Test Findings / Result Notes</label>
+          <input type="text" id="labUploadNotes" placeholder="e.g. Blood test normal, X-Ray attached..." required />
+        </div>
+        <div class="form-group">
+          <label>Attach PDF or Image File</label>
+          <input type="file" id="labUploadFile" accept="image/*,.pdf" required />
+        </div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:0;">Upload PDF / Attachment</button>
+          <button type="button" onclick="closeLabModal()" class="btn-submit" style="background:#64748b; margin-top:0;">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INDIVIDUAL PATIENT PROFILE UI MODAL -->
+  <div id="patientProfileModal">
+    <div style="background: #ffffff; width: 90%; max-width: 900px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);">
+      <div style="background: #0f172a; color: white; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h2 id="modalPatName" style="margin: 0; font-size: 1.25rem; color: #38bdf8;">Patient Profile</h2>
+          <small id="modalPatId" style="color: #94a3b8;"></small>
+        </div>
+        <button onclick="closePatientProfileModal()" style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ Close</button>
+      </div>
+      <div style="padding: 24px; overflow-y: auto; flex: 1; background: #f8fafc;">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;"><h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Contacts & Demographics</h4><p id="modalPatDemographics" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p></div>
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;"><h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Vitals & BMI</h4><p id="modalPatVitals" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p></div>
+          <div style="background: white; padding: 15px; border-radius: 8px; border: 1px solid #cbd5e1;"><h4 style="margin:0 0 8px 0; color:#0284c7; font-size:0.9rem;">Habits & History</h4><p id="modalPatHabits" style="margin:0; font-size:0.85rem; line-height:1.5; color:#334155;"></p></div>
+        </div>
+        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Billing & Financial Ledger</h3><div id="modalPatBilling" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; font-size: 0.85rem;"></div></div>
+        <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 20px;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Laboratory Investigations & Reports</h3><div id="modalPatLabs" style="font-size: 0.85rem;"></div></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Daily Progress Notes</h3><div id="modalPatDailyNotes" style="font-size: 0.85rem; max-height: 180px; overflow-y: auto;"></div></div>
+          <div style="background: white; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1;"><h3 style="margin:0 0 10px 0; color:#0f172a; font-size:1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 6px;">Medication Logs</h3><div id="modalPatMeds" style="font-size: 0.85rem; max-height: 180px; overflow-y: auto;"></div></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <header>
     <h1>AVS HOSPITALS Management System</h1>
-    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
       <nav id="mainNav" style="display:none;">
-        <button id="nav-receptionist" onclick="switchTab('receptionist')">Receptionist</button>
-        <button id="nav-pharmacy" onclick="switchTab('pharmacy')">Pharmacy</button>
-        <button id="nav-attendance" onclick="switchTab('attendance')">Fingerprint Attendance</button>
-        <button id="nav-patients" onclick="switchTab('patients')">Patients</button>
+        <!-- TWO DEDICATED PHARMACY TABS -->
+        <button id="nav-pharmPatients" onclick="switchTab('pharmPatients')" style="display:none;">Patient Details & Billing</button>
+        <button id="nav-pharmStock" onclick="switchTab('pharmStock')" style="display:none;">Stock Medicines</button>
+        <button id="nav-receptionist" onclick="switchTab('receptionist')" style="display:none;">Receptionist Portal</button>
+        <button id="nav-reception" onclick="switchTab('reception')">Nurse Portal</button>
+        <button id="nav-doctor" onclick="switchTab('doctor')">Doctor Console</button>
+        <button id="nav-lab" onclick="switchTab('lab')">Lab</button>
+        <button id="nav-inpatient" onclick="switchTab('inpatient')">Admitted Patient</button>
+        <button id="nav-online" onclick="switchTab('online')">Online Prescription</button>
+        <button id="nav-admin" onclick="switchTab('admin')">Admitted Master Portal</button>
+        <button id="nav-usermanage" onclick="switchTab('usermanage')" style="display:none; border-color:#38bdf8; color:#38bdf8; font-weight:bold;">Account Management</button>
       </nav>
-      <button id="btnLogout" onclick="logout()" style="display:none; background:#ef4444; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:700; cursor:pointer;">Logout</button>
+      <button onclick="logout()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold; display:none;" id="btnLogout">Logout</button>
     </div>
   </header>
 
-  <div id="appContainer" class="container" style="display:none;">
-    <div class="welcome-banner">
-      <span id="welcomeText">WELCOME</span>
-      <span id="roleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px;"></span>
-    </div>
-
-    <div id="receptionist" class="tab-content">
-      <div class="card">
-        <h2>Receptionist Portal — OP Waiting List &amp; Non-Reducing Payment</h2>
-        <table id="recPatientsTable"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Doctor</th><th>Reg Fee</th><th>Pharmacy Fee</th><th>Add Reg ₹</th></tr></thead><tbody></tbody></table>
-      </div>
-      <div class="card">
-        <h2>Doctor OP Availability</h2>
-        <table id="recDocsTable"><thead><tr><th>Doctor</th><th>Specialty</th><th>Status</th><th>Updated</th></tr></thead><tbody></tbody></table>
+  <div class="container" id="appContainer" style="display:none;">
+    <div class="welcome-banner no-print">
+      <span id="welcomeBoardText">WELCOME BOARD</span>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span id="welcomeRoleBadge" style="font-size:0.85rem; background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:4px; text-transform:uppercase;"></span>
+        <div id="welcomeBannerPhotoContainer"></div>
       </div>
     </div>
 
-    <div id="pharmacy" class="tab-content">
-      <div class="card">
-        <h2>Pharmacy Stock &amp; Billing (Max 20% Discount)</h2>
-        <form id="pharmAddForm">
-          <div class="grid-2" style="margin-top:0;">
-            <div class="form-group"><label>Drug Name</label><input type="text" id="drugName" required /></div>
-            <div class="form-group"><label>Type</label><select id="drugType"><option value="Tablet">Tablet</option><option value="Syrup">Syrup</option><option value="Gel">Gel</option><option value="Cream">Cream</option><option value="Ortho Product">Ortho Product</option><option value="Conservative Product">Conservative Product</option></select></div>
-          </div>
-          <div class="grid-2" style="margin-top:0;">
-            <div class="form-group"><label>Combination Name (for Tablet/Syrup/Gel/Cream)</label><input type="text" id="drugCombo" /></div>
-            <div class="form-group"><label>Batch No</label><input type="text" id="drugBatch" required /></div>
-          </div>
-          <div class="grid-2" style="margin-top:0;">
-            <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="drugQty" min="0" required /></div>
-            <div class="form-group"><label>Single Piece Price (₹)</label><input type="number" id="drugPrice" min="0" step="0.01" required /></div>
-          </div>
-          <div class="form-group"><label>Expiry Date</label><input type="date" id="drugExpiry" required /></div>
-          <button type="submit" class="btn-submit" style="background:#0284c7;">Save Drug</button>
-        </form>
-        <table id="pharmDrugsTable"><thead><tr><th>Drug</th><th>Type</th><th>Combo</th><th>Qty</th><th>Price</th><th>Expiry</th><th>Alert</th></tr></thead><tbody></tbody></table>
-      </div>
-      <div class="card">
-        <h2>Dispense &amp; Bill Patient (Synced with Reception &amp; Management)</h2>
-        <form id="pharmBillForm">
-          <div class="grid-2" style="margin-top:0;">
-            <div class="form-group"><label>Patient</label><select id="pharmPatSelect" required></select></div>
-            <div class="form-group"><label>Drug</label><select id="pharmDrugSelect" required></select></div>
-          </div>
-          <div class="grid-2" style="margin-top:0;">
-            <div class="form-group"><label>Qty</label><input type="number" id="pharmQty" min="1" value="1" required /></div>
-            <div class="form-group"><label>Discount % (0–20)</label><input type="number" id="pharmDisc" min="0" max="20" value="0" required /></div>
-          </div>
-          <button type="submit" class="btn-submit">Bill &amp; Sync</button>
-        </form>
-        <button onclick="window.print()" style="margin-top:12px; background:#0f172a; color:#fff; border:none; padding:10px 16px; border-radius:6px; cursor:pointer;">Print Bill</button>
-      </div>
-    </div>
-
-    <div id="attendance" class="tab-content">
-      <div class="stats-grid">
-        <div class="stat-card"><h3 id="attMonthLabel">-</h3><p>Month (1st → Last Day)</p></div>
-        <div class="stat-card"><h3 id="attHoursLabel">0.00 h</h3><p>Total Hours</p></div>
-        <div class="stat-card"><h3 id="attDaysLabel">0.00 d</h3><p>Days (Hours ÷ 8)</p></div>
-        <div class="stat-card"><h3 id="attActiveLabel">0</h3><p>Punched In</p></div>
-      </div>
-      <div class="card">
-        <h2>Fingerprint Punch (8 hrs = 1 Day)</h2>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <input type="text" id="fpUser" style="max-width:260px;" placeholder="Staff / Doctor ID" />
-          <button class="fp-btn" onclick="fpPunch('in')">Punch In</button>
-          <button class="fp-btn out" onclick="fpPunch('out')">Punch Out</button>
-          <input type="month" id="attMonth" style="max-width:190px;" onchange="loadAttendance()" />
-          <button onclick="exportExcel()" style="background:#0284c7; color:#fff; border:none; padding:12px 16px; border-radius:8px; font-weight:700; cursor:pointer;">Export Excel (.xlsx)</button>
+    <!-- PHARMACY TAB 1: PATIENT DETAILS, PRESCRIBED TABLETS & PRINTABLE BILLING -->
+    <div id="pharmPatients" class="tab-content">
+      <div class="card no-print" style="border: 2px solid #16a34a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h2 style="margin:0;">Patient Details, Dispense & Billing (Max 20% Discount)</h2>
+          <button onclick="loadPharmacyData(false)" style="background:#0284c7; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">🔄 Refresh</button>
         </div>
-        <p id="fpMsg" style="font-weight:700; margin-top:10px;"></p>
-        <table id="attSummaryTable"><thead><tr><th>Staff</th><th>Role</th><th>Sessions</th><th>Total Hours</th><th>Days (÷8)</th></tr></thead><tbody></tbody></table>
-        <table id="attLogsTable"><thead><tr><th>Date</th><th>Staff</th><th>Punch In</th><th>Punch Out</th><th>Hours</th><th>Action</th></tr></thead><tbody></tbody></table>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label>Search Patient by Name, OP/AD ID, or Phone</label>
+          <input type="text" id="pharmPatientSearch" placeholder="Type name, OP-0001, AD-0001, or mobile..." oninput="renderPharmPatientSelect()" />
+        </div>
+
+        <form id="pharmBillForm">
+          <div style="display:grid; grid-template-columns: 2fr 2fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Select Patient (OP / AD)</label>
+              <select id="pharmPatientSelect" onchange="renderPharmSelectedPatientInfo()" required><option value="">Select Patient...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Select Medicine from Stock</label>
+              <select id="pharmDrugSelect" onchange="calculatePharmBill()" required><option value="">Select Medicine...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Quantity (pcs)</label>
+              <input type="number" id="pharmBillQty" min="1" value="1" oninput="calculatePharmBill()" required />
+            </div>
+          </div>
+
+          <div id="pharmSelectedPatInfo" style="display:none; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:14px; margin-bottom:14px; font-size:0.9rem; line-height:1.6;"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:12px;">
+            <div class="form-group">
+              <label>Subtotal (₹)</label>
+              <input type="text" id="pharmSubtotal" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Discount % (Max 20%)</label>
+              <input type="number" id="pharmDiscountPct" min="0" max="20" step="0.5" value="0" oninput="calculatePharmBill()" required />
+            </div>
+            <div class="form-group">
+              <label>Net Payable (₹)</label>
+              <input type="text" id="pharmNetTotal" readonly value="0.00" />
+            </div>
+            <div class="form-group">
+              <label>Payment Status</label>
+              <select id="pharmPayStatus" required>
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" style="background:#16a34a;">Dispense Tablets & Sync Payment to Reception + Management</button>
+        </form>
+      </div>
+
+      <!-- PRINTABLE PATIENT PHARMACY BILL & RECORDS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;" class="no-print">
+          <h2 style="margin:0;">Patient Pharmacy Bills & Printable Record</h2>
+          <button type="button" onclick="window.print()" style="background:#0f172a; color:white; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; font-weight:700;">🖨️ Print Bill for Patient Records</button>
+        </div>
+
+        <div id="pharmPrintableArea" class="print-bill-box">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; color:#0284c7;">AVS HOSPITALS PHARMACY</h2>
+              <small style="color:#475569;">Dispensed Medicines & Billing Statement</small>
+            </div>
+            <div style="text-align:right; font-size:0.85rem;">
+              <b id="printBillDate">Date: -</b><br>
+              <span id="printBillPatientHeader">All Recent Sales</span>
+            </div>
+          </div>
+
+          <table id="pharmSalesTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Patient ID & Name</th>
+                <th>Drug, Type & Combination</th>
+                <th>Qty × Price</th>
+                <th>Subtotal</th>
+                <th>Discount</th>
+                <th>Final Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+
+          <div style="display:flex; justify-content:space-between; margin-top:18px; padding-top:10px; border-top:1.5px solid #cbd5e1; font-size:0.95rem;">
+            <div><b>Billed By:</b> <span id="printBilledBy">-</span></div>
+            <div><b>Total Shown:</b> <span id="printBillTotal" style="color:#16a34a; font-weight:800;">₹0.00</span></div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div id="patients" class="tab-content">
+    <!-- PHARMACY TAB 2: STOCK MEDICINES ONLY -->
+    <div id="pharmStock" class="tab-content">
+      <div id="pharmWarningBanner" class="alert-box" style="display:none;"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><h3 id="pharmStatTotalDrugs">0</h3><p>Total Stock Items</p></div>
+        <div class="stat-card"><h3 id="pharmStatLowStock" style="color:#dc2626;">0</h3><p>Low Stock (&lt; 10 pcs)</p></div>
+        <div class="stat-card"><h3 id="pharmStatExpiring" style="color:#eab308;">0</h3><p>Expiring (&lt; 30 days)</p></div>
+        <div class="stat-card"><h3 id="pharmStatRevenue" style="color:#16a34a;">₹0</h3><p>Pharmacy Billed Total</p></div>
+      </div>
+
       <div class="card">
-        <h2>All Patients &amp; Revenue</h2>
-        <table id="allPatientsTable"><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Doctor</th><th>Reg Fee</th><th>Pharmacy Fee</th></tr></thead><tbody></tbody></table>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0;">Add New Stock Medicine</h2>
+          <button onclick="showPharmacyAlerts('Manual Stock & Expiry Check')" style="background:#dc2626; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">View Warnings</button>
+        </div>
+        <form id="pharmAddDrugForm" style="margin-top:14px;">
+          <div style="display:grid; grid-template-columns: 2fr 1.2fr 1fr; gap:10px;">
+            <div class="form-group"><label>Drug Name</label><input type="text" id="drugName" placeholder="e.g. Dolo 650 / Volini Gel" required /></div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="drugType" onchange="toggleComboField('add')" required>
+                <option value="Tablet">Tablet</option>
+                <option value="Syrup">Syrup</option>
+                <option value="Gel">Gel</option>
+                <option value="Cream">Cream</option>
+                <option value="Ortho Product">Ortho Product</option>
+                <option value="Conservative Product">Conservative Product</option>
+                <option value="Injection">Injection</option>
+                <option value="Drops">Drops</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Batch No</label><input type="text" id="drugBatch" placeholder="e.g. B-102" required /></div>
+          </div>
+
+          <div class="form-group" id="addComboGroup">
+            <label>Combination Drug Name (Required for Tablet / Syrup / Gel / Cream)</label>
+            <input type="text" id="drugCombo" placeholder="e.g. Paracetamol 650mg / Diclofenac + Menthol" />
+          </div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Quantity (pcs)</label><input type="number" id="drugQty" min="0" placeholder="50" required /></div>
+            <div class="form-group"><label>Price of Single Piece (₹)</label><input type="number" id="drugPrice" min="0" step="0.01" placeholder="10" required /></div>
+            <div class="form-group"><label>Expiry Date</label><input type="date" id="drugExpiry" required /></div>
+          </div>
+
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 22px; margin-top:4px;">+ Add Stock Medicine</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Stock Medicines Inventory (Edit Price, Expiry, Type & Combination)</h2>
+        <div style="overflow-x:auto;">
+          <table id="pharmDrugsTable">
+            <thead>
+              <tr>
+                <th>Drug Name & Combination</th>
+                <th>Type</th>
+                <th>Batch</th>
+                <th>Qty (pcs)</th>
+                <th>Single Piece Price</th>
+                <th>Expiry Date</th>
+                <th>Warnings</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0. DEDICATED RECEPTIONIST PORTAL TAB -->
+    <div id="receptionist" class="tab-content">
+      <div class="stats-grid">
+        <div class="stat-card"><h3 id="recStatWaiting" style="color:#0284c7;">0</h3><p>New OP Waiting List</p></div>
+        <div class="stat-card"><h3 id="recStatDocAvail" style="color:#16a34a;">0</h3><p>Doctors Available Now</p></div>
+        <div class="stat-card"><h3 id="recStatPaid" style="color:#16a34a;">₹0</h3><p>Total Paid Amount</p></div>
+        <div class="stat-card"><h3 id="recStatPending" style="color:#eab308;">₹0</h3><p>Total Pending Payment</p></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0;">New Patients — OP Waiting List</h2>
+          <button onclick="loadReceptionistData()" style="background:#0284c7; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">🔄 Refresh</button>
+        </div>
+        <table id="recWaitingTable">
+          <thead>
+            <tr><th>Token / ID</th><th>Patient Name</th><th>Mobile</th><th>Age / Gender</th><th>Doctor / Specialty</th><th>Payment</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Manually Add New Patient</h2>
+        <form id="recManualPatientForm">
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Category</label><select id="recPatType" required><option value="Out Patient">Out Patient (OP-XXXX)</option><option value="Admission">Admission (AD-XXXX)</option></select></div>
+            <div class="form-group"><label>Full Name</label><input type="text" id="recPatName" placeholder="Patient full name" required /></div>
+            <div class="form-group"><label>Mobile Number</label><input type="tel" id="recPatPhone" placeholder="+91 9876543210" required /></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 2fr; gap:12px;">
+            <div class="form-group"><label>Age</label><input type="number" id="recPatAge" min="0" max="130" placeholder="30" required /></div>
+            <div class="form-group"><label>Gender</label><select id="recPatGender" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+            <div class="form-group"><label>Doctor / Specialty</label><select id="recPatSpecialty" required><option value="MD General Medicine">General Medicine (MD)</option><option value="Plastic Surgery (MCh)">Plastic Surgery</option><option value="MD Pediatrics">Pediatrics (MD)</option><option value="MD Dermatology, Venereology & Leprosy">Dermatology, Venereology & Leprosy (MD)</option><option value="MD Psychiatry">Psychiatry (MD)</option><option value="MD Pulmonary Medicine">Pulmonary Medicine (MD)</option><option value="MD Emergency Medicine">Emergency Medicine (MD)</option><option value="General Surgery (MS)">General Surgery (MS)</option><option value="Orthopedics (MS)">Orthopedics (MS)</option><option value="Cardiology (DM)">Cardiology (DM)</option></select></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Chief Complaint</label><input type="text" id="recPatComplaint" placeholder="Reason for visit" required /></div>
+            <div class="form-group"><label>Initial Fee (₹)</label><input type="number" id="recPatFee" min="0" value="500" required /></div>
+            <div class="form-group"><label>Payment Status</label><select id="recPatPayStatus" required><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+          </div>
+          <button type="submit" class="btn-submit">Add New Patient to OP List</button>
+        </form>
+      </div>
+
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h2>Patient Payment Status & Add Payment (No Amount Reduction Allowed)</h2>
+        <div class="form-group"><label>Search Patient by ID, Name, or Mobile</label><input type="text" id="recPaymentSearch" placeholder="Type Patient ID (e.g. OP-0001), name, or phone..." oninput="renderRecPaymentTable()" /></div>
+        <div style="overflow-x:auto;">
+          <table id="recPaymentTable">
+            <thead><tr><th>Patient ID & Name</th><th>Mobile</th><th>Fee Type</th><th>Current Amount</th><th>Pharmacy Fee</th><th>Payment Status</th><th>Add Reg Payment (₹) & Update</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border: 2px solid #16a34a;">
+        <h2>Doctor Availability Maintenance</h2>
+        <div style="overflow-x:auto;">
+          <table id="recDoctorAvailTable">
+            <thead><tr><th>Doctor</th><th>Specialty / Reg No</th><th>Availability Status</th><th>Shift / Return Note</th><th>Update Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. NURSE PORTAL TAB -->
+    <div id="reception" class="tab-content">
+      <div class="card">
+        <h2>Patient Intake & Registration Station (Nurse Station)</h2>
+        <form id="patientForm">
+          <div class="section-title">1. Registration Category & Basic Demographics</div>
+          <div class="form-group"><label>Patient Category (ID Prefix)</label><select id="patientType" required><option value="Out Patient">Out Patient (OP-XXXX)</option><option value="Admission">Admission (AD-XXXX)</option></select></div>
+          <div class="form-group"><label>Patient Full Name</label><input type="text" id="name" placeholder="John Doe" required /></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Primary Phone Number</label><input type="text" id="contact" placeholder="+91 9876543210" required /></div>
+            <div class="form-group"><label>Alternate Phone Number</label><input type="text" id="altContact" placeholder="+91 9876543211" /></div>
+            <div class="form-group"><label>Guardian Phone Number</label><input type="text" id="guardianContact" placeholder="+91 9876543212" /></div>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+            <div class="form-group"><label>Age</label><input type="number" id="age" placeholder="32" required /></div>
+            <div class="form-group"><label>Gender</label><select id="gender" required><option value="">Select Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+            <div class="form-group"><label>Department</label><input type="text" id="department" placeholder="e.g. Cardiology" required /></div>
+          </div>
+          <div class="section-title">2. Initial Registration Payment</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Registration Fee (₹)</label><input type="number" id="regFee" placeholder="500" value="500" required /></div>
+            <div class="form-group"><label>Registration Payment Status</label><select id="regStatus" required><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+          </div>
+          <div class="section-title">3. Substance & Habit History</div>
+          <div class="form-group"><label>Smoking History</label><select id="smokingToggle" onchange="toggleField('smoking')" required><option value="No">No</option><option value="Yes">Yes</option></select><div id="smokingSubGroup" class="sub-field"><label>Frequency</label><select id="smokingFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option></select></div></div>
+          <div class="form-group"><label>Alcohol History</label><select id="alcoholToggle" onchange="toggleField('alcohol')" required><option value="No">No</option><option value="Yes">Yes</option></select><div id="alcoholSubGroup" class="sub-field"><label>Frequency</label><select id="alcoholFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option></select></div></div>
+          <div class="form-group"><label>Other Drug / Substance Use History</label><select id="otherDrugsToggle" onchange="toggleField('otherDrugs')" required><option value="No">No</option><option value="Yes">Yes</option></select><div id="otherDrugsSubGroup" class="sub-field"><label>Frequency</label><select id="otherDrugsFrequency"><option value="Occasionally">Occasionally</option><option value="Regularly">Regularly</option><option value="Past User">Past User</option></select><label style="margin-top: 6px;">Drug Details / Name (Optional)</label><input type="text" id="otherDrugsDetails" placeholder="e.g. Cannabis, Opioids..." /></div></div>
+          <div class="section-title">4. Family & Medical System History</div>
+          <div class="form-group"><label>Family / Personal Cardiac System History?</label><select id="cardiacToggle" onchange="toggleField('cardiac')" required><option value="No">No</option><option value="Yes">Yes</option></select><div id="cardiacSubGroup" class="sub-field"><label>Condition Onset</label><select id="cardiacOnset"><option value="Acute">Acute</option><option value="Chronic">Chronic</option></select><label style="margin-top: 6px;">Severity</label><select id="cardiacSeverity"><option value="Mild">Mild</option><option value="Severe">Severe</option></select><label style="margin-top: 6px;">Any Family Death due to Cardiac Diseases?</label><select id="cardiacDeath"><option value="No">No</option><option value="Yes">Yes</option></select></div></div>
+          <div class="section-title">5. Patient Vital Signs & BMI</div>
+          <div class="form-group"><label>Height (cm)</label><input type="number" id="vHeight" placeholder="170" oninput="calculateBMI()" required /></div>
+          <div class="form-group"><label>Weight (kg)</label><input type="number" id="vWeight" placeholder="70" oninput="calculateBMI()" required /></div>
+          <div class="form-group"><label>Calculated BMI</label><input type="text" id="vBmi" placeholder="Calculated automatically" readonly style="background-color:#f1f5f9; font-weight:bold; color:#0284c7;" /></div>
+          <div class="form-group"><label>Body Temperature (°F / °C)</label><input type="text" id="vTemp" placeholder="98.6 °F" required /></div>
+          <div class="form-group"><label>Blood Pressure (BP)</label><input type="text" id="vBp" placeholder="120/80 mmHg" required /></div>
+          <div class="form-group"><label>Blood Sugar Level</label><input type="text" id="vSugar" placeholder="110 mg/dL" required /></div>
+          <div class="form-group"><label>Heart Rate (BPM)</label><input type="text" id="vHr" placeholder="72 bpm" required /></div>
+          <div class="form-group"><label>O2 Saturation (% SpO2)</label><input type="text" id="vO2" placeholder="98%" required /></div>
+          <div class="form-group"><label>Respiratory Rate</label><input type="text" id="vBr" placeholder="16 breaths/min" required /></div>
+          <div class="section-title">6. Chief Complaint & Assignment</div>
+          <div class="form-group"><label>Chief Complaint</label><textarea id="chiefComplaint" rows="2" placeholder="Describe main symptoms..." required></textarea></div>
+          <div class="form-group"><label>Duration of Symptoms (in days)</label><input type="number" id="symptomDurationDays" placeholder="e.g. 3" required /></div>
+          <div class="form-group"><label>Assigned Doctor</label><input type="text" id="doctorAssigned" placeholder="DR. FELIX JOEL RAJ" required /></div>
+          <button type="submit" class="btn-submit">Register Patient & Record Intake Fee</button>
+        </form>
+      </div>
+      <div class="card"><h2>All Registered Patients Registry</h2><table id="receptionTable"><thead><tr><th>Patient ID</th><th>Name</th><th>Type & Contacts</th><th>BMI & Vitals</th><th>Reg Fee</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- 2. DOCTOR CONSOLE TAB -->
+    <div id="doctor" class="tab-content">
+      <div class="card">
+        <h2>Doctor's Console — Consultation, Lab Ordering & Fee Entry</h2>
+        <form id="doctorForm">
+          <div class="form-group"><label>Select Patient</label><select id="doctorPatientSelect" required><option value="">Select Patient...</option></select></div>
+          <div class="form-group"><label>Diagnosis / Clinical Notes</label><textarea id="diagnosis" rows="3" placeholder="Enter diagnosis..." required></textarea></div>
+          <div class="form-group"><label>Prescription / Treatment Plan</label><textarea id="prescription" rows="3" placeholder="Enter prescribed medicines..." required></textarea></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:10px;">
+            <div class="form-group"><label>Doctor Consultation Fee (₹)</label><input type="number" id="docFee" placeholder="1000" value="1000" required /></div>
+            <div class="form-group"><label>Doctor Fee Payment Status</label><select id="docFeeStatus" required><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#0284c7;">Save Diagnosis, Prescription & Fee</button>
+        </form>
+      </div>
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h3>Order Diagnostic / Laboratory Test for Patient</h3>
+        <form id="docLabOrderForm">
+          <div style="display:grid; grid-template-columns: 2fr 2fr 1fr; gap:12px;">
+            <div class="form-group"><label>Select Patient</label><select id="docLabPatientSelect" required><option value="">Select Patient...</option></select></div>
+            <div class="form-group"><label>Test Name</label><input type="text" id="docLabTestName" placeholder="e.g. Chest X-Ray, Blood Test, MRI" required /></div>
+            <div class="form-group"><label>Test Cost (₹)</label><input type="number" id="docLabTestCost" placeholder="800" required /></div>
+          </div>
+          <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Send Test Order to Lab</button>
+        </form>
+      </div>
+      <div class="card"><h2>Active Patient Medical & Fee Records</h2><table id="doctorTable"><thead><tr><th>Patient ID & Name</th><th>BMI & Vital Signs</th><th>Diagnosis & Plan</th><th>Doc Fee Status</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- 3. LAB TECHNICIAN PORTAL TAB -->
+    <div id="lab" class="tab-content">
+      <div class="card"><h2>Lab Technician Portal — Patient Medical History & Report Uploads</h2><div class="section-title">Pending & Completed Laboratory Tests</div><table id="labTestsTable"><thead><tr><th>Patient Info & Clinical History</th><th>Test Ordered</th><th>Cost</th><th>Status</th><th>Diagnostic Document / Findings</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <!-- 4. ADMITTED PATIENT (INPATIENT) TAB -->
+    <div id="inpatient" class="tab-content">
+      <div class="card"><h2>Inpatient Care & Status Management (Admitted AD Patients)</h2><div class="form-group"><label>Select Admitted Inpatient</label><select id="inpatientSelect" onchange="renderInpatientDetails()" required><option value="">Select Admitted Patient...</option></select></div></div>
+      <div id="inpatientCarePanel" style="display:none;">
+        <div class="card" style="border: 2px solid #0284c7;"><h3>Inpatient Room & Care Charges Billing</h3><form id="inpatientBillingForm"><div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;"><div class="form-group"><label>Total Inpatient Stay Charges (₹)</label><input type="number" id="inpatientFeeInput" placeholder="5000" required /></div><div class="form-group"><label>Inpatient Payment Status</label><select id="inpatientStatusInput" required><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div></div><button type="submit" class="btn-submit" style="background:#0284c7;">Update Inpatient Billing</button></form></div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+          <div class="card"><h3>Add Daily Clinical Update</h3><form id="dailyUpdateForm"><div class="form-group"><label>Current Vitals Update</label><input type="text" id="updateVitals" placeholder="BP: 120/80, Temp: 98.6" required /></div><div class="form-group"><label>Progress / Nursing Notes</label><textarea id="updateNotes" rows="2" placeholder="Patient condition status..." required></textarea></div><div class="form-group"><label>Logged By</label><input type="text" id="updateLoggedBy" placeholder="Nurse Sarah" required /></div><button type="submit" class="btn-submit" style="background:#0284c7;">Add Daily Progress Note</button></form></div>
+          <div class="card"><h3>Log Administered Medication</h3><form id="medicationForm"><div class="form-group"><label>Medicine Name & Dose</label><input type="text" id="medName" placeholder="Paracetamol 500mg" required /></div><div class="form-group"><label>Dosage Instruction</label><input type="text" id="medDosage" placeholder="IV Stat / Oral after food" required /></div><div class="form-group"><label>Administered By</label><input type="text" id="medGivenBy" placeholder="Nurse Sarah" required /></div><button type="submit" class="btn-submit" style="background:#16a34a;">Record Medication Administered</button></form></div>
+        </div>
+        <div class="card"><h3>Inpatient Medical History & Timeline</h3><div id="inpatientInitialSummary" style="margin-bottom:15px; padding:12px; background:#f1f5f9; border-radius:6px;"></div><div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;"><div><h4>Daily Progress Notes History</h4><div id="dailyNotesTimeline"></div></div><div><h4>Medication Administration Log</h4><div id="medicationTimeline"></div></div></div></div>
+        <div class="card" style="border: 2px solid #16a34a;"><h3 style="color:#16a34a;">Discharge Summary & Patient Outcome Control</h3><form id="dischargeForm"><div class="form-group"><label>Treatment Given During Stay</label><textarea id="dsTreatment" rows="2" placeholder="Full medical plans & treatments included..." required></textarea></div><div class="form-group"><label>Condition at Discharge / Outcome Type</label><select id="dsCondition" required><option value="Discharged">Discharged (Normal)</option><option value="Self Discharge">Self Discharge (AMA / Against Medical Advice)</option><option value="Forcibly Discharged">Forcibly Discharged</option></select></div><div class="form-group"><label>Follow-up Instructions</label><textarea id="dsFollowup" rows="2" placeholder="Rest & medications..." required></textarea></div><div style="display: flex; gap: 12px; margin-top: 15px;"><button type="submit" class="btn-submit" style="background:#16a34a; margin-top:0;">Generate & Download Discharge Summary</button><button type="button" onclick="markPatientD5()" class="btn-submit" style="background:#334155; margin-top:0;" title="Mark Deceased">D5 (Deceased)</button></div></form></div>
+      </div>
+    </div>
+
+    <!-- 5. INDEPENDENT ONLINE PRESCRIPTION TAB -->
+    <div id="online" class="tab-content">
+      <div class="card">
+        <h2>Independent Online Consultation & Tele-Prescription Portal</h2>
+        <div class="form-group"><label>Select Patient Intake Mode</label><select id="onlinePatientMode" onchange="toggleOnlinePatientMode()" required><option value="">Select Option...</option><option value="existingOP">Existing Out Patient (OP)</option><option value="existingAdmit">Existing Admitted Patient (AD)</option><option value="newPatient">Brand New Patient (New Intake)</option></select></div>
+        <div id="existingPatientGroup" class="form-group" style="display:none;"><label>Select Existing Patient Record</label><select id="onlineExistingPatientSelect"><option value="">Select Patient...</option></select></div>
+        <form id="onlineNewPatientForm" style="display:none; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:15px;">
+          <div class="section-title" style="margin-top:0;">New Patient Intake Details</div>
+          <div class="form-group"><label>Patient Category (ID Prefix)</label><select id="onNewType" required><option value="Out Patient">Out Patient (OP-XXXX)</option><option value="Admission">Admission (AD-XXXX)</option></select></div>
+          <div class="form-group"><label>Patient Full Name</label><input type="text" id="onNewName" placeholder="John Doe" required /></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;"><div class="form-group"><label>Primary Phone</label><input type="text" id="onNewContact" placeholder="+91 9876543210" required /></div><div class="form-group"><label>Alternate Phone</label><input type="text" id="onNewAlt" placeholder="+91 9876543211" /></div><div class="form-group"><label>Guardian Phone</label><input type="text" id="onNewGuardian" placeholder="+91 9876543212" /></div></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;"><div class="form-group"><label>Age</label><input type="number" id="onNewAge" placeholder="32" required /></div><div class="form-group"><label>Gender</label><select id="onNewGender" required><option value="">Select Gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div><div class="form-group"><label>Department</label><input type="text" id="onNewDept" placeholder="Cardiology" required /></div></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;"><div class="form-group"><label>Height (cm)</label><input type="number" id="onNewHeight" placeholder="170" required /></div><div class="form-group"><label>Weight (kg)</label><input type="number" id="onNewWeight" placeholder="70" required /></div></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;"><div class="form-group"><label>Temperature</label><input type="text" id="onNewTemp" placeholder="98.6 °F" required /></div><div class="form-group"><label>Blood Pressure (BP)</label><input type="text" id="onNewBp" placeholder="120/80" required /></div><div class="form-group"><label>Blood Sugar</label><input type="text" id="onNewSugar" placeholder="110 mg/dL" required /></div></div>
+          <div class="form-group"><label>Chief Complaint</label><textarea id="onNewComplaint" rows="2" placeholder="Symptoms..." required></textarea></div>
+          <div class="form-group"><label>Symptom Duration (Days)</label><input type="number" id="onNewDuration" placeholder="3" required /></div>
+        </form>
+        <form id="onlinePrescriptionForm">
+          <div class="section-title">Doctor Consultation & Diagnosis</div>
+          <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Consulting Doctor Name (Fixed)</label><input type="text" id="onlineDocName" required /></div>
+            <div class="form-group"><label>ID NUMBER / Reg No.</label><input type="text" id="onlineDocRegNo" placeholder="e.g. 221001" required /></div>
+            <div class="form-group"><label>Doctor Degree</label><select id="onlineDocDegree" required><option value="MBBS">MBBS</option><option value="MD">MD</option><option value="MS">MS</option><option value="DM">DM</option></select></div>
+          </div>
+          <div class="form-group"><label>Clinical Diagnosis</label><textarea id="onlineDiagnosis" rows="2" placeholder="Enter formal clinical diagnosis..." required></textarea></div>
+          <div class="form-group"><label>Symptoms Summary</label><input type="text" id="onlineSymptoms" placeholder="e.g. Hyperglycemia, Fever..." required /></div>
+          <div class="section-title">Order Diagnostic / Laboratory Investigations</div>
+          <div id="labTestsContainer" style="margin-bottom:10px;"><div class="lab-test-row" style="display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;"><input type="text" class="lab-test-name" placeholder="Test Name (e.g. CBC, Lipid Profile, X-Ray)" /><input type="number" class="lab-test-cost" placeholder="Cost (₹)" value="0" /></div></div>
+          <button type="button" onclick="addLabTestRow()" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-bottom:15px;">+ Add Another Lab Test</button>
+          <div class="section-title">Online Consultation Billing</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+            <div class="form-group"><label>Consultation Fee (₹)</label><input type="number" id="onlineFee" value="800" required /></div>
+            <div class="form-group"><label>Fee Payment Status</label><select id="onlineFeeStatus" required><option value="Paid">Paid</option><option value="Pending">Pending</option></select></div>
+          </div>
+          <div class="section-title">Prescribed Medicines Table</div>
+          <div id="rxMedicinesContainer"><div class="rx-item-row" style="display:grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;"><input type="text" class="rx-name" placeholder="Medicine Name" required /><input type="text" class="rx-pattern" placeholder="Dosage (1-0-1)" value="1-0-1" maxlength="5" oninput="formatDosageInput(this)" pattern="^[0-2]-[0-2]-[0-2]$" required /><select class="rx-route" required><option value="Oral">Oral</option><option value="IM (Intramuscular)">IM (Intramuscular)</option><option value="IV (Intravenous)">IV (Intravenous)</option><option value="Subcutaneous">Subcutaneous</option></select><input type="text" class="rx-dur" placeholder="Duration" required /><input type="text" class="rx-total" placeholder="Total" /></div></div>
+          <button type="button" onclick="addRxRow()" style="background:#64748b; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">+ Add Medicine</button>
+          <button type="submit" class="btn-submit" style="background:#0284c7; margin-top:20px;">Generate Independent 2-Page Printable Prescription</button>
+        </form>
+      </div>
+      <div class="card" id="prescriptionPreviewCard" style="display:none;">
+        <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom:15px;"><h2>Generated Document Preview</h2><button onclick="window.print()" style="background:#16a34a; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:6px; cursor:pointer;">🖨️ Print / Save PDF</button></div>
+        <div id="printableArea">
+          <div class="print-page" id="docPage1"><div class="prescription-watermark" id="p1Watermark"></div><div class="rx-header"><div style="display: flex; align-items: center; gap: 12px;"><img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" /><div><h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1><div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div></div></div><div class="rx-doctor-info" id="p1DoctorInfoBox"><p class="rx-doctor-name" id="p1DocName">DR. FELIX JOEL RAJ</p><p class="rx-doctor-deg" id="p1DocDeg">MBBS</p></div></div><h3 style="text-align:center; text-decoration:underline; color:#0f172a; margin: 20px 0;" id="docPage1Title">PAGE 1: PATIENT COMPREHENSIVE MEDICAL HISTORY</h3><div class="rx-meta-box" id="p1MetaBox"></div><div style="margin-top:20px; font-size:0.9rem; line-height:1.6;" id="p1ClinicalHistory"></div></div>
+          <div class="print-page" id="docPage2"><div class="prescription-watermark" id="p2Watermark"></div><div class="rx-header"><div style="display: flex; align-items: center; gap: 12px;"><img src="hospital-logo.png" alt="Hospital Logo" style="width: 50px; height: 50px; object-fit: contain;" onerror="this.style.display='none'" /><div><h1 class="rx-clinic-title">AVS HOSPITALS & RESEARCH CENTER</h1><div class="rx-clinic-address">Main Road Complex, Near Central Square, City Hospital Zone, India</div></div></div><div class="rx-doctor-info" id="p2DoctorInfoBox"><p class="rx-doctor-name" id="p2DocName">DR. FELIX JOEL RAJ</p><p class="rx-doctor-deg" id="p2DocDeg">MBBS</p></div></div><div class="rx-meta-box" id="p2MetaBox"></div><div id="dynamicPage2Content"><p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Diagnosis: <span id="p2Diagnosis" style="font-weight:normal; color:#0284c7;"></span></p><p style="font-size:0.95rem; font-weight:bold; margin: 10px 0;">Symptoms: <span id="p2Symptoms" style="font-weight:normal;"></span></p><div id="p2LabInvestigationsBox" style="margin: 10px 0; display:none;"><p style="font-size:0.95rem; font-weight:bold; margin:0;">Ordered Lab Investigations:</p><ul id="p2LabTestsList" style="margin: 4px 0 0 20px; font-size:0.9rem;"></ul></div><table class="rx-table" style="margin-top:15px;"><thead><tr><th style="width:5%;">Rx</th><th style="width:35%;">Name</th><th style="width:20%;">Timing (M-A-N)</th><th style="width:15%;">Duration</th><th style="width:17%;">Remarks / Route</th><th style="width:8%;">Total</th></tr></thead><tbody id="p2RxTableBody"></tbody></table><p style="font-size:0.8rem; color:#475569; margin-top:20px;"><b>Note to Pharmacist:</b> Kindly substitute brands as needed</p></div><div class="rx-footer"><div><div style="min-height: 55px; display:flex; align-items:flex-end; margin-bottom: 5px;" id="p2SigContainer"><div style="border-bottom: 2px solid #0f172a; width: 180px; font-family: cursive; font-size: 1.1rem;" id="p2SigName">DR. FELIX JOEL RAJ</div></div><p style="margin:0; font-weight:bold; font-size:0.9rem;" id="p2FooterDocName">DR. FELIX JOEL RAJ</p><p style="margin:0; font-size:0.80rem; color:#475569;" id="p2FooterDocDeg">MBBS</p></div><div style="display:flex; align-items:center; gap:10px;"><div style="font-size:0.75rem; text-align:right; color:#475569; border-right:1px solid #cbd5e1; padding-right:8px;">Scan QR code to download<br>digital Document</div><div style="width:70px; height:70px; border:2px solid #000; padding:3px; display:grid; grid-template-columns: repeat(4, 1fr); gap:2px; background:#000;"><div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#fff;"></div><div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#fff;"></div><div style="background:#000;"></div><div style="background:#000;"></div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. ADMITTED MASTER PORTAL TAB -->
+    <div id="admin" class="tab-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;"><h2 style="margin:0; color:#0284c7;">Admin Master Portal</h2><button onclick="loadPatients()" style="background:#0284c7; color:white; border:none; padding:8px 16px; border-radius:6px; cursor:pointer; font-weight:bold;">🔄 Refresh Patient Records & Revenue</button></div>
+      <div class="stats-grid"><div class="stat-card"><h3 id="statTotalRev" style="color:#16a34a;">₹0</h3><p>Revenue Collected (Paid)</p></div><div class="stat-card"><h3 id="statPendingRev" style="color:#eab308;">₹0</h3><p>Pending Amount</p></div><div class="stat-card"><h3 id="statExpectedRev" style="color:#0284c7;">₹0</h3><p>Expected Amount to be Collected</p></div><div class="stat-card"><h3 id="statAdmitted" style="color:#0f172a;">0</h3><p>Admitted Inpatients</p></div></div>
+      <div class="card"><h2>Portal 2: Admin Master Patient Records & Financial Revenue Control</h2><div style="overflow-x: auto;"><table id="adminTable"><thead><tr><th>Patient ID</th><th>Patient Info</th><th>Category</th><th>Doctor</th><th>Symptoms & Duration</th><th>Vitals & BMI</th><th>Reg Fee</th><th>Doc Fee</th><th>Inpatient Fee</th><th>Lab Fee</th><th>Pharmacy Fee</th><th>Online Fee</th><th>Expected Total</th><th>Master Actions</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+
+    <!-- 7. ACCOUNT MANAGEMENT TAB -->
+    <div id="usermanage" class="tab-content">
+      <div class="card" style="border: 2px solid #0284c7;">
+        <h2>Portal 1: Staff Account Directory & Password Control</h2>
+        <div id="masterCreateUserSection" style="display:none;">
+          <form id="addUserForm" style="margin-bottom:30px;">
+            <div class="section-title">1. Create New Staff Account (Supreme Access)</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>Display Name</label><input type="text" id="newDisplayName" placeholder="e.g. PHARMASIST 1 / DR. SARAH" required /></div>
+              <div class="form-group"><label>User ID (Username)</label><input type="text" id="newUserUsername" placeholder="e.g. PHARMASIST0001" required /></div>
+              <div class="form-group"><label>Default ID No (If Doctor)</label><input type="text" id="newUserRegNo" placeholder="e.g. 100899" /></div>
+              <div class="form-group"><label>Password</label><input type="password" id="newUserPassword" placeholder="••••••••" required /></div>
+              <div class="form-group"><label>Role</label><select id="newUserRole" required><option value="pharmacist">Pharmacist</option><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
+            </div>
+            <button type="submit" class="btn-submit" style="background:#0284c7; width:auto; padding:10px 20px;">+ Create User Credentials</button>
+          </form>
+          <div class="section-title">2. Edit Staff Credentials, Signature, Logo & Doctor Photo</div>
+          <form id="editUserForm" style="margin-bottom:30px; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #cbd5e1;">
+            <div style="display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px;">
+              <div class="form-group"><label>Select User Account to Edit</label><select id="editUserSelect" onchange="populateEditUserForm()" required><option value="">Select User...</option></select></div>
+              <div class="form-group"><label>Display Name</label><input type="text" id="editDisplayName" required /></div>
+              <div class="form-group"><label>ID No / Reg No</label><input type="text" id="editRegNo" /></div>
+              <div class="form-group"><label>Role</label><select id="editRole" required><option value="pharmacist">Pharmacist</option><option value="receptionist">Receptionist</option><option value="doctor">Doctor</option><option value="nurse">Nurse</option><option value="admin">Admin</option><option value="lab">Lab Technician</option></select></div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
+              <div class="form-group"><label>New Password (Optional)</label><input type="password" id="editNewPassword" placeholder="Leave blank" /></div>
+              <div class="form-group"><label>Signature Image</label><input type="file" id="editSignatureFile" accept="image/*" /></div>
+              <div class="form-group"><label>Watermark Logo</label><input type="file" id="editLogoFile" accept="image/*" /></div>
+              <div class="form-group"><label>Doctor Profile Photo</label><input type="file" id="editDoctorPhotoFile" accept="image/*" /></div>
+            </div>
+            <div id="signaturePreviewBox" style="margin-top:8px; display:none;"><small style="color:#64748b; font-weight:bold;">Current Signature Saved:</small><br><img id="imgSigPreview" src="" style="max-height:45px; border:1px solid #cbd5e1; padding:2px; border-radius:4px; margin-top:4px;" /></div>
+            <button type="submit" class="btn-submit" style="background:#16a34a; width:auto; padding:10px 20px; margin-top:15px;">Save Updated Account Details</button>
+          </form>
+        </div>
+        <div class="section-title">Registered Hospital Staff Roster</div>
+        <div style="overflow-x:auto;"><table id="usersDirectoryTable"><thead><tr id="trUserTableHeader"></tr></thead><tbody></tbody></table></div>
       </div>
     </div>
   </div>
 
 <script>
-  let currentUser = null, allPatients = [], allDrugs = [], allDocs = [], attLogs = [], attSummary = [];
+  const API_URL = "https://avs-hospital-server.onrender.com/api/patients";
+  const COMBO_TYPES = ['Tablet', 'Syrup', 'Gel', 'Cream'];
+  let allPatients = [];
+  let allSystemUsers = [];
+  let allDoctorsAvailability = [];
+  let allDrugs = [];
+  let allPharmacySales = [];
+  let currentUser = null;
+  let pharm9pmTimer = null;
 
-  function showOverlay(id) {
-    document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none');
-    document.getElementById(id).style.display = 'flex';
-  }
-  async function openAppointmentPortal() {
-    showOverlay('appointmentPortalOverlay');
-    await loadDocs();
-    renderDocs();
-  }
-  function switchTab(id) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    document.getElementById(id)?.classList.add('active');
-    document.getElementById(`nav-${id}`)?.classList.add('active');
-    if (id === 'attendance') loadAttendance();
-    if (id === 'pharmacy') loadPharmacy();
-    if (id === 'receptionist' || id === 'patients') loadPatientsAndDocs();
+  function toggleComboField(mode) {
+    const typeEl = document.getElementById(mode === 'edit' ? 'editDrugType' : 'drugType');
+    const grpEl = document.getElementById(mode === 'edit' ? 'editComboGroup' : 'addComboGroup');
+    const inpEl = document.getElementById(mode === 'edit' ? 'editDrugCombo' : 'drugCombo');
+    const needsCombo = COMBO_TYPES.includes(typeEl.value);
+    grpEl.style.display = needsCombo ? 'block' : 'none';
+    inpEl.required = needsCombo;
+    if (!needsCombo) inpEl.value = '';
   }
 
-  document.getElementById('staffLoginForm').addEventListener('submit', async (e) => {
+  function isReceptionistUser(user) {
+    if (!user) return false;
+    const uname = (user.username || '').trim().toUpperCase();
+    return user.role === 'receptionist' || uname.startsWith('RECEPTIONIST');
+  }
+
+  function isPharmacistUser(user) {
+    if (!user) return false;
+    const uname = (user.username || '').trim().toUpperCase();
+    return user.role === 'pharmacist' || uname.startsWith('PHARMASIST') || uname.startsWith('PHARMACIST');
+  }
+
+  function hideAllScreens() {
+    ['landingOverlay', 'patientChoiceOverlay', 'oldPatientLoginOverlay', 'appointmentPortalOverlay', 'loginOverlay'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+  }
+
+  function backToLanding() { hideAllScreens(); document.getElementById('landingOverlay').style.display = 'flex'; }
+  function openPatientChoice() { hideAllScreens(); document.getElementById('patientChoiceOverlay').style.display = 'flex'; }
+  function openAppointmentPortal() { hideAllScreens(); document.getElementById('appointmentPortalOverlay').style.display = 'flex'; }
+  function openOldPatientLogin() { hideAllScreens(); document.getElementById('oldPatientLoginOverlay').style.display = 'flex'; }
+  function openStaffLogin() { hideAllScreens(); document.getElementById('loginOverlay').style.display = 'flex'; }
+
+  /* PHARMACY PORTAL FUNCTIONS */
+  function getDrugWarnings(drug) {
+    const warnings = [];
+    const qty = Number(drug.quantity) || 0;
+    const exp = new Date(drug.expiryDate);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const daysLeft = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+    if (qty < 10) warnings.push(`Low Stock (${qty} pcs)`);
+    if (daysLeft < 0) warnings.push(`EXPIRED (${Math.abs(daysLeft)}d ago)`);
+    else if (daysLeft < 30) warnings.push(`Expiring in ${daysLeft}d`);
+    return warnings;
+  }
+
+  async function loadPharmacyData(triggerAlerts = false) {
+    try {
+      const [dRes, sRes] = await Promise.all([
+        fetch('/api/pharmacy/drugs'),
+        fetch('/api/pharmacy/sales')
+      ]);
+      const dData = await dRes.json();
+      const sData = await sRes.json();
+      allDrugs = dData.drugs || [];
+      allPharmacySales = sData.sales || [];
+      await loadPatients();
+      renderPharmacyPortal();
+      if (triggerAlerts) checkDailyAnd9pmAlerts();
+    } catch (err) { console.error('Pharmacy load error:', err); }
+  }
+
+  function renderPharmacyPortal() {
+    let lowCount = 0, expCount = 0;
+    const warningItems = [];
+
+    allDrugs.forEach(d => {
+      const w = getDrugWarnings(d);
+      if (Number(d.quantity) < 10) lowCount++;
+      const daysLeft = Math.ceil((new Date(d.expiryDate) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+      if (daysLeft < 30) expCount++;
+      if (w.length) warningItems.push(`<li><b>${d.name}</b> [${d.drugType || 'Tablet'}] (Batch ${d.batchNo}): ${w.join(' • ')}</li>`);
+    });
+
+    const totalRev = allPharmacySales.reduce((acc, s) => acc + (parseFloat(s.finalAmount) || 0), 0);
+
+    if (document.getElementById('pharmStatTotalDrugs')) document.getElementById('pharmStatTotalDrugs').innerText = allDrugs.length;
+    if (document.getElementById('pharmStatLowStock')) document.getElementById('pharmStatLowStock').innerText = lowCount;
+    if (document.getElementById('pharmStatExpiring')) document.getElementById('pharmStatExpiring').innerText = expCount;
+    if (document.getElementById('pharmStatRevenue')) document.getElementById('pharmStatRevenue').innerText = `₹${totalRev.toFixed(2)}`;
+
+    const banner = document.getElementById('pharmWarningBanner');
+    if (banner) {
+      if (warningItems.length > 0) {
+        banner.style.display = 'block';
+        banner.innerHTML = `<b>⚠️ Pharmacy Alerts (${warningItems.length} item(s)):</b><ul style="margin:6px 0 0 18px;">${warningItems.join('')}</ul>`;
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    const drugsTbody = document.querySelector('#pharmDrugsTable tbody');
+    if (drugsTbody) {
+      drugsTbody.innerHTML = allDrugs.map(d => {
+        const w = getDrugWarnings(d);
+        const wHtml = w.length ? w.map(x => `<span class="badge-danger" style="margin-right:4px; display:inline-block;">${x}</span>`).join('') : '<span class="badge-paid">OK</span>';
+        const expStr = d.expiryDate ? new Date(d.expiryDate).toLocaleDateString() : '-';
+        const comboHtml = d.combinationName ? `<br><small style="color:#0369a1;"><b>Combo:</b> ${d.combinationName}</small>` : '';
+        return `
+          <tr>
+            <td><b>${d.name}</b>${comboHtml}</td>
+            <td><span class="badge-type">${d.drugType || 'Tablet'}</span></td>
+            <td>${d.batchNo || '-'}</td>
+            <td><b>${d.quantity} pcs</b></td>
+            <td>₹${Number(d.unitPrice || 0).toFixed(2)}</td>
+            <td>${expStr}</td>
+            <td>${wHtml}</td>
+            <td>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <button type="button" onclick="openEditDrugModal('${d._id}')" style="background:#0284c7; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Edit</button>
+                <button type="button" onclick="deleteDrug('${d._id}')" style="background:#ef4444; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8">No drugs added yet.</td></tr>';
+    }
+
+    const drugSel = document.getElementById('pharmDrugSelect');
+    if (drugSel) {
+      drugSel.innerHTML = '<option value="">Select Medicine...</option>' + allDrugs.map(d => {
+        const w = getDrugWarnings(d);
+        const comboText = d.combinationName ? ` | ${d.combinationName}` : '';
+        return `<option value="${d._id}" data-price="${d.unitPrice}" data-qty="${d.quantity}">[${d.drugType || 'Tablet'}] ${d.name}${comboText} (${d.quantity} pcs) — ₹${d.unitPrice} ${w.length ? '⚠️' : ''}</option>`;
+      }).join('');
+    }
+
+    renderPharmPatientSelect();
+    renderPharmSalesTable();
+  }
+
+  function renderPharmSalesTable() {
+    const pid = document.getElementById('pharmPatientSelect')?.value;
+    const selectedPat = allPatients.find(x => x._id === pid);
+    const filteredSales = selectedPat ? allPharmacySales.filter(s => s.patientCode === selectedPat.patientId) : allPharmacySales;
+
+    document.getElementById('printBillDate').innerText = `Date: ${new Date().toLocaleString()}`;
+    document.getElementById('printBillPatientHeader').innerText = selectedPat
+      ? `Patient: ${selectedPat.name} (${selectedPat.patientId}) | Phone: ${selectedPat.contact || '-'}`
+      : 'All Recent Pharmacy Bills';
+    document.getElementById('printBilledBy').innerText = currentUser?.displayName || currentUser?.username || 'PHARMASIST';
+
+    const shownTotal = filteredSales.reduce((acc, s) => acc + (parseFloat(s.finalAmount) || 0), 0);
+    document.getElementById('printBillTotal').innerText = `₹${shownTotal.toFixed(2)}`;
+
+    const salesTbody = document.querySelector('#pharmSalesTable tbody');
+    if (salesTbody) {
+      salesTbody.innerHTML = filteredSales.map(s => `
+        <tr>
+          <td>${new Date(s.createdAt).toLocaleString()}</td>
+          <td><span class="badge-id">${s.patientCode || '-'}</span> <b>${s.patientName || '-'}</b></td>
+          <td><b>${s.drugName}</b> <small>(${s.drugType || 'Tablet'})</small>${s.combinationName ? `<br><small style="color:#0369a1;">${s.combinationName}</small>` : ''}</td>
+          <td>${s.quantity} × ₹${Number(s.unitPrice || 0).toFixed(2)}</td>
+          <td>₹${Number(s.subtotal || 0).toFixed(2)}</td>
+          <td>${s.discountPercent || 0}%</td>
+          <td><b>₹${Number(s.finalAmount || 0).toFixed(2)}</b></td>
+          <td><span class="${s.paymentStatus === 'Paid' ? 'badge-paid' : 'badge-pending'}">${s.paymentStatus}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="8">No pharmacy bills found.</td></tr>';
+    }
+  }
+
+  function renderPharmPatientSelect() {
+    const sel = document.getElementById('pharmPatientSelect');
+    if (!sel) return;
+    const q = (document.getElementById('pharmPatientSearch')?.value || '').trim().toLowerCase();
+    const list = allPatients.filter(p => !q || (p.name || '').toLowerCase().includes(q) || (p.patientId || '').toLowerCase().includes(q) || (p.contact || '').toLowerCase().includes(q));
+    const prevVal = sel.value;
+    sel.innerHTML = '<option value="">Select Patient...</option>' + list.map(p => `<option value="${p._id}">[${p.patientId}] ${p.name} (${p.patientType || 'OP'}) - ${p.contact || ''}</option>`).join('');
+    if (list.some(p => p._id === prevVal)) sel.value = prevVal;
+    renderPharmSelectedPatientInfo();
+  }
+
+  function renderPharmSelectedPatientInfo() {
+    const box = document.getElementById('pharmSelectedPatInfo');
+    const pid = document.getElementById('pharmPatientSelect')?.value;
+    const p = allPatients.find(x => x._id === pid);
+    if (box) {
+      if (!p) { box.style.display = 'none'; }
+      else {
+        const b = p.billing || {};
+        box.style.display = 'block';
+        box.innerHTML = `
+          <b>Patient:</b> ${p.name} (${p.patientId}, ${p.patientType || 'OP'}) | <b>Age/Gender:</b> ${p.age || '-'}/${p.gender || '-'} | <b>Phone:</b> ${p.contact || '-'}<br>
+          <b>Doctor:</b> ${p.doctorAssigned || '-'} | <b>Diagnosis:</b> ${p.diagnosis || 'Pending'}<br>
+          <b>Prescribed Tablets / Plan:</b> <span style="color:#0284c7; font-weight:600;">${p.prescription || 'None'}</span><br>
+          <b>Current Pharmacy Fee:</b> ₹${(parseFloat(b.pharmacyFee) || 0).toFixed(2)} (${b.pharmacyStatus || 'Pending'}) | <b>Reg Fee:</b> ₹${b.registrationFee || 0} (${b.registrationStatus || 'Pending'})
+        `;
+      }
+    }
+    renderPharmSalesTable();
+  }
+
+  function calculatePharmBill() {
+    const sel = document.getElementById('pharmDrugSelect');
+    const opt = sel?.options[sel.selectedIndex];
+    const price = parseFloat(opt?.getAttribute('data-price')) || 0;
+    const qty = Math.max(0, parseInt(document.getElementById('pharmBillQty')?.value, 10) || 0);
+    let disc = parseFloat(document.getElementById('pharmDiscountPct')?.value) || 0;
+    if (disc > 20) { disc = 20; document.getElementById('pharmDiscountPct').value = 20; }
+    if (disc < 0) { disc = 0; document.getElementById('pharmDiscountPct').value = 0; }
+    const subtotal = price * qty;
+    const net = subtotal - (subtotal * disc / 100);
+    if (document.getElementById('pharmSubtotal')) document.getElementById('pharmSubtotal').value = subtotal.toFixed(2);
+    if (document.getElementById('pharmNetTotal')) document.getElementById('pharmNetTotal').value = net.toFixed(2);
+  }
+
+  function openEditDrugModal(id) {
+    const d = allDrugs.find(x => x._id === id);
+    if (!d) return;
+    document.getElementById('editDrugId').value = d._id;
+    document.getElementById('editDrugName').value = d.name || '';
+    document.getElementById('editDrugType').value = d.drugType || 'Tablet';
+    document.getElementById('editDrugCombo').value = d.combinationName || '';
+    document.getElementById('editDrugBatch').value = d.batchNo || '';
+    document.getElementById('editDrugQty').value = d.quantity || 0;
+    document.getElementById('editDrugPrice').value = d.unitPrice || 0;
+    document.getElementById('editDrugExpiry').value = d.expiryDate ? new Date(d.expiryDate).toISOString().slice(0, 10) : '';
+    toggleComboField('edit');
+    document.getElementById('editDrugModal').style.display = 'flex';
+  }
+
+  function closeEditDrugModal() {
+    document.getElementById('editDrugModal').style.display = 'none';
+  }
+
+  document.getElementById('editDrugForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = await fetch('/api/login', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ username: document.getElementById('loginUsername').value.trim().toUpperCase(), password: document.getElementById('loginPassword').value.trim() })
+    const id = document.getElementById('editDrugId').value;
+    const drugType = document.getElementById('editDrugType').value;
+    const combinationName = document.getElementById('editDrugCombo').value.trim();
+    if (COMBO_TYPES.includes(drugType) && !combinationName) {
+      alert('Combination drug name is required for Tablet, Syrup, Gel, or Cream.');
+      return;
+    }
+    const payload = {
+      name: document.getElementById('editDrugName').value.trim(),
+      drugType,
+      combinationName,
+      batchNo: document.getElementById('editDrugBatch').value.trim(),
+      quantity: parseInt(document.getElementById('editDrugQty').value, 10) || 0,
+      unitPrice: parseFloat(document.getElementById('editDrugPrice').value) || 0,
+      expiryDate: document.getElementById('editDrugExpiry').value
+    };
+    const res = await fetch(`/api/pharmacy/drugs/${id}`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
     });
     const data = await res.json();
-    if (!data.success) { const el = document.getElementById('loginErr'); el.innerText = data.message; el.style.display = 'block'; return; }
-    currentUser = data;
-    localStorage.setItem('avs_user', JSON.stringify(data));
-    applySession();
+    if (data.success) {
+      closeEditDrugModal();
+      loadPharmacyData(false);
+    } else {
+      alert(data.message || 'Could not update drug');
+    }
   });
 
-  function applySession() {
-    document.querySelectorAll('.overlay').forEach(o => o.style.display = 'none');
-    document.getElementById('appContainer').style.display = 'block';
-    document.getElementById('mainNav').style.display = 'inline-block';
-    document.getElementById('btnLogout').style.display = 'inline-block';
-    document.getElementById('welcomeText').innerText = `WELCOME ${currentUser.displayName}`;
-    document.getElementById('roleBadge').innerText = currentUser.role.toUpperCase();
-    document.getElementById('fpUser').value = currentUser.username;
+  function showPharmacyAlerts(titleText) {
+    const items = [];
+    allDrugs.forEach(d => {
+      const w = getDrugWarnings(d);
+      if (w.length) items.push(`<div class="log-entry" style="border-left:4px solid #dc2626;"><b>${d.name}</b> [${d.drugType || 'Tablet'}] (Batch: ${d.batchNo})<br>${w.join(' | ')}</div>`);
+    });
+    if (!items.length) return;
+    document.getElementById('pharmAlertTitle').innerText = titleText;
+    document.getElementById('pharmAlertBody').innerHTML = items.join('');
+    document.getElementById('pharmacyAlertModal').style.display = 'flex';
+  }
+
+  function closePharmacyAlertModal() {
+    document.getElementById('pharmacyAlertModal').style.display = 'none';
+  }
+
+  function checkDailyAnd9pmAlerts() {
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const openKey = `avs_pharm_open_alert_${todayKey}`;
+    if (!localStorage.getItem(openKey)) {
+      localStorage.setItem(openKey, 'shown');
+      showPharmacyAlerts('Daily Opening Warning — Low Stock / Expiring Drugs');
+    }
+
     const now = new Date();
-    if (!document.getElementById('attMonth').value) document.getElementById('attMonth').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const ninePmKey = `avs_pharm_9pm_alert_${todayKey}`;
+    if (now.getHours() >= 21 && !localStorage.getItem(ninePmKey)) {
+      localStorage.setItem(ninePmKey, 'shown');
+      showPharmacyAlerts('9:00 PM Nightly Pharmacy Alert');
+    }
 
-    const isRec = currentUser.role === 'receptionist' || currentUser.username.startsWith('RECEPTIONIST');
-    const isPharm = currentUser.role === 'pharmacist' || currentUser.username.startsWith('PHARMASIST');
-    const isMaster = Boolean(currentUser.isMasterController);
-
-    document.getElementById('nav-receptionist').style.display = (isRec || isMaster) ? 'inline-block' : 'none';
-    document.getElementById('nav-pharmacy').style.display = (isPharm || isMaster) ? 'inline-block' : 'none';
-    document.getElementById('nav-attendance').style.display = 'inline-block';
-    document.getElementById('nav-patients').style.display = isMaster ? 'inline-block' : 'none';
-
-    if (isPharm) switchTab('pharmacy');
-    else if (isRec) switchTab('receptionist');
-    else switchTab('attendance');
+    if (pharm9pmTimer) clearInterval(pharm9pmTimer);
+    pharm9pmTimer = setInterval(() => {
+      const t = new Date();
+      const k = `avs_pharm_9pm_alert_${t.toISOString().slice(0, 10)}`;
+      if (t.getHours() === 21 && t.getMinutes() === 0 && !localStorage.getItem(k)) {
+        localStorage.setItem(k, 'shown');
+        showPharmacyAlerts('9:00 PM Nightly Pharmacy Alert');
+      }
+    }, 30000);
   }
 
-  function logout() { localStorage.removeItem('avs_user'); currentUser = null; location.reload(); }
-
-  async function loadDocs() {
-    const d = await (await fetch('/api/doctors-availability')).json();
-    allDocs = d.doctors || [];
-  }
-  function renderDocs() {
-    const box = document.getElementById('opLiveDoctorsBox');
-    if (box) box.innerHTML = '<b>Live Doctor Availability:</b> ' + allDocs.map(x => `${x.displayName} (<span class="${x.status==='Available'?'badge-avail':'badge-unavail'}">${x.status}</span>)`).join(' • ');
-    const tb = document.querySelector('#recDocsTable tbody');
-    if (tb) tb.innerHTML = allDocs.map(x => `<tr><td>${x.displayName}</td><td>${x.specialty}</td><td><span class="${x.status==='Available'?'badge-avail':'badge-unavail'}">${x.status}</span></td><td>${new Date(x.updatedAt).toLocaleString()}</td></tr>`).join('');
-  }
-
-  async function loadPatientsAndDocs() {
-    await loadDocs();
-    renderDocs();
-    const res = await (await fetch('/api/patients')).json();
-    allPatients = res.data || [];
-    document.querySelector('#recPatientsTable tbody').innerHTML = allPatients.map(p => {
-      const b = p.billing || {};
-      return `<tr><td><span class="badge-id">${p.patientId}</span></td><td>${p.name}</td><td>${p.contact||'-'}</td><td>${p.doctorAssigned||'-'}</td><td>₹${b.registrationFee||0} <span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></td><td>₹${b.pharmacyFee||0} <span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></td><td><input type="number" min="0" id="addReg-${p._id}" style="width:80px;" /> <button onclick="addRegFee('${p._id}')">+Add</button></td></tr>`;
-    }).join('');
-    document.querySelector('#allPatientsTable tbody').innerHTML = allPatients.map(p => `<tr><td>${p.patientId}</td><td>${p.name}</td><td>${p.patientType}</td><td>${p.doctorAssigned||'-'}</td><td>₹${p.billing?.registrationFee||0}</td><td>₹${p.billing?.pharmacyFee||0}</td></tr>`).join('');
-    const ps = document.getElementById('pharmPatSelect');
-    if (ps) ps.innerHTML = allPatients.map(p => `<option value="${p._id}">[${p.patientId}] ${p.name}</option>`).join('');
-  }
-
-  async function addRegFee(id) {
-    const val = parseFloat(document.getElementById(`addReg-${id}`).value) || 0;
-    if (val < 0) return alert('Cannot reduce payment');
-    const r = await (await fetch(`/api/patients/${id}/receptionist-payment`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ addAmount:val, registrationStatus:'Paid' }) })).json();
-    if (r.success) loadPatientsAndDocs();
-  }
-
-  async function loadPharmacy() {
-    await loadPatientsAndDocs();
-    const r = await (await fetch('/api/pharmacy/drugs')).json();
-    allDrugs = r.drugs || [];
-    document.querySelector('#pharmDrugsTable tbody').innerHTML = allDrugs.map(d => {
-      const days = Math.ceil((new Date(d.expiryDate) - new Date()) / 86400000);
-      const alertTxt = (d.quantity < 10 || days < 30) ? '<span style="color:#dc2626;font-weight:700;">WARN</span>' : 'OK';
-      return `<tr><td>${d.name}</td><td>${d.drugType}</td><td>${d.combinationName||'-'}</td><td>${d.quantity}</td><td>₹${d.unitPrice}</td><td>${new Date(d.expiryDate).toLocaleDateString()}</td><td>${alertTxt}</td></tr>`;
-    }).join('');
-    document.getElementById('pharmDrugSelect').innerHTML = allDrugs.map(d => `<option value="${d._id}">${d.name} (${d.quantity} pcs) - ₹${d.unitPrice}</option>`).join('');
-  }
-
-  document.getElementById('pharmAddForm').addEventListener('submit', async (e) => {
+  document.getElementById('pharmAddDrugForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const t = document.getElementById('drugType').value, c = document.getElementById('drugCombo').value.trim();
-    if (['Tablet','Syrup','Gel','Cream'].includes(t) && !c) return alert('Combination name required for Tablet/Syrup/Gel/Cream');
-    await fetch('/api/pharmacy/drugs', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:document.getElementById('drugName').value.trim(), drugType:t, combinationName:c, batchNo:document.getElementById('drugBatch').value.trim(), quantity:Number(document.getElementById('drugQty').value), unitPrice:Number(document.getElementById('drugPrice').value), expiryDate:document.getElementById('drugExpiry').value }) });
-    e.target.reset(); loadPharmacy();
+    const drugType = document.getElementById('drugType').value;
+    const combinationName = document.getElementById('drugCombo').value.trim();
+    if (COMBO_TYPES.includes(drugType) && !combinationName) {
+      alert('Combination drug name is required for Tablet, Syrup, Gel, or Cream.');
+      return;
+    }
+    const payload = {
+      name: document.getElementById('drugName').value.trim(),
+      drugType,
+      combinationName,
+      batchNo: document.getElementById('drugBatch').value.trim(),
+      quantity: parseInt(document.getElementById('drugQty').value, 10) || 0,
+      unitPrice: parseFloat(document.getElementById('drugPrice').value) || 0,
+      expiryDate: document.getElementById('drugExpiry').value
+    };
+    const res = await fetch('/api/pharmacy/drugs', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('pharmAddDrugForm').reset();
+      toggleComboField('add');
+      await loadPharmacyData(false);
+    } else {
+      alert(data.message || 'Could not save drug');
+    }
   });
+
+  async function deleteDrug(id) {
+    if (!confirm('Delete this drug from inventory?')) return;
+    await fetch(`/api/pharmacy/drugs/${id}`, { method: 'DELETE' });
+    loadPharmacyData(false);
+  }
 
   document.getElementById('pharmBillForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const disc = Number(document.getElementById('pharmDisc').value);
-    if (disc < 0 || disc > 20) return alert('Max discount is 20%');
-    const r = await (await fetch('/api/pharmacy/bill', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientId:document.getElementById('pharmPatSelect').value, drugId:document.getElementById('pharmDrugSelect').value, quantity:Number(document.getElementById('pharmQty').value), discountPercent:disc, paymentStatus:'Paid', billedBy:currentUser.username }) })).json();
-    if (!r.success) return alert(r.message);
-    alert(`Billed ₹${r.sale.finalAmount.toFixed(2)}`); loadPharmacy();
+    const patientId = document.getElementById('pharmPatientSelect').value;
+    const drugId = document.getElementById('pharmDrugSelect').value;
+    const quantity = parseInt(document.getElementById('pharmBillQty').value, 10) || 0;
+    const discountPercent = parseFloat(document.getElementById('pharmDiscountPct').value) || 0;
+    const paymentStatus = document.getElementById('pharmPayStatus').value;
+
+    if (discountPercent > 20 || discountPercent < 0) {
+      alert('Discount must be between 0% and 20%.');
+      return;
+    }
+
+    const res = await fetch('/api/pharmacy/bill', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        patientId, drugId, quantity, discountPercent, paymentStatus,
+        billedBy: currentUser?.displayName || currentUser?.username || 'PHARMASIST'
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`Billed ₹${data.sale.finalAmount.toFixed(2)} and synced with Reception & Management!`);
+      document.getElementById('pharmDrugSelect').value = '';
+      document.getElementById('pharmBillQty').value = '1';
+      document.getElementById('pharmDiscountPct').value = '0';
+      document.getElementById('pharmSubtotal').value = '0.00';
+      document.getElementById('pharmNetTotal').value = '0.00';
+      await loadPharmacyData(false);
+    } else {
+      alert(data.message || 'Billing failed');
+    }
   });
 
-  async function fpPunch(dir) {
-    const username = (document.getElementById('fpUser').value || '').trim().toUpperCase();
-    const r = await (await fetch(`/api/attendance/punch-${dir}`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ username, fingerprintId:`FP-${username}` }) })).json();
-    document.getElementById('fpMsg').innerText = r.message;
-    loadAttendance();
-  }
-
-  async function loadAttendance() {
-    await loadDocs();
-    const month = document.getElementById('attMonth').value;
-    const r = await (await fetch(`/api/attendance/monthly?month=${month}`)).json();
-    attLogs = r.logs || []; attSummary = r.summary || [];
-    const hrs = attSummary.reduce((a,b) => a + b.totalHours, 0);
-    document.getElementById('attMonthLabel').innerText = month;
-    document.getElementById('attHoursLabel').innerText = `${hrs.toFixed(2)} h`;
-    document.getElementById('attDaysLabel').innerText = `${(hrs/8).toFixed(2)} d`;
-    document.getElementById('attActiveLabel').innerText = attLogs.filter(x => !x.punchOut).length;
-    document.querySelector('#attSummaryTable tbody').innerHTML = attSummary.map(s => `<tr><td>${s.displayName} (${s.username})</td><td>${s.role}</td><td>${s.sessions}</td><td>${s.totalHours.toFixed(2)}</td><td>${(s.totalHours/8).toFixed(2)}</td></tr>`).join('');
-    const isMaster = Boolean(currentUser?.isMasterController);
-    document.querySelector('#attLogsTable tbody').innerHTML = attLogs.map(l => `<tr><td>${l.dateKey}</td><td>${l.displayName}</td><td>${new Date(l.punchIn).toLocaleString()}</td><td>${l.punchOut ? new Date(l.punchOut).toLocaleString() : 'Active'}</td><td>${Number(l.durationHours||0).toFixed(2)}</td><td>${isMaster ? `<button onclick="editAtt('${l._id}')">Edit</button>` : 'Read Only'}</td></tr>`).join('');
-  }
-
-  async function editAtt(id) {
-    const newIn = prompt('New Punch-In ISO (or cancel):'); if (!newIn) return;
-    const newOut = prompt('New Punch-Out ISO (or blank):') || null;
-    const r = await (await fetch(`/api/attendance/${id}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ adminUsername:currentUser.username, punchIn:newIn, punchOut:newOut }) })).json();
-    if (!r.success) return alert(r.message);
-    loadAttendance();
-  }
-
-  function exportExcel() {
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(attSummary.map(s => ({ Username:s.username, Name:s.displayName, Hours:Number(s.totalHours.toFixed(2)), Days_8h:Number((s.totalHours/8).toFixed(2)) }))), 'Summary');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(attLogs.map(l => ({ Date:l.dateKey, Username:l.username, PunchIn:l.punchIn, PunchOut:l.punchOut||'', Hours:Number((l.durationHours||0).toFixed(2)) }))), 'Logs');
-    XLSX.writeFile(wb, `AVS_Attendance_${document.getElementById('attMonth').value || 'month'}.xlsx`);
-  }
-
+  /* NEW PATIENT APPOINTMENT FORM HANDLER */
   document.getElementById('appointmentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const spec = document.getElementById('apptSpecialty').value;
-    const r = await (await fetch('/api/patients', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientType:'Out Patient', name:document.getElementById('apptName').value.trim(), contact:document.getElementById('apptPhone').value.trim(), age:Number(document.getElementById('apptAge').value), gender:document.getElementById('apptGender').value, department:spec, doctorAssigned:spec }) })).json();
-    if (r.success) { alert(`Booked! ID: ${r.data.patientId}`); showOverlay('landingOverlay'); }
+    const err = document.getElementById('apptError');
+    err.style.display = 'none';
+    const specialty = document.getElementById('apptSpecialty').value;
+    const payload = {
+      patientType: 'Out Patient',
+      name: document.getElementById('apptName').value.trim(),
+      contact: document.getElementById('apptPhone').value.trim(),
+      age: parseInt(document.getElementById('apptAge').value, 10),
+      gender: document.getElementById('apptGender').value,
+      department: specialty, doctorAssigned: specialty,
+      chiefComplaint: `Appointment for ${specialty}`,
+      waitingListStatus: 'Waiting',
+      billing: { registrationFee: 500, registrationStatus: 'Pending' }
+    };
+    try {
+      const res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (data.success && data.data) {
+        alert(`Appointment booked! Your Patient ID is ${data.data.patientId}`);
+        localStorage.setItem('avs_patient_session', JSON.stringify(data.data));
+        document.getElementById('appointmentForm').reset();
+        renderPatientPortal(data.data);
+      } else { err.innerText = data.error || 'Could not book appointment.'; err.style.display = 'block'; }
+    } catch (error) { err.innerText = 'Server connection error'; err.style.display = 'block'; }
   });
 
-  document.getElementById('oldPatientForm').addEventListener('submit', async (e) => {
+  /* OLD PATIENT LOGIN HANDLER */
+  document.getElementById('patientLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = await (await fetch('/api/patient-login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ patientId:document.getElementById('oldPatId').value.trim().toUpperCase(), phone:document.getElementById('oldPatPhone').value.trim() }) })).json();
-    if (!r.success) { const el = document.getElementById('oldPatErr'); el.innerText = r.message; el.style.display = 'block'; return; }
-    alert(`Patient: ${r.patient.name} | Reg: ₹${r.patient.billing?.registrationFee||0} | Pharmacy: ₹${r.patient.billing?.pharmacyFee||0}`);
+    const patientId = document.getElementById('patLoginId').value.trim().toUpperCase();
+    const phone = document.getElementById('patLoginPhone').value.trim();
+    const err = document.getElementById('patLoginError');
+    err.style.display = 'none';
+    try {
+      const res = await fetch('/api/patient-login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ patientId, phone }) });
+      const data = await res.json();
+      if (data.success && data.patient) { localStorage.setItem('avs_patient_session', JSON.stringify(data.patient)); renderPatientPortal(data.patient); }
+      else { err.innerText = data.message || 'No matching patient found.'; err.style.display = 'block'; }
+    } catch (error) { err.innerText = 'Server connection error'; err.style.display = 'block'; }
   });
 
-  const saved = localStorage.getItem('avs_user');
-  if (saved) { currentUser = JSON.parse(saved); applySession(); }
+  function renderPatientPortal(p) {
+    hideAllScreens();
+    document.getElementById('appContainer').style.display = 'none';
+    document.getElementById('mainNav').style.display = 'none';
+    document.getElementById('btnLogout').style.display = 'none';
+    document.getElementById('patientPortalContainer').style.display = 'block';
+    document.getElementById('patPortalWelcome').innerText = `WELCOME, ${(p.name || 'PATIENT').toUpperCase()} (${p.patientId})`;
+    const v = p.vitals || {}, b = p.billing || {};
+    const labHtml = (p.labOrders && p.labOrders.length)
+      ? p.labOrders.map(o => `<div class="log-entry"><b>${o.testName}</b> (₹${o.cost || 0}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br><small>${o.resultNotes || 'Results pending'}</small>${o.attachedFile ? ` | <a href="${o.attachedFile}" download="${o.attachedFileName || 'Report'}" style="color:#0284c7; font-weight:bold;">Download Report</a>` : ''}</div>`).join('')
+      : '<p style="color:#64748b;">No lab orders recorded yet.</p>';
+    document.getElementById('patPortalContent').innerHTML = `
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+        <div class="card"><h3 style="margin-top:0; color:#0284c7;">Patient & Appointment Details</h3><p><b>ID:</b> ${p.patientId || '-'}<br><b>Category:</b> ${p.patientType || '-'}<br><b>Age/Gender:</b> ${p.age || '-'} / ${p.gender || '-'}<br><b>Phone:</b> ${p.contact || '-'}<br><b>Specialty / Dept:</b> ${p.department || '-'}<br><b>Doctor:</b> ${p.doctorAssigned || '-'}<br><b>Status:</b> ${p.status || 'Admitted'}</p></div>
+        <div class="card"><h3 style="margin-top:0; color:#0284c7;">Vitals & Diagnosis</h3><p><b>BMI:</b> ${v.bmi || '-'}<br><b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br><b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}<br><b>Diagnosis:</b> ${p.diagnosis || 'Pending'}<br><b>Prescription:</b> ${p.prescription || 'None'}</p></div>
+      </div>
+      <div class="card"><h3 style="margin-top:0; color:#0284c7;">Billing Summary</h3><div style="display:grid; grid-template-columns: repeat(6, 1fr); gap:10px; font-size:0.9rem;"><div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Pharmacy:</b> ₹${b.pharmacyFee||0}<br><span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div></div></div>
+      <div class="card"><h3 style="margin-top:0; color:#0284c7;">Laboratory Reports</h3>${labHtml}</div>
+    `;
+  }
+
+  function patientLogout() {
+    localStorage.removeItem('avs_patient_session');
+    document.getElementById('patientPortalContainer').style.display = 'none';
+    document.getElementById('patientLoginForm').reset();
+    backToLanding();
+  }
+
+  /* STAFF LOGIN HANDLER */
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('loginUsername').value.trim().toUpperCase();
+    const p = document.getElementById('loginPassword').value.trim();
+    const err = document.getElementById('loginError');
+    try {
+      const res = await fetch('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ username: u, password: p }) });
+      const data = await res.json();
+      if (data.success) {
+        currentUser = data;
+        localStorage.setItem('avs_user', JSON.stringify(data));
+        if (isPharmacistUser(currentUser)) localStorage.setItem('avs_active_tab', 'pharmPatients');
+        else if (isReceptionistUser(currentUser)) localStorage.setItem('avs_active_tab', 'receptionist');
+        applyUserRoleUI();
+      } else { err.innerText = data.message || 'Invalid User ID or Password'; err.style.display = 'block'; }
+    } catch (error) { err.innerText = 'Server connection error'; err.style.display = 'block'; }
+  });
+
+  function applyUserRoleUI() {
+    if (!currentUser) return;
+    hideAllScreens();
+    document.getElementById('patientPortalContainer').style.display = 'none';
+    document.getElementById('appContainer').style.display = 'block';
+    document.getElementById('mainNav').style.display = 'inline-block';
+    document.getElementById('btnLogout').style.display = 'inline-block';
+
+    const nameToShow = currentUser.displayName || currentUser.username || "STAFF";
+    document.getElementById('welcomeBoardText').innerText = `WELCOME ${nameToShow.toUpperCase()}!`;
+    document.getElementById('welcomeRoleBadge').innerText = (currentUser.role || 'USER').toUpperCase();
+
+    const bannerPhotoContainer = document.getElementById('welcomeBannerPhotoContainer');
+    if (bannerPhotoContainer) {
+      let activePhoto = currentUser.doctorPhoto || '';
+      const activeAcc = allSystemUsers.find(u => u.username === currentUser.username);
+      if (activeAcc && activeAcc.doctorPhoto) activePhoto = activeAcc.doctorPhoto;
+      bannerPhotoContainer.innerHTML = activePhoto ? `<img src="${activePhoto}" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #fff;" />` : '';
+    }
+
+    const isDoc = (currentUser.username && currentUser.username.toUpperCase().startsWith('DR')) || currentUser.role === 'doctor';
+    if (isDoc) {
+      if (document.getElementById('onlineDocName')) { document.getElementById('onlineDocName').value = nameToShow; document.getElementById('onlineDocName').readOnly = true; }
+      if (document.getElementById('onlineDocRegNo') && currentUser.defaultRegNo) document.getElementById('onlineDocRegNo').value = currentUser.defaultRegNo;
+      if (document.getElementById('doctorAssigned')) document.getElementById('doctorAssigned').value = nameToShow + (currentUser.defaultRegNo ? ` (${currentUser.defaultRegNo})` : '');
+    } else if (document.getElementById('onlineDocName')) document.getElementById('onlineDocName').readOnly = false;
+
+    const role = currentUser.role;
+
+    if (isPharmacistUser(currentUser)) {
+      ['nav-receptionist','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('nav-pharmPatients').style.display = 'inline-block';
+      document.getElementById('nav-pharmStock').style.display = 'inline-block';
+      loadPharmacyData(true).then(() => {
+        const t = localStorage.getItem('avs_active_tab');
+        switchTab(t === 'pharmStock' ? 'pharmStock' : 'pharmPatients');
+      });
+      return;
+    }
+
+    if (isReceptionistUser(currentUser)) {
+      ['nav-pharmPatients','nav-pharmStock','nav-reception','nav-doctor','nav-lab','nav-inpatient','nav-online','nav-admin','nav-usermanage'].forEach(id => document.getElementById(id).style.display = 'none');
+      document.getElementById('nav-receptionist').style.display = 'inline-block';
+      loadReceptionistData().then(() => switchTab('receptionist'));
+      return;
+    }
+
+    document.getElementById('nav-pharmPatients').style.display = (role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-pharmStock').style.display = (role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-receptionist').style.display = (role === 'admin') ? 'inline-block' : 'none';
+    if (role === 'admin') { document.getElementById('nav-usermanage').style.display = 'inline-block'; loadUsersDirectory(); }
+    else document.getElementById('nav-usermanage').style.display = 'none';
+    document.getElementById('nav-reception').style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-inpatient').style.display = (role === 'nurse' || role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-doctor').style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-online').style.display = (role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-admin').style.display = (role === 'admin') ? 'inline-block' : 'none';
+    document.getElementById('nav-lab').style.display = (role === 'lab' || role === 'doctor' || role === 'admin') ? 'inline-block' : 'none';
+
+    loadPatients().then(() => {
+      switchTab(localStorage.getItem('avs_active_tab') || (role === 'doctor' ? 'doctor' : role === 'lab' ? 'lab' : 'reception'));
+    });
+  }
+
+  function logout() {
+    if (pharm9pmTimer) { clearInterval(pharm9pmTimer); pharm9pmTimer = null; }
+    localStorage.removeItem('avs_user'); localStorage.removeItem('avs_active_tab'); currentUser = null;
+    document.getElementById('appContainer').style.display = 'none'; document.getElementById('mainNav').style.display = 'none'; document.getElementById('btnLogout').style.display = 'none';
+    document.getElementById('loginForm').reset(); backToLanding();
+  }
+
+  /* RECEPTIONIST PORTAL FUNCTIONS */
+  async function loadReceptionistData() { await Promise.all([loadPatients(), loadDoctorsAvailability()]); renderReceptionistPortal(); }
+  async function loadDoctorsAvailability() {
+    try { const res = await fetch('/api/doctors-availability'); const data = await res.json(); if (data.success) allDoctorsAvailability = data.doctors || []; }
+    catch (err) { console.error("Error loading doctors availability:", err); }
+  }
+  function renderReceptionistPortal() {
+    const waitingList = allPatients.filter(p => p.patientType === 'Out Patient' && p.waitingListStatus !== 'Called');
+    const availDocs = allDoctorsAvailability.filter(d => d.status === 'Available');
+    let paidTotal = 0, pendingTotal = 0;
+    allPatients.forEach(p => {
+      const b = p.billing || {};
+      [[b.registrationFee, b.registrationStatus],[b.doctorFee, b.doctorFeeStatus],[b.inpatientCharges, b.inpatientStatus],[b.labTotalFee, b.labFeeStatus],[b.pharmacyFee, b.pharmacyStatus],[b.onlineConsultFee, b.onlineConsultStatus]].forEach(([amt, st]) => {
+        const n = parseFloat(amt) || 0; if (st === 'Paid') paidTotal += n; else pendingTotal += n;
+      });
+    });
+    if (document.getElementById('recStatWaiting')) document.getElementById('recStatWaiting').innerText = waitingList.length;
+    if (document.getElementById('recStatDocAvail')) document.getElementById('recStatDocAvail').innerText = availDocs.length;
+    if (document.getElementById('recStatPaid')) document.getElementById('recStatPaid').innerText = `₹${paidTotal.toFixed(2)}`;
+    if (document.getElementById('recStatPending')) document.getElementById('recStatPending').innerText = `₹${pendingTotal.toFixed(2)}`;
+    const waitTbody = document.querySelector('#recWaitingTable tbody');
+    if (waitTbody) {
+      waitTbody.innerHTML = waitingList.map((p, idx) => {
+        const b = p.billing || {};
+        return `<tr><td><span class="badge-id">${p.patientId || 'OP-NEW'}</span> <small>#${idx + 1}</small></td><td><b>${p.name}</b></td><td>${p.contact || '-'}</td><td>${p.age || '-'}y / ${p.gender || '-'}</td><td>${p.doctorAssigned || p.department || '-'}</td><td>Reg: ₹${b.registrationFee || 0} <span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span><br>Pharm: ₹${(parseFloat(b.pharmacyFee)||0).toFixed(2)} <span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></td><td><button onclick="markOpCalled('${p._id}')" style="background:#16a34a; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Call In</button></td></tr>`;
+      }).join('') || '<tr><td colspan="7">No new OP patients in waiting list.</td></tr>';
+    }
+    renderRecPaymentTable();
+    renderRecDoctorAvailTable();
+  }
+  async function markOpCalled(id) { await fetch(`${API_URL}/${id}/waiting-status`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ waitingListStatus: 'Called' }) }); loadReceptionistData(); }
+  document.getElementById('recManualPatientForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const spec = document.getElementById('recPatSpecialty').value;
+    const res = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ patientType: document.getElementById('recPatType').value, name: document.getElementById('recPatName').value.trim(), contact: document.getElementById('recPatPhone').value.trim(), age: parseInt(document.getElementById('recPatAge').value, 10), gender: document.getElementById('recPatGender').value, department: spec, doctorAssigned: spec, chiefComplaint: document.getElementById('recPatComplaint').value.trim(), waitingListStatus: 'Waiting', billing: { registrationFee: Math.max(0, parseFloat(document.getElementById('recPatFee').value) || 0), registrationStatus: document.getElementById('recPatPayStatus').value } }) });
+    const data = await res.json();
+    if (data.success) { alert(`Patient ${data.data.name} registered with ID ${data.data.patientId}`); document.getElementById('recManualPatientForm').reset(); loadReceptionistData(); } else alert(data.error || 'Failed to register patient');
+  });
+  function renderRecPaymentTable() {
+    const tbody = document.querySelector('#recPaymentTable tbody'); if (!tbody) return;
+    const q = (document.getElementById('recPaymentSearch')?.value || '').trim().toLowerCase();
+    const filtered = allPatients.filter(p => !q || (p.patientId || '').toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || (p.contact || '').toLowerCase().includes(q));
+    tbody.innerHTML = filtered.slice(0, 30).map(p => {
+      const b = p.billing || {}, curFee = parseFloat(b.registrationFee) || 0, curStatus = b.registrationStatus || 'Pending', pharmFee = parseFloat(b.pharmacyFee) || 0, pharmStatus = b.pharmacyStatus || 'Pending';
+      return `<tr><td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId || 'N/A'}</span><br><b>${p.name}</b></td><td>${p.contact || '-'}</td><td>Registration Fee</td><td><b>₹${curFee}</b></td><td>₹${pharmFee.toFixed(2)}<br><button onclick="togglePayment('${p._id}','pharmacyStatus','${pharmStatus==='Paid'?'Pending':'Paid'}')" class="${pharmStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${pharmStatus}</button></td><td><select id="payStatus-${p._id}" style="padding:6px; width:auto;"><option value="Pending" ${curStatus==='Pending'?'selected':''}>Pending</option><option value="Paid" ${curStatus==='Paid'?'selected':''}>Paid</option></select></td><td><div style="display:flex; gap:6px; align-items:center;"><input type="number" id="addAmt-${p._id}" min="0" step="1" placeholder="+ Add ₹" style="width:95px; padding:6px;" /><button type="button" onclick="receptionistUpdatePayment('${p._id}')" style="background:#16a34a; color:white; border:none; padding:7px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Update</button></div></td></tr>`;
+    }).join('') || '<tr><td colspan="7">No matching patients found.</td></tr>';
+  }
+  async function receptionistUpdatePayment(patientId) {
+    const addVal = parseFloat(document.getElementById(`addAmt-${patientId}`).value) || 0;
+    if (addVal < 0) { alert("Payment amount cannot be reduced."); return; }
+    const res = await fetch(`${API_URL}/${patientId}/receptionist-payment`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ addAmount: addVal, registrationStatus: document.getElementById(`payStatus-${patientId}`).value }) });
+    const data = await res.json();
+    if (data.success) { alert(`Updated! Total Registration Fee: ₹${data.data.billing.registrationFee} (${data.data.billing.registrationStatus})`); loadReceptionistData(); } else alert(data.message || 'Could not update payment');
+  }
+  function renderRecDoctorAvailTable() {
+    const tbody = document.querySelector('#recDoctorAvailTable tbody'); if (!tbody) return;
+    tbody.innerHTML = allDoctorsAvailability.map(d => {
+      const bc = d.status === 'Available' ? 'badge-avail' : d.status === 'In Consultation' ? 'badge-busy' : d.status === 'On Break' ? 'badge-break' : 'badge-unavail';
+      return `<tr><td><b>${d.displayName}</b><br><small style="color:#64748b;">${d.username}</small></td><td>${d.specialty || 'MD General Medicine'} ${d.defaultRegNo ? `| Reg: ${d.defaultRegNo}` : ''}</td><td><span class="${bc}">${d.status || 'Available'}</span></td><td><input type="text" id="docNote-${d._id}" value="${d.note || ''}" placeholder="e.g. Back at 4:30 PM" style="padding:6px;" /></td><td><div style="display:flex; gap:6px; align-items:center;"><select id="docStatus-${d._id}" style="padding:6px; width:auto;"><option value="Available" ${d.status==='Available'?'selected':''}>Available</option><option value="In Consultation" ${d.status==='In Consultation'?'selected':''}>In Consultation</option><option value="On Break" ${d.status==='On Break'?'selected':''}>On Break</option><option value="Unavailable" ${d.status==='Unavailable'?'selected':''}>Unavailable</option></select><button type="button" onclick="saveDoctorAvail('${d._id}')" style="background:#0284c7; color:white; border:none; padding:7px 10px; border-radius:4px; cursor:pointer; font-weight:600;">Save</button></div></td></tr>`;
+    }).join('') || '<tr><td colspan="5">No doctors found.</td></tr>';
+  }
+  async function saveDoctorAvail(docId) {
+    const res = await fetch(`/api/doctors-availability/${docId}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ status: document.getElementById(`docStatus-${docId}`).value, note: document.getElementById(`docNote-${docId}`).value.trim() }) });
+    const data = await res.json();
+    if (data.success) { alert(`Availability updated for ${data.doctor.displayName}`); loadReceptionistData(); } else alert(data.message || 'Failed to update doctor availability');
+  }
+
+  toggleComboField('add');
+  const storedUser = localStorage.getItem('avs_user');
+  const storedPatient = localStorage.getItem('avs_patient_session');
+  if (storedUser) { currentUser = JSON.parse(storedUser); applyUserRoleUI(); if (currentUser.role === 'admin') loadUsersDirectory(); }
+  else if (storedPatient) { renderPatientPortal(JSON.parse(storedPatient)); }
+
+  async function loadUsersDirectory() {
+    try {
+      const res = await fetch('/api/users', { headers: { 'admin-username': currentUser.username } });
+      const data = await res.json();
+      if (data.success) {
+        allSystemUsers = data.users || [];
+        const isMaster = data.isMaster;
+        if (document.getElementById('masterCreateUserSection')) document.getElementById('masterCreateUserSection').style.display = isMaster ? 'block' : 'none';
+        if (document.getElementById('trUserTableHeader')) document.getElementById('trUserTableHeader').innerHTML = isMaster ? '<th>User ID</th><th>Display Name</th><th>ID Number / Reg No</th><th>Password</th><th>Role</th><th>Type / Protection</th><th>Actions</th>' : '<th>Display Name</th><th>ID Number / Reg No</th><th>Role</th><th>Type / Status</th>';
+        const tbody = document.querySelector('#usersDirectoryTable tbody');
+        if (tbody) tbody.innerHTML = allSystemUsers.map(u => isMaster ? `<tr><td><b>${u.username}</b></td><td>${u.displayName}</td><td>${u.defaultRegNo || '-'}</td><td><code style="background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:bold;">${u.passwordPlain || '••••••••'}</code></td><td><span class="badge-id">${u.role.toUpperCase()}</span></td><td>${u.isMasterController ? '<span style="color:#0284c7; font-weight:bold;">Supreme Master Controller</span>' : 'Standard Staff'}</td><td>${!u.isMasterController ? `<button onclick="deleteUser('${u._id}')" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>` : '<small style="color:#94a3b8;">Protected</small>'}</td></tr>` : `<tr><td><b>${u.displayName}</b></td><td>${u.defaultRegNo || '-'}</td><td><span class="badge-id">${u.role.toUpperCase()}</span></td><td>${u.isMasterController ? '<span style="color:#0284c7; font-weight:bold;">Supreme Master Controller</span>' : 'Standard Staff'}</td></tr>`).join('');
+        const editSelect = document.getElementById('editUserSelect');
+        if (editSelect && isMaster) editSelect.innerHTML = '<option value="">Select User...</option>' + allSystemUsers.map(u => `<option value="${u._id}">${u.username} - ${u.displayName} (${u.role.toUpperCase()})</option>`).join('');
+      }
+    } catch (err) { console.error("Error loading users:", err); }
+  }
+
+  function populateEditUserForm() {
+    const u = allSystemUsers.find(x => x._id === document.getElementById('editUserSelect').value);
+    if (u) {
+      document.getElementById('editDisplayName').value = u.displayName || '';
+      document.getElementById('editRegNo').value = u.defaultRegNo || '';
+      document.getElementById('editRole').value = u.role || 'doctor';
+      document.getElementById('editNewPassword').value = '';
+      if (u.signatureImage) { document.getElementById('imgSigPreview').src = u.signatureImage; document.getElementById('signaturePreviewBox').style.display = 'block'; }
+      else document.getElementById('signaturePreviewBox').style.display = 'none';
+    }
+  }
+
+  document.getElementById('editUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userId = document.getElementById('editUserSelect').value; if (!userId) { alert("Please select a user to edit"); return; }
+    const sigFile = document.getElementById('editSignatureFile').files[0], logoFile = document.getElementById('editLogoFile')?.files[0], photoFile = document.getElementById('editDoctorPhotoFile')?.files[0];
+    const toB64 = f => f ? new Promise(r => { const rd = new FileReader(); rd.onload = e => r(e.target.result); rd.readAsDataURL(f); }) : undefined;
+    try {
+      const res = await fetch(`/api/users/${userId}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ displayName: document.getElementById('editDisplayName').value, defaultRegNo: document.getElementById('editRegNo').value, role: document.getElementById('editRole').value, newPassword: document.getElementById('editNewPassword').value, signatureImage: await toB64(sigFile), logoImage: await toB64(logoFile), doctorPhoto: await toB64(photoFile), adminUsername: currentUser.username }) });
+      const data = await res.json(); alert(data.message);
+      if (data.success) { document.getElementById('editUserForm').reset(); document.getElementById('signaturePreviewBox').style.display = 'none'; loadUsersDirectory(); }
+    } catch (err) { alert('Error updating user'); }
+  });
+
+  async function deleteUser(id) { if (confirm("Delete this user account permanently?")) { const res = await fetch(`/api/users/${id}`, { method: 'DELETE', headers: { 'admin-username': currentUser.username } }); alert((await res.json()).message); loadUsersDirectory(); } }
+  document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/users', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ displayName: document.getElementById('newDisplayName').value, username: document.getElementById('newUserUsername').value, defaultRegNo: document.getElementById('newUserRegNo').value, password: document.getElementById('newUserPassword').value, role: document.getElementById('newUserRole').value, adminUsername: currentUser.username }) });
+      const data = await res.json(); alert(data.message);
+      if (data.success) { document.getElementById('addUserForm').reset(); loadUsersDirectory(); }
+    } catch (err) { alert('Error creating user'); }
+  });
+
+  function openMasterEditPatientModal(patientId) {
+    const p = allPatients.find(x => x._id === patientId); if (!p) return;
+    document.getElementById('mEditPatientId').value = p._id; document.getElementById('mEditName').value = p.name || ''; document.getElementById('mEditAge').value = p.age || 0;
+    document.getElementById('mEditContact').value = p.contact || ''; document.getElementById('mEditDoctor').value = p.doctorAssigned || ''; document.getElementById('mEditComplaint').value = p.chiefComplaint || ''; document.getElementById('mEditDuration').value = p.symptomDurationDays || 0;
+    document.getElementById('editPatientModal').style.display = 'flex';
+  }
+  function closePatientModal() { document.getElementById('editPatientModal').style.display = 'none'; }
+  document.getElementById('masterEditPatientForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await fetch(`/api/patients/${document.getElementById('mEditPatientId').value}/edit-master`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ adminUsername: currentUser.username, name: document.getElementById('mEditName').value, age: parseFloat(document.getElementById('mEditAge').value), contact: document.getElementById('mEditContact').value, doctorAssigned: document.getElementById('mEditDoctor').value, chiefComplaint: document.getElementById('mEditComplaint').value, symptomDurationDays: parseFloat(document.getElementById('mEditDuration').value) }) });
+      alert((await res.json()).message); closePatientModal(); loadPatients();
+    } catch (err) { alert('Error updating patient record'); }
+  });
+
+  function openPatientProfile(patientId) {
+    const p = allPatients.find(x => x._id === patientId); if (!p) return;
+    const v = p.vitals || {}, b = p.billing || {};
+    document.getElementById('modalPatName').innerText = `${p.name} (${p.gender}, ${p.age} yrs)`;
+    document.getElementById('modalPatId').innerText = `Patient ID: ${p.patientId} | Type: ${p.patientType || 'OP'} | Status: ${p.status || 'Admitted'}`;
+    document.getElementById('modalPatDemographics').innerHTML = `<b>Primary Phone:</b> ${p.contact || '-'}<br><b>Alternate Phone:</b> ${p.altContact || '-'}<br><b>Guardian Phone:</b> ${p.guardianContact || '-'}<br><b>Department:</b> ${p.department || '-'}`;
+    document.getElementById('modalPatVitals').innerHTML = `<b>Height/Weight:</b> ${v.heightCm || '-'}cm / ${v.weightKg || '-'}kg<br><b>BMI:</b> ${v.bmi || '-'}<br><b>BP:</b> ${v.bp || '-'} | <b>Temp:</b> ${v.temperature || '-'}<br><b>Sugar:</b> ${v.sugar || '-'} | <b>SpO2:</b> ${v.o2Saturation || '-'}`;
+    document.getElementById('modalPatHabits').innerHTML = `<b>Smoking:</b> ${p.smoking || 'No'}<br><b>Alcohol:</b> ${p.alcohol || 'No'}<br><b>Drugs:</b> ${p.otherDrugs || 'No'}<br><b>Cardiac History:</b> ${p.cardiacHistory || 'No'}`;
+    document.getElementById('modalPatBilling').innerHTML = `<div><b>Reg Fee:</b> ₹${b.registrationFee||0}<br><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></div><div><b>Doc Fee:</b> ₹${b.doctorFee||0}<br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></div><div><b>Inpatient:</b> ₹${b.inpatientCharges||0}<br><span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span></div><div><b>Lab Fee:</b> ₹${b.labTotalFee||0}<br><span class="${b.labFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.labFeeStatus||'Pending'}</span></div><div><b>Pharmacy:</b> ₹${b.pharmacyFee||0}<br><span class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}">${b.pharmacyStatus||'Pending'}</span></div><div><b>Online:</b> ₹${b.onlineConsultFee||0}<br><span class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}">${b.onlineConsultStatus||'Pending'}</span></div>`;
+    document.getElementById('modalPatLabs').innerHTML = (p.labOrders && p.labOrders.length) ? p.labOrders.map(o => `<div style="padding:6px 0; border-bottom:1px solid #e2e8f0;"><b>${o.testName}</b> (₹${o.cost}) — <span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span><br><small style="color:#64748b;">${o.resultNotes || 'Pending'} ${o.attachedFile ? `| <a href="${o.attachedFile}" download style="color:#0284c7;">Download Report</a>` : ''}</small></div>`).join('') : '<p style="color:#64748b; margin:0;">No lab orders recorded.</p>';
+    document.getElementById('modalPatDailyNotes').innerHTML = (p.dailyUpdates && p.dailyUpdates.length) ? p.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}</div>`).join('') : '<p style="color:#64748b; margin:0;">No progress notes logged.</p>';
+    document.getElementById('modalPatMeds').innerHTML = (p.medicationAdministration && p.medicationAdministration.length) ? p.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})</div>`).join('') : '<p style="color:#64748b; margin:0;">No medication logs.</p>';
+    document.getElementById('patientProfileModal').style.display = 'flex';
+  }
+  function closePatientProfileModal() { document.getElementById('patientProfileModal').style.display = 'none'; }
+  function formatDosageInput(input) { input.value = input.value.replace(/[^0-2]/g, '').substring(0, 3).split('').join('-'); }
+  function switchTab(tabName) {
+    localStorage.setItem('avs_active_tab', tabName);
+    document.querySelectorAll('.tab-content').forEach(t => { t.style.display = 'none'; t.classList.remove('active'); });
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    if (document.getElementById(tabName)) { document.getElementById(tabName).style.display = 'block'; document.getElementById(tabName).classList.add('active'); }
+    if (document.getElementById(`nav-${tabName}`)) document.getElementById(`nav-${tabName}`).classList.add('active');
+    if (tabName === 'pharmPatients' || tabName === 'pharmStock') loadPharmacyData(false);
+    else if (tabName === 'receptionist') loadReceptionistData();
+    else loadPatients();
+  }
+  function calculateBMI() {
+    const h = parseFloat(document.getElementById('vHeight').value), w = parseFloat(document.getElementById('vWeight').value), out = document.getElementById('vBmi');
+    if (h > 0 && w > 0) { const bmi = (w / ((h/100)*(h/100))).toFixed(1); out.value = `${bmi} (${bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal weight' : bmi < 30 ? 'Overweight' : 'Obese'})`; } else out.value = "";
+  }
+  function toggleField(type) { const el = document.getElementById(`${type}SubGroup`); if (el) el.style.display = (document.getElementById(`${type}Toggle`).value === 'Yes') ? 'block' : 'none'; }
+  function addRxRow() { const d = document.createElement('div'); d.className = 'rx-item-row'; d.style = 'display:grid; grid-template-columns: 2fr 1.2fr 1.5fr 1fr 1fr; gap:8px; margin-bottom:8px;'; d.innerHTML = `<input type="text" class="rx-name" placeholder="Medicine Name" required /><input type="text" class="rx-pattern" placeholder="Dosage (1-0-1)" value="1-0-1" maxlength="5" oninput="formatDosageInput(this)" pattern="^[0-2]-[0-2]-[0-2]$" required /><select class="rx-route" required><option value="Oral">Oral</option><option value="IM (Intramuscular)">IM (Intramuscular)</option><option value="IV (Intravenous)">IV (Intravenous)</option><option value="Subcutaneous">Subcutaneous</option></select><input type="text" class="rx-dur" placeholder="Duration" required /><input type="text" class="rx-total" placeholder="Total" />`; document.getElementById('rxMedicinesContainer').appendChild(d); }
+  function addLabTestRow() { const d = document.createElement('div'); d.className = 'lab-test-row'; d.style = 'display:grid; grid-template-columns: 3fr 1fr; gap:8px; margin-bottom:8px;'; d.innerHTML = `<input type="text" class="lab-test-name" placeholder="Test Name (e.g. CBC, Lipid Profile, X-Ray)" /><input type="number" class="lab-test-cost" placeholder="Cost (₹)" value="0" />`; document.getElementById('labTestsContainer').appendChild(d); }
+
+  async function loadPatients() {
+    try { const res = await fetch(API_URL); allPatients = (await res.json()).data || []; renderReception(); renderDoctorConsole(); renderInpatientDropdown(); renderLabPortal(); renderAdminDashboard(); if (document.getElementById('receptionist').classList.contains('active')) renderReceptionistPortal(); }
+    catch (err) { console.error("Error loading patients:", err); }
+  }
+  function renderReception() {
+    const tb = document.querySelector('#receptionTable tbody'); if (!tb) return;
+    tb.innerHTML = allPatients.map(p => { const v = p.vitals||{}, b = p.billing||{}; return `<tr><td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId||'N/A'}</span></td><td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${p.name}</a></td><td>${p.patientType||'Out Patient'}<br><small style="color:#64748b;">Primary: ${p.contact||'-'}</small><br><small style="color:#64748b;">Alt: ${p.altContact||'-'} | Guardian: ${p.guardianContact||'-'}</small></td><td>BMI: ${v.bmi||'-'}<br>BP: ${v.bp||'-'}</td><td>₹${b.registrationFee||0}</td><td><span class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}">${b.registrationStatus||'Pending'}</span></td></tr>`; }).join('') || '<tr><td colspan="6">No patients found.</td></tr>';
+  }
+  function renderDoctorConsole() {
+    const active = allPatients.filter(p => !['Discharged', 'D5 (Deceased)', 'Forcibly Discharged', 'Self Discharge'].includes(p.status));
+    const opts = '<option value="">Select Patient...</option>' + active.map(p => `<option value="${p._id}">${p.patientId ? '['+p.patientId+'] ' : ''}${p.name} - ${p.doctorAssigned}</option>`).join('');
+    if (document.getElementById('doctorPatientSelect')) document.getElementById('doctorPatientSelect').innerHTML = opts;
+    if (document.getElementById('docLabPatientSelect')) document.getElementById('docLabPatientSelect').innerHTML = opts;
+    const tb = document.querySelector('#doctorTable tbody'); if (!tb) return;
+    tb.innerHTML = active.map(p => { const v = p.vitals||{}, b = p.billing||{}; return `<tr><td><span class="badge-id">${p.patientId||'N/A'}</span><br><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${p.name}</a></td><td>BMI: ${v.bmi||'-'}<br>BP: ${v.bp||'-'}</td><td><b>Diagnosis:</b> ${p.diagnosis}<br><b>Prescription:</b> ${p.prescription}</td><td>₹${b.doctorFee||0} <br><span class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}">${b.doctorFeeStatus||'Pending'}</span></td></tr>`; }).join('') || '<tr><td colspan="4">No active admitted patients.</td></tr>';
+  }
+  document.getElementById('docLabOrderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try { await fetch(`/api/patients/${document.getElementById('docLabPatientSelect').value}/lab-order`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ testName: document.getElementById('docLabTestName').value, cost: document.getElementById('docLabTestCost').value, orderedBy: currentUser.displayName }) }); alert('Test order sent to Laboratory!'); document.getElementById('docLabOrderForm').reset(); loadPatients(); }
+    catch (err) { alert('Error sending test order to lab'); }
+  });
+  function renderInpatientDropdown() { const s = document.getElementById('inpatientSelect'); if (s) s.innerHTML = '<option value="">Select Admitted Patient...</option>' + allPatients.filter(p => p.patientType === 'Admission' && !['Discharged', 'D5 (Deceased)', 'Forcibly Discharged', 'Self Discharge'].includes(p.status)).map(p => `<option value="${p._id}">${p.patientId} - ${p.name} (${p.department})</option>`).join(''); }
+  function renderInpatientDetails() {
+    const id = document.getElementById('inpatientSelect')?.value, panel = document.getElementById('inpatientCarePanel');
+    if (!id) { if (panel) panel.style.display = 'none'; return; }
+    panel.style.display = 'block'; const p = allPatients.find(x => x._id === id), b = p.billing || {};
+    document.getElementById('inpatientFeeInput').value = b.inpatientCharges || 0; document.getElementById('inpatientStatusInput').value = b.inpatientStatus || 'Pending';
+    document.getElementById('inpatientInitialSummary').innerHTML = `<b>Admitted Patient:</b> <a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;">${p.name}</a> (${p.gender}, ${p.age} yrs) | <b>ID:</b> <span class="badge-ad">${p.patientId}</span><br><b>Contacts — Primary:</b> ${p.contact||'-'} | <b>Alt:</b> ${p.altContact||'-'} | <b>Guardian:</b> ${p.guardianContact||'-'}<br><b>Chief Complaint:</b> ${p.chiefComplaint||'-'} (${p.symptomDurationDays||'-'} days)<br><b>Inpatient Charges:</b> ₹${b.inpatientCharges||0} | <b>Billing Status:</b> <span class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}">${b.inpatientStatus||'Pending'}</span>`;
+    document.getElementById('dailyNotesTimeline').innerHTML = (p.dailyUpdates?.length) ? p.dailyUpdates.map(u => `<div class="log-entry"><b>${new Date(u.date).toLocaleString()}</b><br>Vitals: ${u.vitalsUpdate}<br>${u.notes}<br><i>Logged By: ${u.loggedBy}</i></div>`).join('') : '<p style="color:#64748b;">No daily updates logged yet.</p>';
+    document.getElementById('medicationTimeline').innerHTML = (p.medicationAdministration?.length) ? p.medicationAdministration.map(m => `<div class="log-entry"><b>${new Date(m.timestamp).toLocaleString()}</b><br><b>${m.medicineName}</b> (${m.dosage})<br><i>Given By: ${m.givenBy}</i></div>`).join('') : '<p style="color:#64748b;">No medication logs recorded yet.</p>';
+  }
+  function renderLabPortal() {
+    const tb = document.querySelector('#labTestsTable tbody'); if (!tb) return; let rows = [];
+    allPatients.forEach(p => (p.labOrders || []).forEach(o => { const v = p.vitals||{}; rows.push(`<tr><td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.patientId}, ${p.age}y / ${p.gender?p.gender[0]:'M'})<br><small style="color:#0284c7;"><b>Chief Complaint:</b> ${p.chiefComplaint||'None'}</small><br><small style="color:#64748b;"><b>Vitals:</b> BP: ${v.bp||'-'}, Sugar: ${v.sugar||'-'}, Temp: ${v.temperature||'-'}</small></td><td><b>${o.testName}</b><br><small style="color:#64748b;">Ordered By: ${o.orderedBy}</small></td><td>₹${o.cost}</td><td><span class="${o.status==='Completed'?'badge-paid':'badge-pending'}">${o.status}</span></td><td>${o.resultNotes||'Pending Results'}<br>${o.attachedFile ? `<a href="${o.attachedFile}" download="${o.attachedFileName||'DiagnosticReport'}" style="color:#0284c7; font-weight:bold;">📄 Download Report</a>` : '<i>No Report</i>'}</td><td>${o.status==='Pending' ? `<button onclick="openLabModal('${p._id}', '${o._id}')" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Upload PDF / Report</button>` : '<small style="color:#16a34a; font-weight:bold;">Completed</small>'}</td></tr>`); }));
+    tb.innerHTML = rows.join('') || '<tr><td colspan="6">No lab test orders received yet.</td></tr>';
+  }
+  function openLabModal(pid, oid) { document.getElementById('labUploadPatientId').value = pid; document.getElementById('labUploadOrderId').value = oid; document.getElementById('labUploadNotes').value = ''; document.getElementById('labUploadFile').value = ''; document.getElementById('labUploadModal').style.display = 'flex'; }
+  function closeLabModal() { document.getElementById('labUploadModal').style.display = 'none'; }
+  document.getElementById('labUploadForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = document.getElementById('labUploadFile').files[0];
+    const b64 = f ? await new Promise(r => { const rd = new FileReader(); rd.onload = e => r(e.target.result); rd.readAsDataURL(f); }) : '';
+    await fetch(`/api/patients/${document.getElementById('labUploadPatientId').value}/lab-result/${document.getElementById('labUploadOrderId').value}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ resultNotes: document.getElementById('labUploadNotes').value, attachedFile: b64, attachedFileName: f?f.name:'', completedBy: currentUser.displayName }) });
+    closeLabModal(); loadPatients();
+  });
+  function toggleOnlinePatientMode() {
+    const m = document.getElementById('onlinePatientMode').value, g = document.getElementById('existingPatientGroup'), nf = document.getElementById('onlineNewPatientForm'), s = document.getElementById('onlineExistingPatientSelect');
+    if (m === 'existingOP') { g.style.display = 'block'; nf.style.display = 'none'; s.innerHTML = '<option value="">Select OP Patient...</option>' + allPatients.filter(p => p.patientType === 'Out Patient').map(p => `<option value="${p._id}">[${p.patientId}] ${p.name} (${p.contact})</option>`).join(''); }
+    else if (m === 'existingAdmit') { g.style.display = 'block'; nf.style.display = 'none'; s.innerHTML = '<option value="">Select Admitted Patient...</option>' + allPatients.filter(p => p.patientType === 'Admission' && p.status !== 'Discharged' && p.status !== 'D5 (Deceased)').map(p => `<option value="${p._id}">[${p.patientId}] ${p.name} (${p.department})</option>`).join(''); }
+    else if (m === 'newPatient') { g.style.display = 'none'; nf.style.display = 'block'; } else { g.style.display = 'none'; nf.style.display = 'none'; }
+  }
+  function renderAdminDashboard() {
+    let col = 0, pen = 0; const add = (f, s) => { const n = parseFloat(f)||0; if (s==='Paid') col+=n; else pen+=n; };
+    allPatients.forEach(p => { const b = p.billing||{}; add(b.registrationFee, b.registrationStatus); add(b.doctorFee, b.doctorFeeStatus); add(b.inpatientCharges, b.inpatientStatus); add(b.labTotalFee, b.labFeeStatus); add(b.pharmacyFee, b.pharmacyStatus); add(b.onlineConsultFee, b.onlineConsultStatus); });
+    if (document.getElementById('statTotalRev')) document.getElementById('statTotalRev').innerText = `₹${col.toFixed(2)}`;
+    if (document.getElementById('statPendingRev')) document.getElementById('statPendingRev').innerText = `₹${pen.toFixed(2)}`;
+    if (document.getElementById('statExpectedRev')) document.getElementById('statExpectedRev').innerText = `₹${(col+pen).toFixed(2)}`;
+    if (document.getElementById('statAdmitted')) document.getElementById('statAdmitted').innerText = allPatients.filter(p => !['Discharged','D5 (Deceased)','Self Discharge','Forcibly Discharged'].includes(p.status)).length;
+    const tb = document.querySelector('#adminTable tbody'); if (!tb) return; const isMaster = currentUser && currentUser.isMasterController;
+    tb.innerHTML = allPatients.map(p => { const b = p.billing||{}, v = p.vitals||{}, tot = (parseFloat(b.registrationFee)||0)+(parseFloat(b.doctorFee)||0)+(parseFloat(b.inpatientCharges)||0)+(parseFloat(b.labTotalFee)||0)+(parseFloat(b.pharmacyFee)||0)+(parseFloat(b.onlineConsultFee)||0); return `<tr><td><span class="${p.patientType==='Admission'?'badge-ad':'badge-id'}">${p.patientId||'N/A'}</span></td><td><a href="#" onclick="openPatientProfile('${p._id}'); return false;" style="color:#0284c7; font-weight:bold; text-decoration:underline;"><b>${p.name}</b></a> (${p.age||'-'}y / ${p.gender?p.gender[0]:'M'})<br><small style="color:#64748b;">Primary: ${p.contact||'No contact'}</small><br><small style="color:#64748b;">Status: <b style="color:${p.status==='D5 (Deceased)'?'#ef4444':'#16a34a'}">${p.status||'Admitted'}</b></small></td><td>${p.patientType||'Out Patient'}</td><td>${p.doctorAssigned||'Unassigned'}</td><td><b>CC:</b> ${p.chiefComplaint||'-'}<br><small>Duration: ${p.symptomDurationDays?p.symptomDurationDays+' days':'-'}</small></td><td><small>BMI: ${v.bmi||'-'}<br>BP: ${v.bp||'-'}, Temp: ${v.temperature||'-'}</small></td><td>₹${b.registrationFee||0}<br><button onclick="togglePayment('${p._id}','registrationStatus','${b.registrationStatus==='Paid'?'Pending':'Paid'}')" class="${b.registrationStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.registrationStatus||'Pending'}</button></td><td>₹${b.doctorFee||0}<br><button onclick="togglePayment('${p._id}','doctorFeeStatus','${b.doctorFeeStatus==='Paid'?'Pending':'Paid'}')" class="${b.doctorFeeStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.doctorFeeStatus||'Pending'}</button></td><td>₹${b.inpatientCharges||0}<br><button onclick="togglePayment('${p._id}','inpatientStatus','${b.inpatientStatus==='Paid'?'Pending':'Paid'}')" class="${b.inpatientStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.inpatientStatus||'Pending'}</button></td><td>₹${b.labTotalFee||0}</td><td>₹${(parseFloat(b.pharmacyFee)||0).toFixed(2)}<br><button onclick="togglePayment('${p._id}','pharmacyStatus','${b.pharmacyStatus==='Paid'?'Pending':'Paid'}')" class="${b.pharmacyStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.pharmacyStatus||'Pending'}</button></td><td>₹${b.onlineConsultFee||0}<br><button onclick="togglePayment('${p._id}','onlineConsultStatus','${b.onlineConsultStatus==='Paid'?'Pending':'Paid'}')" class="${b.onlineConsultStatus==='Paid'?'badge-paid':'badge-pending'}" style="border:none; cursor:pointer;">${b.onlineConsultStatus||'Pending'}</button></td><td><b style="color:#0284c7;">₹${tot.toFixed(2)}</b></td><td>${isMaster ? `<button onclick="openMasterEditPatientModal('${p._id}')" style="background:#0284c7; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer; margin-right:4px;">Edit</button>` : ''}<button onclick="deletePatient('${p._id}')" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Delete</button></td></tr>`; }).join('') || '<tr><td colspan="14">No patient records found.</td></tr>';
+  }
+  async function togglePayment(id, field, status) { await fetch(`${API_URL}/${id}/payment-status`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ field, status }) }); loadPatients(); }
+  async function markPatientD5() {
+    const id = document.getElementById('inpatientSelect').value; if (!id) { alert("Please select a patient first!"); return; }
+    if (confirm("Are you sure you want to mark this patient record as D5 (Deceased)?")) {
+      await fetch(`${API_URL}/${id}/discharge-summary`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ treatmentGiven: document.getElementById('dsTreatment').value||'Emergency Life Support & Inpatient Care', conditionAtDischarge: 'D5 (Deceased)', followUpInstructions: 'Patient expired during course of treatment.' }) });
+      await fetch(`${API_URL}/${id}/payment-status`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ field: 'inpatientStatus', status: 'Paid' }) });
+      alert("Patient record updated successfully."); document.getElementById('inpatientCarePanel').style.display = 'none'; loadPatients();
+    }
+  }
+  document.getElementById('patientForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const sVal = document.getElementById('smokingToggle').value==='Yes'?`Yes - ${document.getElementById('smokingFrequency').value}`:'No';
+    const aVal = document.getElementById('alcoholToggle').value==='Yes'?`Yes - ${document.getElementById('alcoholFrequency').value}`:'No';
+    const oVal = document.getElementById('otherDrugsToggle').value==='Yes'?`Yes - ${document.getElementById('otherDrugsFrequency').value}`+(document.getElementById('otherDrugsDetails').value.trim()?` (${document.getElementById('otherDrugsDetails').value.trim()})`:''):'No';
+    const cVal = document.getElementById('cardiacToggle').value==='Yes'?`Yes - ${document.getElementById('cardiacOnset').value}, ${document.getElementById('cardiacSeverity').value} (Death: ${document.getElementById('cardiacDeath').value})`:'No';
+    await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ patientType: document.getElementById('patientType').value, name: document.getElementById('name').value, contact: document.getElementById('contact').value, altContact: document.getElementById('altContact').value, guardianContact: document.getElementById('guardianContact').value, age: document.getElementById('age').value, gender: document.getElementById('gender').value, department: document.getElementById('department').value, smoking: sVal, alcohol: aVal, otherDrugs: oVal, cardiacHistory: cVal, vitals: { heightCm: document.getElementById('vHeight').value, weightKg: document.getElementById('vWeight').value, bmi: document.getElementById('vBmi').value, temperature: document.getElementById('vTemp').value, bp: document.getElementById('vBp').value, sugar: document.getElementById('vSugar').value, heartRate: document.getElementById('vHr').value, o2Saturation: document.getElementById('vO2').value, respiratoryRate: document.getElementById('vBr').value }, chiefComplaint: document.getElementById('chiefComplaint').value, symptomDurationDays: document.getElementById('symptomDurationDays').value, doctorAssigned: document.getElementById('doctorAssigned').value, billing: { registrationFee: parseFloat(document.getElementById('regFee').value)||0, registrationStatus: document.getElementById('regStatus').value } }) });
+    document.getElementById('patientForm').reset(); loadPatients();
+  });
+  document.getElementById('doctorForm').addEventListener('submit', async (e) => { e.preventDefault(); await fetch(`${API_URL}/${document.getElementById('doctorPatientSelect').value}/doctor-billing`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ diagnosis: document.getElementById('diagnosis').value, prescription: document.getElementById('prescription').value, doctorFee: parseFloat(document.getElementById('docFee').value)||0, doctorFeeStatus: document.getElementById('docFeeStatus').value }) }); document.getElementById('doctorForm').reset(); loadPatients(); });
+  document.getElementById('inpatientBillingForm').addEventListener('submit', async (e) => { e.preventDefault(); await fetch(`${API_URL}/${document.getElementById('inpatientSelect').value}/inpatient-billing`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ inpatientCharges: parseFloat(document.getElementById('inpatientFeeInput').value)||0, inpatientStatus: document.getElementById('inpatientStatusInput').value }) }); await loadPatients(); renderInpatientDetails(); });
+  document.getElementById('onlinePrescriptionForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const mode = document.getElementById('onlinePatientMode').value; if (!mode) { alert("Please select a Patient Intake Mode first!"); return; }
+    let pid = '';
+    if (mode === 'existingOP' || mode === 'existingAdmit') { pid = document.getElementById('onlineExistingPatientSelect').value; if (!pid) { alert("Please select an existing patient!"); return; } }
+    else { const r = await fetch(API_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ patientType: document.getElementById('onNewType').value, name: document.getElementById('onNewName').value, contact: document.getElementById('onNewContact').value, altContact: document.getElementById('onNewAlt').value, guardianContact: document.getElementById('onNewGuardian').value, age: document.getElementById('onNewAge').value, gender: document.getElementById('onNewGender').value, department: document.getElementById('onNewDept').value, vitals: { heightCm: document.getElementById('onNewHeight').value, weightKg: document.getElementById('onNewWeight').value, bmi: '22.0 (Normal)', temperature: document.getElementById('onNewTemp').value, bp: document.getElementById('onNewBp').value, sugar: document.getElementById('onNewSugar').value, heartRate: '72 bpm', o2Saturation: '98%', respiratoryRate: '16' }, chiefComplaint: document.getElementById('onNewComplaint').value, symptomDurationDays: document.getElementById('onNewDuration').value, doctorAssigned: document.getElementById('onlineDocName').value, billing: { registrationFee: 500, registrationStatus: 'Paid' } }) }); const cj = await r.json(); if (cj.success) { pid = cj.data._id; await loadPatients(); } else { alert("Error registering new patient"); return; } }
+    const docName = document.getElementById('onlineDocName').value, docRegNo = document.getElementById('onlineDocRegNo').value, docDegree = document.getElementById('onlineDocDegree').value, diagnosis = document.getElementById('onlineDiagnosis').value, symptoms = document.getElementById('onlineSymptoms').value, consultFee = parseFloat(document.getElementById('onlineFee').value)||0, consultStatus = document.getElementById('onlineFeeStatus').value;
+    for (let r of document.querySelectorAll('.lab-test-row')) { const tn = r.querySelector('.lab-test-name').value.trim(), c = parseFloat(r.querySelector('.lab-test-cost').value)||0; if (tn) { await fetch(`${API_URL}/${pid}/lab-order`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ testName: tn, cost: c, orderedBy: docName }) }); } }
+    const meds = Array.from(document.querySelectorAll('.rx-item-row')).map((row, i) => ({ rxNo: i+1, name: row.querySelector('.rx-name').value, dosagePattern: row.querySelector('.rx-pattern').value, routeRemark: row.querySelector('.rx-route').value, duration: row.querySelector('.rx-dur').value, total: row.querySelector('.rx-total').value }));
+    await fetch(`${API_URL}/${pid}/online-prescription`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ doctorName: docName, doctorRegNo: docRegNo, doctorDegree: docDegree, symptoms, medicinesList: meds, consultFee, consultStatus }) });
+    document.getElementById('docPage1Title').innerText = "PAGE 1: PATIENT COMPREHENSIVE MEDICAL HISTORY"; document.getElementById('p2Diagnosis').innerText = diagnosis; document.getElementById('p2Symptoms').innerText = symptoms;
+    document.getElementById('p2RxTableBody').innerHTML = meds.map(m => `<tr><td style="text-align:center;">${m.rxNo}</td><td><b>${m.name}</b></td><td><b>${m.dosagePattern}</b></td><td>${m.duration}</td><td>${m.routeRemark}</td><td>${m.total}</td></tr>`).join('');
+    document.getElementById('prescriptionPreviewCard').style.display = 'block'; document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' }); loadPatients();
+  });
+  document.getElementById('dischargeForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const id = document.getElementById('inpatientSelect').value, t = document.getElementById('dsTreatment').value, c = document.getElementById('dsCondition').value, f = document.getElementById('dsFollowup').value;
+    await fetch(`${API_URL}/${id}/discharge-summary`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ treatmentGiven: t, conditionAtDischarge: c, followUpInstructions: f }) });
+    document.getElementById('dynamicPage2Content').innerHTML = `<h3 style="color:#0f172a; border-bottom:1.5px solid #0284c7; padding-bottom:6px; margin-top:10px;">OFFICIAL HOSPITAL DISCHARGE SUMMARY</h3><div style="margin-top:15px; font-size:0.92rem; line-height:1.7;"><p><b>Treatment Plan:</b><br>${t}</p><p><b>Condition at Discharge:</b><br><span style="color:#16a34a; font-weight:bold;">${c}</span></p><p><b>Follow-up Instructions:</b><br>${f}</p></div>`;
+    document.getElementById('prescriptionPreviewCard').style.display = 'block'; document.getElementById('prescriptionPreviewCard').scrollIntoView({ behavior: 'smooth' }); loadPatients(); document.getElementById('inpatientCarePanel').style.display = 'none';
+  });
+  async function deletePatient(id) { if (confirm("Delete this patient record permanently?")) { await fetch(`${API_URL}/${id}`, { method: 'DELETE' }); loadPatients(); } }
 </script>
 </body>
 </html>
